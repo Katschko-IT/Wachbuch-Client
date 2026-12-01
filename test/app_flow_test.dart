@@ -303,7 +303,7 @@ void main() {
     expect(api.closed, isTrue);
   });
 
-  testWidgets('initial Wachwerk link selects server and clears old token', (
+  testWidgets('initial Staffeta link selects server and clears old token', (
     tester,
   ) async {
     final store = _MemorySessionStore(url: 'https://alt.example.org')
@@ -331,7 +331,7 @@ void main() {
     expect(await oldCache.readJson('me'), isNull);
   });
 
-  testWidgets('runtime Wachwerk link switches to the linked server', (
+  testWidgets('runtime Staffeta link switches to the linked server', (
     tester,
   ) async {
     final store = _MemorySessionStore(url: 'https://alt.example.org');

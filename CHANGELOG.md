@@ -2,6 +2,16 @@
 
 Alle wesentlichen Änderungen an Wachwerk Mobile werden hier dokumentiert.
 
+## Unreleased – Staffeta
+
+Die App heißt jetzt **Staffeta** (vorher „Wachwerk“), passend zum neuen
+Namen des Servers. Geändert sind App-Name auf Android und iOS, alle
+sichtbaren Texte (DE/EN), Berechtigungstexte, Datenschutzhinweise,
+Store-Metadaten, Landingpage und Doku. Paket-ID, Bundle-ID, URL-Schemata
+und gespeicherte Daten bleiben unverändert, ein Update installiert sich
+über die bestehende App. App-Icon und Startbildschirm zeigen vorerst
+weiter das bisherige „W“. Ältere Release-Notizen bleiben im Wortlaut.
+
 ## 1.2.0 – 2026-11-09
 
 Build `1.2.0+14`. Die neuen Funktionen brauchen den API-Stand von Server

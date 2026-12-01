@@ -1,4 +1,4 @@
-/// HTTP client for Wachwerk `/api/v1/` (Paperless/Nextcloud-style token auth).
+/// HTTP client for Staffeta `/api/v1/` (Paperless/Nextcloud-style token auth).
 library;
 
 import 'dart:async';
@@ -1642,7 +1642,7 @@ class ServerInfo {
   bool get supportsDefectReferenceFilter => hasApi028;
 }
 
-/// Validates that a discovery payload looks like a Wachwerk API root.
+/// Validates that a discovery payload looks like a Staffeta API root.
 void ensureWachbuchDiscovery(Map<String, dynamic> body) {
   final endpoints = body['endpoints'];
   final hasTokenEndpoint =
@@ -1656,7 +1656,7 @@ void ensureWachbuchDiscovery(Map<String, dynamic> body) {
   if (!ok && !hasTokenEndpoint && !hasVersion) {
     throw ApiException(
       0,
-      'Die Adresse antwortet nicht wie ein Wachwerk-Server (/api/v1/).',
+      'Die Adresse antwortet nicht wie ein Staffeta-Server (/api/v1/).',
     );
   }
 }

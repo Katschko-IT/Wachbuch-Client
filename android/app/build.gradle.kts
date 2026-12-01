@@ -82,13 +82,13 @@ android {
             dimension = "distribution"
             applicationIdSuffix = ".internal"
             versionNameSuffix = "-internal"
-            manifestPlaceholders["appLabel"] = "Wachwerk Internal"
+            manifestPlaceholders["appLabel"] = "Staffeta Internal"
             manifestPlaceholders["appScheme"] = "wachbuch-internal"
             signingConfig = signingConfigs.getByName("debug")
         }
         create("production") {
             dimension = "distribution"
-            manifestPlaceholders["appLabel"] = "Wachwerk"
+            manifestPlaceholders["appLabel"] = "Staffeta"
             manifestPlaceholders["appScheme"] = "wachbuch"
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")

@@ -302,7 +302,7 @@ void main() {
         'id': 34,
         'kind': 'system_health',
         'key': 'host_health:disk',
-        'title': 'Wachwerk: technische Störung',
+        'title': 'Staffeta: technische Störung',
         'body': 'Speicher fast voll.',
         'read': false,
       },
@@ -322,7 +322,7 @@ void main() {
       'Wochenübersicht KW 46: 2 Fristen',
       'Lesefrist Dienstanweisung DA-5',
       'MPG: Fehlende Einweisung',
-      'Wachwerk: technische Störung',
+      'Staffeta: technische Störung',
     ]));
     expect(scheduler.shown.values, isNot(contains('Künftige Art')));
     expect(server.readIds, [30, 31, 32, 33, 34]);

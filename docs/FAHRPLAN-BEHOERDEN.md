@@ -3,7 +3,7 @@
 Stand: 9. August 2026
 
 Ziel: Funktionen liefern, die **weder typische Einsatzsysteme** (ELS,
-Alarmierung, Vorgang, eProtokoll) **noch das heutige Wachwerk** abdecken —
+Alarmierung, Vorgang, eProtokoll) **noch das heutige Staffeta** abdecken —
 ohne die Produktgrenze zu verletzen.
 
 ## Produktgrenze (unverändert)

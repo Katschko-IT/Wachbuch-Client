@@ -12,7 +12,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Datenschutz'), findsOneWidget);
-    expect(find.textContaining('keine zentrale Wachwerk-Cloud'), findsOneWidget);
+    expect(find.textContaining('keine zentrale Staffeta-Cloud'), findsOneWidget);
     // Offline-Vertrag: 24 h, Positivliste, Rollenausschluss.
     expect(find.textContaining('höchstens 24 Stunden'), findsOneWidget);
     expect(

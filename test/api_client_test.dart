@@ -77,7 +77,7 @@ void main() {
           isA<ApiException>().having(
             (error) => error.message,
             'message',
-            contains('Wachwerk-Server'),
+            contains('Staffeta-Server'),
           ),
         ),
       );
@@ -106,7 +106,7 @@ void main() {
       }
     });
 
-    test('authenticated requests send the Wachwerk token', () async {
+    test('authenticated requests send the Staffeta token', () async {
       final client = MockClient((request) async {
         expect(request.headers['Authorization'], 'Token wb_test123');
         return http.Response(

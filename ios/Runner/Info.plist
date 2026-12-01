@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Wachwerk</string>
+	<string>Staffeta</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -42,13 +42,13 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Wachwerk nutzt die Kamera zum Scannen der Server-Adresse, zum Lesen des QR-Codes an einem Fahrzeug oder Gerät, um einen Mangel zuzuordnen, und, nur wenn Sie es auswählen, zum Fotografieren eines Mangels auf der Wache. QR-Codes werden nur auf dem Gerät gelesen; Mängelfotos werden ausschließlich an Ihren eingerichteten Wachwerk-Server übertragen.</string>
+	<string>Staffeta nutzt die Kamera zum Scannen der Server-Adresse, zum Lesen des QR-Codes an einem Fahrzeug oder Gerät, um einen Mangel zuzuordnen, und, nur wenn Sie es auswählen, zum Fotografieren eines Mangels auf der Wache. QR-Codes werden nur auf dem Gerät gelesen; Mängelfotos werden ausschließlich an Ihren eingerichteten Staffeta-Server übertragen.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Wachwerk verbindet sich mit dem Wachwerk-Server Ihrer Wache, auch wenn er nur im WLAN der Wache erreichbar ist (z. B. Raspberry Pi ohne Internet).</string>
+	<string>Staffeta verbindet sich mit dem Staffeta-Server Ihrer Wache, auch wenn er nur im WLAN der Wache erreichbar ist (z. B. Raspberry Pi ohne Internet).</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Wachwerk greift nur nach Ihrer Auswahl auf ein bestehendes Foto zu, um einen Mangel auf der Wache zu dokumentieren. Das gewählte Bild wird ausschließlich an Ihren eingerichteten Wachwerk-Server übertragen.</string>
+	<string>Staffeta greift nur nach Ihrer Auswahl auf ein bestehendes Foto zu, um einen Mangel auf der Wache zu dokumentieren. Das gewählte Bild wird ausschließlich an Ihren eingerichteten Staffeta-Server übertragen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Wachwerk nutzt den ungefähren Standort ausschließlich lokal, um Sonnenaufgang und Sonnenuntergang für das automatische Tag-/Nacht-Design zu berechnen.</string>
+	<string>Staffeta nutzt den ungefähren Standort ausschließlich lokal, um Sonnenaufgang und Sonnenuntergang für das automatische Tag-/Nacht-Design zu berechnen.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

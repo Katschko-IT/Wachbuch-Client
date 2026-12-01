@@ -9,7 +9,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appName => 'Wachwerk';
+  String get appName => 'Staffeta';
 
   @override
   String errorSemanticsLabel(String message) {
@@ -59,7 +59,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get refreshTooltip => 'Aktualisieren';
 
   @override
-  String get stationFallback => 'Wachwerk';
+  String get stationFallback => 'Staffeta';
 
   @override
   String get sessionExpiredError => 'Anmeldung abgelaufen oder widerrufen.';
@@ -625,18 +625,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Kamera wird hier nur zum Lesen der Server-Adresse genutzt. Es werden dabei keine Fotos gespeichert oder hochgeladen.';
 
   @override
-  String get qrScanInvalid => 'Kein gültiger Wachwerk-Server-QR.';
+  String get qrScanInvalid => 'Kein gültiger Staffeta-Server-QR.';
 
   @override
   String get qrScanWebHint =>
-      'QR aus dem Wachwerk-Web unter Mein Konto → App-Tokens';
+      'QR aus dem Staffeta-Web unter Mein Konto → App-Tokens';
 
   @override
   String get qrCameraDialogTitle => 'Kamera für QR-Code';
 
   @override
   String get qrCameraDialogMessage =>
-      'Wachwerk benötigt die Kamera hier ausschließlich, um den QR-Code mit der Server-Adresse deiner Wache zu scannen. Ohne Kamera kannst du die Adresse auch manuell eingeben.';
+      'Staffeta benötigt die Kamera hier ausschließlich, um den QR-Code mit der Server-Adresse deiner Wache zu scannen. Ohne Kamera kannst du die Adresse auch manuell eingeben.';
 
   @override
   String get qrCameraContinue => 'Weiter';
@@ -1449,7 +1449,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get defectQrCameraMessage =>
-      'Wachwerk nutzt die Kamera hier nur, um den QR-Code am Fahrzeug oder Gerät zu lesen. Es wird dabei kein Foto gespeichert.';
+      'Staffeta nutzt die Kamera hier nur, um den QR-Code am Fahrzeug oder Gerät zu lesen. Es wird dabei kein Foto gespeichert.';
 
   @override
   String get defectQrScanTitle => 'QR-Code am Fahrzeug oder Gerät';
@@ -1541,7 +1541,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sopUnavailable =>
-      'Dieser Server bietet Lesebestätigungen in der App erst ab Wachwerk 0.28.';
+      'Dieser Server bietet Lesebestätigungen in der App erst ab Staffeta 0.28.';
 
   @override
   String get sopShowAcknowledged => 'Auch bestätigte anzeigen';
@@ -1608,5 +1608,5 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noticeChannelDescription =>
-      'Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Wachwerk-Servers.';
+      'Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Staffeta-Servers.';
 }

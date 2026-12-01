@@ -1,4 +1,4 @@
-# Wachwerk Design System – „Wachbuch Klar 2“
+# Staffeta Design System – „Wachbuch Klar 2“
 
 Stand: 24. Oktober 2026. Gemeinsames Designsystem von Web-PWA und App
 (Wachbuch-Client, iOS/Android).

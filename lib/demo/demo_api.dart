@@ -162,7 +162,7 @@ class DemoWachbuchApi extends WachbuchApi {
     return {
       'ok': true,
       'api_version': 'v1',
-      'name': 'Wachwerk Demo',
+      'name': 'Staffeta Demo',
       'demo': true,
       'service': profile.service.id,
       'capabilities': {

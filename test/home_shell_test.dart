@@ -561,10 +561,10 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('station named Wachwerk keeps content visible during reload', (
+  testWidgets('station named Staffeta keeps content visible during reload', (
     tester,
   ) async {
-    final api = _ReloadApi(stationName: 'Wachwerk');
+    final api = _ReloadApi(stationName: 'Staffeta');
     await tester.pumpWidget(
       localizedApp(
         home: HomeShell(
@@ -582,7 +582,7 @@ void main() {
 
     expect(find.text('Aktive Übergaben'), findsOneWidget);
 
-    api.secondMe.complete(_mePayload(stationName: 'Wachwerk'));
+    api.secondMe.complete(_mePayload(stationName: 'Staffeta'));
     await tester.pumpAndSettle();
   });
 
