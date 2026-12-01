@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Wachwerk';
+  String get appName => 'Staffeta';
 
   @override
   String errorSemanticsLabel(String message) {
@@ -59,7 +59,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshTooltip => 'Refresh';
 
   @override
-  String get stationFallback => 'Wachwerk';
+  String get stationFallback => 'Staffeta';
 
   @override
   String get sessionExpiredError => 'Login expired or revoked.';
@@ -625,18 +625,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'The camera is used here only to read the server address. No photos are saved or uploaded during QR scanning.';
 
   @override
-  String get qrScanInvalid => 'Not a valid Wachwerk server QR code.';
+  String get qrScanInvalid => 'Not a valid Staffeta server QR code.';
 
   @override
   String get qrScanWebHint =>
-      'QR from the Wachwerk web under My Account → App Tokens';
+      'QR from the Staffeta web under My Account → App Tokens';
 
   @override
   String get qrCameraDialogTitle => 'Camera for QR code';
 
   @override
   String get qrCameraDialogMessage =>
-      'Wachwerk needs the camera here solely to scan the QR code containing your station\'s server address. You can also enter the address manually without the camera.';
+      'Staffeta needs the camera here solely to scan the QR code containing your station\'s server address. You can also enter the address manually without the camera.';
 
   @override
   String get qrCameraContinue => 'Continue';
@@ -1441,7 +1441,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get defectQrCameraMessage =>
-      'Wachwerk uses the camera here only to read the QR code on the vehicle or device. No photo is stored.';
+      'Staffeta uses the camera here only to read the QR code on the vehicle or device. No photo is stored.';
 
   @override
   String get defectQrScanTitle => 'QR code on vehicle or device';
@@ -1533,7 +1533,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sopUnavailable =>
-      'This server offers read confirmations in the app from Wachwerk 0.28.';
+      'This server offers read confirmations in the app from Staffeta 0.28.';
 
   @override
   String get sopShowAcknowledged => 'Show confirmed ones too';
@@ -1600,5 +1600,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeChannelDescription =>
-      'Deadlines, weekly overview, reading deadlines and other personal notices from your Wachwerk server.';
+      'Deadlines, weekly overview, reading deadlines and other personal notices from your Staffeta server.';
 }

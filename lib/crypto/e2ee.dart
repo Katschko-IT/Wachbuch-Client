@@ -1,4 +1,4 @@
-/// End-to-end encryption for Wachwerk messaging.
+/// End-to-end encryption for Staffeta messaging.
 ///
 /// Byte-compatible with the web client (`core/static/core/app.js`) and the
 /// server envelope format (`A256GCM+ECDH-ES`, see `docs/CRYPTO-BSI.md`):

@@ -314,7 +314,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Dieser Server bietet Lesebestätigungen in der App erst ab Wachwerk 0.28.',
+        'Dieser Server bietet Lesebestätigungen in der App erst ab Staffeta 0.28.',
       ),
       findsOneWidget,
     );

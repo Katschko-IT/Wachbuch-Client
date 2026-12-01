@@ -1,6 +1,6 @@
-# Wachwerk Client (AGPL)
+# Staffeta Client (AGPL)
 
-Open-Source-Begleit-App für das selbst gehostete **[Wachwerk](https://github.com/Katschko-IT/Rettungswache-Wachbuch)** auf iOS und Android.
+Open-Source-Begleit-App für das selbst gehostete **[Staffeta](https://github.com/Katschko-IT/Rettungswache-Wachbuch)** (vorher „Wachwerk“) auf iOS und Android.
 
 | | |
 | --- | --- |
@@ -64,7 +64,7 @@ Auf älteren Servern blendet die App aus, was fehlt (keine Felder, kein Endpunkt
 
 ## Produktgrenze
 
-Wachwerk ist ein Werkzeug für den **Stations-/Wachalltag**. Nicht Teil des Modells sind insbesondere Patienten-, ePCR-, Einsatz-, Alarmierungs-, ELS-, Personalakten- oder vergleichbare sensible Fachdaten. Wachwerk ist keine offizielle Behörden-App und kein Notrufsystem.
+Staffeta ist ein Werkzeug für den **Stations-/Wachalltag**. Nicht Teil des Modells sind insbesondere Patienten-, ePCR-, Einsatz-, Alarmierungs-, ELS-, Personalakten- oder vergleichbare sensible Fachdaten. Staffeta ist keine offizielle Behörden-App und kein Notrufsystem.
 
 ## Landingpage & Web-Demo
 

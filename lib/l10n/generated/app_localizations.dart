@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In de, this message translates to:
-  /// **'Wachwerk'**
+  /// **'Staffeta'**
   String get appName;
 
   /// No description provided for @errorSemanticsLabel.
@@ -191,7 +191,7 @@ abstract class AppLocalizations {
   /// No description provided for @stationFallback.
   ///
   /// In de, this message translates to:
-  /// **'Wachwerk'**
+  /// **'Staffeta'**
   String get stationFallback;
 
   /// No description provided for @sessionExpiredError.
@@ -1259,13 +1259,13 @@ abstract class AppLocalizations {
   /// No description provided for @qrScanInvalid.
   ///
   /// In de, this message translates to:
-  /// **'Kein gültiger Wachwerk-Server-QR.'**
+  /// **'Kein gültiger Staffeta-Server-QR.'**
   String get qrScanInvalid;
 
   /// No description provided for @qrScanWebHint.
   ///
   /// In de, this message translates to:
-  /// **'QR aus dem Wachwerk-Web unter Mein Konto → App-Tokens'**
+  /// **'QR aus dem Staffeta-Web unter Mein Konto → App-Tokens'**
   String get qrScanWebHint;
 
   /// No description provided for @qrCameraDialogTitle.
@@ -1277,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrCameraDialogMessage.
   ///
   /// In de, this message translates to:
-  /// **'Wachwerk benötigt die Kamera hier ausschließlich, um den QR-Code mit der Server-Adresse deiner Wache zu scannen. Ohne Kamera kannst du die Adresse auch manuell eingeben.'**
+  /// **'Staffeta benötigt die Kamera hier ausschließlich, um den QR-Code mit der Server-Adresse deiner Wache zu scannen. Ohne Kamera kannst du die Adresse auch manuell eingeben.'**
   String get qrCameraDialogMessage;
 
   /// No description provided for @qrCameraContinue.
@@ -2663,7 +2663,7 @@ abstract class AppLocalizations {
   /// No description provided for @defectQrCameraMessage.
   ///
   /// In de, this message translates to:
-  /// **'Wachwerk nutzt die Kamera hier nur, um den QR-Code am Fahrzeug oder Gerät zu lesen. Es wird dabei kein Foto gespeichert.'**
+  /// **'Staffeta nutzt die Kamera hier nur, um den QR-Code am Fahrzeug oder Gerät zu lesen. Es wird dabei kein Foto gespeichert.'**
   String get defectQrCameraMessage;
 
   /// No description provided for @defectQrScanTitle.
@@ -2789,7 +2789,7 @@ abstract class AppLocalizations {
   /// No description provided for @sopUnavailable.
   ///
   /// In de, this message translates to:
-  /// **'Dieser Server bietet Lesebestätigungen in der App erst ab Wachwerk 0.28.'**
+  /// **'Dieser Server bietet Lesebestätigungen in der App erst ab Staffeta 0.28.'**
   String get sopUnavailable;
 
   /// No description provided for @sopShowAcknowledged.
@@ -2909,7 +2909,7 @@ abstract class AppLocalizations {
   /// No description provided for @noticeChannelDescription.
   ///
   /// In de, this message translates to:
-  /// **'Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Wachwerk-Servers.'**
+  /// **'Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Staffeta-Servers.'**
   String get noticeChannelDescription;
 }
 

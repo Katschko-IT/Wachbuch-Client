@@ -6,7 +6,7 @@ import 'package:wachbuch_mobile/api/server_address.dart';
 import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 
-/// Full-screen QR scanner for the Wachwerk server address.
+/// Full-screen QR scanner for the Staffeta server address.
 ///
 /// Camera is only used for this setup step (Play User Data / Camera policy:
 /// permission requested just-in-time with an on-screen purpose explanation).
@@ -20,7 +20,7 @@ class QrScanScreen extends StatefulWidget {
     this.footer,
   });
 
-  /// Prüft den gelesenen Inhalt; Standard ist ein Wachwerk-Server-Link.
+  /// Prüft den gelesenen Inhalt; Standard ist ein Staffeta-Server-Link.
   final bool Function(String raw)? accept;
   final String? title;
   final String? cameraHint;

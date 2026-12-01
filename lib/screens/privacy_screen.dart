@@ -156,8 +156,8 @@ class _PolicySection {
 const _de = _PolicyCopy(
   title: 'Datenschutz',
   intro:
-      'Wachwerk ist ein Open-Source-Client für selbst gehostete '
-      'Wachwerk-Server. Die App betreibt keine zentrale Wachwerk-Cloud und ist '
+      'Staffeta ist ein Open-Source-Client für selbst gehostete '
+      'Staffeta-Server. Die App betreibt keine zentrale Staffeta-Cloud und ist '
       'keine offizielle Behörden-, Notruf-, Einsatzleit-, Patientenakten- oder '
       'ePCR-App.',
   sections: [
@@ -227,7 +227,7 @@ const _de = _PolicyCopy(
     _PolicySection(
       'Konten und Löschung',
       'Benutzerkonten und serverseitige Daten werden vom Betreiber des '
-          'verbundenen Wachwerk-Servers verwaltet. Auskunfts-, Berichtigungs- '
+          'verbundenen Staffeta-Servers verwaltet. Auskunfts-, Berichtigungs- '
           'oder Löschanfragen zu diesen Daten sind an diesen Betreiber zu '
           'richten.',
     ),
@@ -241,8 +241,8 @@ const _de = _PolicyCopy(
 const _en = _PolicyCopy(
   title: 'Privacy',
   intro:
-      'Wachwerk is an open-source client for self-hosted Wachwerk servers. '
-      'The app does not operate a central Wachwerk cloud and is not an official '
+      'Staffeta is an open-source client for self-hosted Staffeta servers. '
+      'The app does not operate a central Staffeta cloud and is not an official '
       'government, emergency-calling, dispatch, patient-record or ePCR app.',
   sections: [
     _PolicySection(
@@ -304,7 +304,7 @@ const _en = _PolicyCopy(
     _PolicySection(
       'Accounts and deletion',
       'User accounts and server-side data are managed by the operator of the '
-          'Wachwerk server you connect to. Requests to access, correct or '
+          'Staffeta server you connect to. Requests to access, correct or '
           'delete that data must be directed to that server operator.',
     ),
   ],

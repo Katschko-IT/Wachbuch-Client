@@ -1,4 +1,4 @@
-// Ende-zu-Ende-Test der echten App gegen einen laufenden Wachwerk-Server.
+// Ende-zu-Ende-Test der echten App gegen einen laufenden Staffeta-Server.
 //
 // Keine Mocks: [WachbuchApp] läuft mit echtem [SessionStore] (Keychain/
 // SharedPreferences) und echten HTTP-Aufrufen. Ersetzt wird nur der

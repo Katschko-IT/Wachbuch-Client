@@ -1,7 +1,7 @@
 {
   "@@locale": "de",
 
-  "appName": "Wachwerk",
+  "appName": "Staffeta",
   "errorSemanticsLabel": "Fehler: {message}",
   "@errorSemanticsLabel": {"placeholders": {"message": {"type": "String"}}},
   "commonCancel": "Abbrechen",
@@ -20,7 +20,7 @@
   "navHandovers": "Übergaben",
   "navAccount": "Konto",
   "refreshTooltip": "Aktualisieren",
-  "stationFallback": "Wachwerk",
+  "stationFallback": "Staffeta",
   "sessionExpiredError": "Anmeldung abgelaufen oder widerrufen.",
 
   "overviewActiveHandovers": "Aktive Übergaben",
@@ -221,10 +221,10 @@
 
   "qrScanTitle": "Server-QR scannen",
   "qrScanCameraHint": "Die Kamera wird hier nur zum Lesen der Server-Adresse genutzt. Es werden dabei keine Fotos gespeichert oder hochgeladen.",
-  "qrScanInvalid": "Kein gültiger Wachwerk-Server-QR.",
-  "qrScanWebHint": "QR aus dem Wachwerk-Web unter Mein Konto → App-Tokens",
+  "qrScanInvalid": "Kein gültiger Staffeta-Server-QR.",
+  "qrScanWebHint": "QR aus dem Staffeta-Web unter Mein Konto → App-Tokens",
   "qrCameraDialogTitle": "Kamera für QR-Code",
-  "qrCameraDialogMessage": "Wachwerk benötigt die Kamera hier ausschließlich, um den QR-Code mit der Server-Adresse deiner Wache zu scannen. Ohne Kamera kannst du die Adresse auch manuell eingeben.",
+  "qrCameraDialogMessage": "Staffeta benötigt die Kamera hier ausschließlich, um den QR-Code mit der Server-Adresse deiner Wache zu scannen. Ohne Kamera kannst du die Adresse auch manuell eingeben.",
   "qrCameraContinue": "Weiter",
   "qrCameraDeniedTitle": "Kamera nicht freigegeben",
   "qrCameraDeniedMessage": "Ohne Kamerazugriff kannst du den QR nicht scannen. Gib die Server-Adresse manuell ein oder aktiviere die Kamera in den Systemeinstellungen.",
@@ -479,7 +479,7 @@
   "defectCategoryKey": "Schlüssel",
   "defectCategoryDevice": "Gerät",
   "defectCategoryTask": "Aufgabe",
-  "defectQrCameraMessage": "Wachwerk nutzt die Kamera hier nur, um den QR-Code am Fahrzeug oder Gerät zu lesen. Es wird dabei kein Foto gespeichert.",
+  "defectQrCameraMessage": "Staffeta nutzt die Kamera hier nur, um den QR-Code am Fahrzeug oder Gerät zu lesen. Es wird dabei kein Foto gespeichert.",
   "defectQrScanTitle": "QR-Code am Fahrzeug oder Gerät",
   "defectQrScanInvalid": "Kein QR-Code eines Fahrzeugs oder Geräts dieses Servers.",
   "defectQrCameraDenied": "Ohne Kamerazugriff kannst du den QR-Code nicht scannen. Wähle den Bezug aus der Liste oder aktiviere die Kamera in den Systemeinstellungen.",
@@ -506,7 +506,7 @@
   "sopAckNewerVersion": "Es gibt eine neuere Version. Bitte zuerst die aktuelle Fassung lesen.",
   "sopEmptyTitle": "Alles gelesen",
   "sopEmpty": "Keine offenen Dienstanweisungen.",
-  "sopUnavailable": "Dieser Server bietet Lesebestätigungen in der App erst ab Wachwerk 0.28.",
+  "sopUnavailable": "Dieser Server bietet Lesebestätigungen in der App erst ab Staffeta 0.28.",
   "sopShowAcknowledged": "Auch bestätigte anzeigen",
   "sopOpenFailed": "Die Seite konnte nicht geöffnet werden.",
   "noticesTitle": "Hinweise",
@@ -528,5 +528,5 @@
   "@handoverPaperBackfillFull": {"placeholders": {"occurred": {"type": "String"}, "recorded": {"type": "String"}}},
   "noticeChannelName": "Hinweise der Wache",
   "noticePrivateBody": "Neuer Hinweis der Wache – Details in der App unter „Hinweise“.",
-  "noticeChannelDescription": "Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Wachwerk-Servers."
+  "noticeChannelDescription": "Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Staffeta-Servers."
 }

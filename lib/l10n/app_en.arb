@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
 
-  "appName": "Wachwerk",
+  "appName": "Staffeta",
   "errorSemanticsLabel": "Error: {message}",
   "commonCancel": "Cancel",
   "commonSwitch": "Switch",
@@ -18,7 +18,7 @@
   "navHandovers": "Handovers",
   "navAccount": "Account",
   "refreshTooltip": "Refresh",
-  "stationFallback": "Wachwerk",
+  "stationFallback": "Staffeta",
   "sessionExpiredError": "Login expired or revoked.",
 
   "overviewActiveHandovers": "Active handovers",
@@ -213,10 +213,10 @@
 
   "qrScanTitle": "Scan server QR",
   "qrScanCameraHint": "The camera is used here only to read the server address. No photos are saved or uploaded during QR scanning.",
-  "qrScanInvalid": "Not a valid Wachwerk server QR code.",
-  "qrScanWebHint": "QR from the Wachwerk web under My Account → App Tokens",
+  "qrScanInvalid": "Not a valid Staffeta server QR code.",
+  "qrScanWebHint": "QR from the Staffeta web under My Account → App Tokens",
   "qrCameraDialogTitle": "Camera for QR code",
-  "qrCameraDialogMessage": "Wachwerk needs the camera here solely to scan the QR code containing your station's server address. You can also enter the address manually without the camera.",
+  "qrCameraDialogMessage": "Staffeta needs the camera here solely to scan the QR code containing your station's server address. You can also enter the address manually without the camera.",
   "qrCameraContinue": "Continue",
   "qrCameraDeniedTitle": "Camera not enabled",
   "qrCameraDeniedMessage": "Without camera access you cannot scan the QR code. Enter the server address manually or enable the camera in the system settings.",
@@ -452,7 +452,7 @@
   "defectCategoryKey": "Key",
   "defectCategoryDevice": "Device",
   "defectCategoryTask": "Task",
-  "defectQrCameraMessage": "Wachwerk uses the camera here only to read the QR code on the vehicle or device. No photo is stored.",
+  "defectQrCameraMessage": "Staffeta uses the camera here only to read the QR code on the vehicle or device. No photo is stored.",
   "defectQrScanTitle": "QR code on vehicle or device",
   "defectQrScanInvalid": "Not a QR code of a vehicle or device on this server.",
   "defectQrCameraDenied": "Without camera access you cannot scan the QR code. Choose the reference from the list or allow the camera in the system settings.",
@@ -473,7 +473,7 @@
   "sopAckNewerVersion": "There is a newer version. Please read the current version first.",
   "sopEmptyTitle": "All read",
   "sopEmpty": "No open work instructions.",
-  "sopUnavailable": "This server offers read confirmations in the app from Wachwerk 0.28.",
+  "sopUnavailable": "This server offers read confirmations in the app from Staffeta 0.28.",
   "sopShowAcknowledged": "Show confirmed ones too",
   "sopOpenFailed": "The page could not be opened.",
   "noticesTitle": "Notices",
@@ -493,5 +493,5 @@
   "handoverPaperBackfillFull": "Paper backfill · event {occurred} · recorded {recorded}",
   "noticeChannelName": "Station notices",
   "noticePrivateBody": "New notice from your station – details in the app under “Notices”.",
-  "noticeChannelDescription": "Deadlines, weekly overview, reading deadlines and other personal notices from your Wachwerk server."
+  "noticeChannelDescription": "Deadlines, weekly overview, reading deadlines and other personal notices from your Staffeta server."
 }

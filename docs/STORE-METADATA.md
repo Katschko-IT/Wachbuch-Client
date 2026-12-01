@@ -1,4 +1,4 @@
-# Store-Metadaten – Wachwerk 1.2
+# Store-Metadaten – Staffeta 1.2
 
 Stand: 9. November 2026 (Build 1.2.0+14)
 
@@ -6,17 +6,17 @@ Diese Datei ist die redaktionelle Quelle für App Store Connect und Google Play 
 
 ## Positionierung
 
-**Name:** Wachwerk  
+**Name:** Staffeta  
 **Kategorie:** Produktivität / Business  
 **Nicht positionieren als:** offizielle Behörden-App, Medizinprodukt, Notruf-, Alarmierungs-, Einsatzleit-, Patientenakten- oder ePCR-App.
 
-Wachwerk ist ein generischer Open-Source-Client für selbst gehostete Organisationsserver. Feuerwehr, Rettungsdienst oder Polizei dürfen in Screenshots/Demo-Beispielen als mögliche Einsatzumgebungen erscheinen, jedoch ohne den Eindruck einer offiziellen staatlichen Herausgeberschaft.
+Staffeta ist ein generischer Open-Source-Client für selbst gehostete Organisationsserver. Feuerwehr, Rettungsdienst oder Polizei dürfen in Screenshots/Demo-Beispielen als mögliche Einsatzumgebungen erscheinen, jedoch ohne den Eindruck einer offiziellen staatlichen Herausgeberschaft.
 
 ## Apple App Store – Deutsch
 
 ### Name
 
-`Wachwerk`
+`Staffeta`
 
 ### Untertitel
 
@@ -24,7 +24,7 @@ Wachwerk ist ein generischer Open-Source-Client für selbst gehostete Organisati
 
 ### Beschreibung
 
-Wachwerk verbindet iPhone und iPad mit einem selbst gehosteten Wachwerk-Server.
+Staffeta verbindet iPhone und iPad mit einem selbst gehosteten Staffeta-Server.
 
 Organisieren Sie den Stations- und Wachalltag mit Übergaben, Checklisten, Mängeln, Geräte- und Fahrzeugstatus, Pool-/Inventarvorgängen, Kalender, Kaffeekasse und einer kompakten Auswertung. Die App unterstützt außerdem Mängelfotos, QR-basierte Servereinrichtung, die Kopplung am Wachenterminal und einen verschlüsselten Offline-Lesecache.
 
@@ -48,7 +48,7 @@ Funktionen:
 - Deutsch und Englisch
 - Demo-Modus ohne eigenen Server
 
-Wachwerk ist Open Source (AGPL-3.0-or-later). Es ist keine offizielle Behörden-App und kein Notruf-, Alarmierungs-, Einsatzleit-, Patientenakten- oder ePCR-System.
+Staffeta ist Open Source (AGPL-3.0-or-later). Es ist keine offizielle Behörden-App und kein Notruf-, Alarmierungs-, Einsatzleit-, Patientenakten- oder ePCR-System.
 
 ### Keywords
 
@@ -56,7 +56,7 @@ Wachwerk ist Open Source (AGPL-3.0-or-later). Es ist keine offizielle Behörden-
 
 ### Marketing-URL
 
-Bevorzugt eine eigene öffentliche Wachwerk-Seite. Bis dahin kann das öffentliche Repository verwendet werden:
+Bevorzugt eine eigene öffentliche Staffeta-Seite. Bis dahin kann das öffentliche Repository verwendet werden:
 `https://github.com/Katschko-IT/Wachbuch-Client`
 
 ### Support-URL
@@ -71,7 +71,7 @@ Bevorzugt eine eigene öffentliche Wachwerk-Seite. Bis dahin kann das öffentlic
 
 ### Name
 
-`Wachwerk`
+`Staffeta`
 
 ### Subtitle
 
@@ -79,7 +79,7 @@ Bevorzugt eine eigene öffentliche Wachwerk-Seite. Bis dahin kann das öffentlic
 
 ### Description
 
-Wachwerk connects iPhone and iPad to a self-hosted Wachwerk server.
+Staffeta connects iPhone and iPad to a self-hosted Staffeta server.
 
 Manage day-to-day station operations with handovers, checklists, defects, vehicle and equipment status, pooled inventory, calendar, coffee fund and lightweight operational reports. The app also supports defect photos, QR-based server setup, pairing at the station terminal and an encrypted offline read cache.
 
@@ -98,7 +98,7 @@ Features:
 
 Your organisation controls its server and the data stored there. The app contains no advertising, advertising SDK or cross-app tracking.
 
-Wachwerk is open source under AGPL-3.0-or-later. It is not an official government app and is not an emergency-calling, dispatch, alarm, patient-record or ePCR system.
+Staffeta is open source under AGPL-3.0-or-later. It is not an official government app and is not an emergency-calling, dispatch, alarm, patient-record or ePCR system.
 
 ### Keywords
 
@@ -108,21 +108,21 @@ Wachwerk is open source under AGPL-3.0-or-later. It is not an official governmen
 
 ### App-Name
 
-`Wachwerk`
+`Staffeta`
 
 ### Kurzbeschreibung
 
-`Übergaben, Checklisten und Material für selbst gehostete Wachwerk-Server.`
+`Übergaben, Checklisten und Material für selbst gehostete Staffeta-Server.`
 
 ### Vollständige Beschreibung
 
-Wachwerk ist der mobile Open-Source-Client für selbst gehostete Wachwerk-Server.
+Staffeta ist der mobile Open-Source-Client für selbst gehostete Staffeta-Server.
 
 Die App unterstützt den organisatorischen Stations- und Wachalltag: Übergaben anlegen und quittieren, wiederkehrende Checklisten, Mängel, Fahrzeug-/Gerätestatus, Pool-Inventar, Kalender, Kaffeekasse mit „Ich habe bezahlt“ und Auswertungen. Mängel können optional mit ausdrücklich ausgewählten Fotos dokumentiert werden. Ein QR-Code erleichtert die Servereinrichtung; am Wachenterminal meldet ein Kopplungs-QR die App ohne Passwort an. Eine lokale Erinnerung meldet, wenn ein Fahrzeug nach der Desinfektion freigegeben werden kann.
 
 Produktive Verbindungen verwenden HTTPS. App-Tokens werden über den sicheren Speicher des Betriebssystems geschützt. Der Offline-Lesecache gilt höchstens 24 h und enthält nur eigene Mitgliedschaft, Checklisten und Übergabeliste; nicht für Admin, Kasse und Prüfer. Es gibt keine Werbung und kein Werbe- oder Tracking-SDK.
 
-Wachwerk ist kein offizielles Behördenprodukt und kein Notruf-, Alarmierungs-, Einsatzleit-, Patientenakten- oder ePCR-System. Patienten- und Einsatzdaten gehören nicht in Wachwerk.
+Staffeta ist kein offizielles Behördenprodukt und kein Notruf-, Alarmierungs-, Einsatzleit-, Patientenakten- oder ePCR-System. Patienten- und Einsatzdaten gehören nicht in Staffeta.
 
 Quelloffen unter AGPL-3.0-or-later.
 
@@ -130,11 +130,11 @@ Quelloffen unter AGPL-3.0-or-later.
 
 ### Deutsch (Play „Neue Funktionen“, höchstens 500 Zeichen)
 
-> Checklisten mit Ergebnis je Prüfpunkt: in Ordnung, nicht in Ordnung oder entfällt, Messwerte mit Grenzwerten, Zwischenstand speichern und fortsetzen. Mangel mit Foto in drei Tipps, Bezug per Auswahl oder QR-Code, Hinweis „bereits gemeldet“. Dienstanweisungen lesen und bestätigen. Fristen- und Lesefrist-Hinweise im neuen Posteingang. Nachträge vom Papierbogen sind gekennzeichnet. Volle Funktion mit Wachwerk-Server 0.28.
+> Checklisten mit Ergebnis je Prüfpunkt: in Ordnung, nicht in Ordnung oder entfällt, Messwerte mit Grenzwerten, Zwischenstand speichern und fortsetzen. Mangel mit Foto in drei Tipps, Bezug per Auswahl oder QR-Code, Hinweis „bereits gemeldet“. Dienstanweisungen lesen und bestätigen. Fristen- und Lesefrist-Hinweise im neuen Posteingang. Nachträge vom Papierbogen sind gekennzeichnet. Volle Funktion mit Staffeta-Server 0.28.
 
 ### English
 
-> Checklists with a result per item: OK, not OK or not applicable, measured values with limits, save and resume progress. Report a defect with a photo in three taps, reference by selection or QR code, "already reported" hint. Read and confirm work instructions. Deadline and reading reminders in the new inbox. Paper backfills are marked. Full features with Wachwerk server 0.28.
+> Checklists with a result per item: OK, not OK or not applicable, measured values with limits, save and resume progress. Report a defect with a photo in three taps, reference by selection or QR code, "already reported" hint. Read and confirm work instructions. Deadline and reading reminders in the new inbox. Paper backfills are marked. Full features with Staffeta server 0.28.
 
 ### Hinweis für Support und Release Notes
 
@@ -176,7 +176,7 @@ Apple verlangt für Login-Apps grundsätzlich einen funktionsfähigen Demo-Accou
 
 Review-Notes-Vorlage:
 
-> Wachwerk is a client for user-selected self-hosted servers. It is not an official government or medical application. A built-in offline demo is available from the first screen via “Try demo mode”. A dedicated review server and reusable credentials are provided in the Sign-In Information fields so App Review can also verify the real network flow. No patient or incident data is part of the product model.
+> Staffeta is a client for user-selected self-hosted servers. It is not an official government or medical application. A built-in offline demo is available from the first screen via “Try demo mode”. A dedicated review server and reusable credentials are provided in the Sign-In Information fields so App Review can also verify the real network flow. No patient or incident data is part of the product model.
 
 ## Datenschutzangaben – konservativer Entwurf
 
