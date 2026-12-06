@@ -758,6 +758,26 @@ class _ModuleTiles extends StatelessWidget {
     _ModuleTileSpec(['pinboard'], 'module-tile-pinboard', Icons.push_pin_outlined),
   ];
 
+  /// Module key → list of tiles to render when the module is enabled.
+  /// `chat` renders two tiles (chat + groups); `assets` also matches `inventory`.
+  static const _moduleTiles = <_ModuleTileSpec>[
+    _ModuleTileSpec(['calendar'], 'module-tile-calendar',
+        Icons.event_outlined),
+    _ModuleTileSpec(['coffee'], 'module-tile-coffee', Icons.coffee_outlined),
+    _ModuleTileSpec(['checklists'], 'module-tile-checklists',
+        Icons.checklist_outlined),
+    _ModuleTileSpec(['defects'], 'module-tile-defects',
+        Icons.report_problem_outlined),
+    _ModuleTileSpec(['assets', 'inventory'], 'module-tile-assets',
+        Icons.directions_car_outlined),
+    _ModuleTileSpec(['reports'], 'module-tile-reports',
+        Icons.insights_outlined),
+    _ModuleTileSpec(['chat'], 'module-tile-chat', Icons.forum_outlined),
+    _ModuleTileSpec(['chat'], 'module-tile-groups', Icons.groups_outlined),
+    _ModuleTileSpec(['pinboard'], 'module-tile-pinboard',
+        Icons.push_pin_outlined),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
