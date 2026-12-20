@@ -1609,4 +1609,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get noticeChannelDescription =>
       'Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Staffeta-Servers.';
+
+  @override
+  String get accountNotificationsTitle => 'Benachrichtigungen';
+
+  @override
+  String get accountNotificationsSubtitle =>
+      'Push-Hinweise über das Staffeta-Relay für dieses Konto empfangen (jederzeit abschaltbar).';
+
+  @override
+  String get accountNotificationsDemoSubtitle =>
+      'In der Demo sind Push-Benachrichtigungen deaktiviert.';
 }

@@ -2911,6 +2911,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Staffeta-Servers.'**
   String get noticeChannelDescription;
+
+  /// No description provided for @accountNotificationsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen'**
+  String get accountNotificationsTitle;
+
+  /// No description provided for @accountNotificationsSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Push-Hinweise über das Staffeta-Relay für dieses Konto empfangen (jederzeit abschaltbar).'**
+  String get accountNotificationsSubtitle;
+
+  /// No description provided for @accountNotificationsDemoSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Demo sind Push-Benachrichtigungen deaktiviert.'**
+  String get accountNotificationsDemoSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -528,5 +528,8 @@
   "@handoverPaperBackfillFull": {"placeholders": {"occurred": {"type": "String"}, "recorded": {"type": "String"}}},
   "noticeChannelName": "Hinweise der Wache",
   "noticePrivateBody": "Neuer Hinweis der Wache – Details in der App unter „Hinweise“.",
-  "noticeChannelDescription": "Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Staffeta-Servers."
+  "noticeChannelDescription": "Fristen, Wochenübersicht, Lesefristen und weitere persönliche Hinweise deines Staffeta-Servers.",
+  "accountNotificationsTitle": "Benachrichtigungen",
+  "accountNotificationsSubtitle": "Push-Hinweise über das Staffeta-Relay für dieses Konto empfangen (jederzeit abschaltbar).",
+  "accountNotificationsDemoSubtitle": "In der Demo sind Push-Benachrichtigungen deaktiviert."
 }

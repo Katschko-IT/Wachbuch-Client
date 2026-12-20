@@ -584,6 +584,51 @@ class WachbuchApi {
     }, maxAttempts: 1);
   }
 
+  /// POST /api/v1/push/geraete/ – registriert das Push-Token dieses Geräts
+  /// für das aktuell angemeldete Konto.
+  Future<void> registerPushDevice({
+    required String platform,
+    required String token,
+    String appVersion = '',
+  }) async {
+    await _withRetry(() async {
+      final response = await _send(
+        _client.post(
+          _uri('/api/v1/push/geraete/'),
+          headers: _headers(),
+          body: jsonEncode({
+            'platform': platform,
+            'token': token,
+            'app_version': appVersion,
+          }),
+        ),
+      );
+      _decode(response);
+    }, maxAttempts: 1);
+  }
+
+  /// DELETE /api/v1/push/geraete/ – meldet das Push-Token wieder ab
+  /// (Abmelden, Schalter „Benachrichtigungen“ aus oder Token-Wechsel).
+  Future<void> unregisterPushDevice({
+    required String platform,
+    required String token,
+  }) async {
+    await _withRetry(() async {
+      final response = await _send(
+        _client.delete(
+          _uri('/api/v1/push/geraete/'),
+          headers: _headers(),
+          body: jsonEncode({
+            'platform': platform,
+            'token': token,
+          }),
+        ),
+      );
+      if (response.statusCode == 404 || response.statusCode == 410) return;
+      _decode(response);
+    }, maxAttempts: 1);
+  }
+
   Future<Map<String, dynamic>> _getOptionalJson(String path) async {
     final response = await _send(_client.get(_uri(path), headers: _headers()));
     if (response.statusCode == 404 || response.statusCode == 501) {

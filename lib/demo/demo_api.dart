@@ -145,6 +145,19 @@ class DemoWachbuchApi extends WachbuchApi {
   @override
   Future<void> markCrewNoticeRead(int id) async {}
 
+  @override
+  Future<void> registerPushDevice({
+    required String platform,
+    required String token,
+    String appVersion = '',
+  }) async {}
+
+  @override
+  Future<void> unregisterPushDevice({
+    required String platform,
+    required String token,
+  }) async {}
+
   // Lesepflicht gibt es in der Demo nicht (wie ein Server vor 0.28).
   @override
   Future<List<ReadingObligation>?> readingObligations({bool openOnly = true}) async =>

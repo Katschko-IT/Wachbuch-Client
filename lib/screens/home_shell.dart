@@ -44,11 +44,15 @@ class HomeShell extends StatefulWidget {
     required this.api,
     required this.onLogout,
     required this.onChangeServer,
+    this.pushEnabled,
+    this.onPushChanged,
   });
 
   final WachbuchApi api;
   final Future<void> Function() onLogout;
   final Future<void> Function() onChangeServer;
+  final bool? pushEnabled;
+  final ValueChanged<bool>? onPushChanged;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -189,6 +193,9 @@ class _HomeShellState extends State<HomeShell> {
               me: _authState.me,
               serverUrl: widget.api.baseUrl,
               loading: loading,
+              isDemo: _isDemo,
+              pushEnabled: widget.pushEnabled,
+              onPushChanged: widget.onPushChanged,
               onLogout: widget.onLogout,
               onChangeServer: widget.onChangeServer,
               onRefresh: _reload,
@@ -1872,6 +1879,9 @@ class _AccountTab extends StatelessWidget {
     required this.onLogout,
     required this.onChangeServer,
     required this.onRefresh,
+    this.isDemo = false,
+    this.pushEnabled,
+    this.onPushChanged,
     this.apiCache,
     this.api,
   });
@@ -1879,6 +1889,9 @@ class _AccountTab extends StatelessWidget {
   final Map<String, dynamic>? me;
   final String serverUrl;
   final bool loading;
+  final bool isDemo;
+  final bool? pushEnabled;
+  final ValueChanged<bool>? onPushChanged;
   final Future<void> Function() onLogout;
   final Future<void> Function() onChangeServer;
   final Future<void> Function() onRefresh;
@@ -1914,6 +1927,19 @@ class _AccountTab extends StatelessWidget {
               title: Text(l.accountLicense),
               subtitle: Text(l.accountLicenseValue),
             ),
+            if (onPushChanged != null)
+              SwitchListTile(
+                key: const Key('account-push-toggle'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.accountNotificationsTitle),
+                subtitle: Text(
+                  isDemo
+                      ? l.accountNotificationsDemoSubtitle
+                      : l.accountNotificationsSubtitle,
+                ),
+                value: isDemo ? false : (pushEnabled ?? true),
+                onChanged: isDemo ? null : onPushChanged,
+              ),
             const SizedBox(height: 12),
             OfflineCacheCard(
               apiCache: apiCache ?? api?.cache,
