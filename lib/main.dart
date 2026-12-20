@@ -16,6 +16,7 @@ import 'package:wachbuch_mobile/screens/home_shell.dart';
 import 'package:wachbuch_mobile/screens/login_screen.dart';
 import 'package:wachbuch_mobile/screens/server_setup_screen.dart';
 import 'package:wachbuch_mobile/services/crew_reminder_service.dart';
+import 'package:wachbuch_mobile/services/mobile_push_service.dart';
 import 'package:wachbuch_mobile/services/update_service.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
 import 'package:wachbuch_mobile/theme/app_theme.dart';
@@ -68,6 +69,7 @@ class WachbuchApp extends StatefulWidget {
     this.linkSource = const NoopServerLinkSource(),
     this.themeController,
     this.reminderSchedulerFactory,
+    this.pushTokenProviderFactory,
     this.apiFactory = createWachbuchApi,
   });
 
@@ -77,6 +79,9 @@ class WachbuchApp extends StatefulWidget {
 
   /// Für Tests ersetzbar; Standard sind lokale Plattform-Benachrichtigungen.
   final ReminderScheduler Function()? reminderSchedulerFactory;
+
+  /// Für Tests ersetzbar; Standard ist der MethodChannel-Push-Provider.
+  final PushTokenProvider Function()? pushTokenProviderFactory;
 
   /// Für Tests ersetzbar; Standard ist [createWachbuchApi].
   final SessionApiFactory apiFactory;
@@ -99,6 +104,11 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
   String Function(AppLocalizations l)? _localizedNotice;
   bool _loggingOut = false;
   CrewReminderService? _reminders;
+  MobilePushService? _pushService;
+  PushTokenProvider? _pushProvider;
+  StreamSubscription<String>? _pushTokenSub;
+  StreamSubscription<String>? _pushUrlSub;
+  bool _pushEnabled = true;
   Timer? _reminderTimer;
   static const _reminderInterval = Duration(minutes: 3);
 
@@ -390,6 +400,8 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _linkSubscription?.cancel();
+    _pushTokenSub?.cancel();
+    _pushUrlSub?.cancel();
     _reminderTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     final themeController = widget.themeController;
@@ -450,7 +462,8 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
     _startReminders();
   }
 
-  /// Startet den Abgleich der Fahrzeug-Erinnerungen für die aktuelle Sitzung.
+  /// Startet den Abgleich der Fahrzeug-Erinnerungen und des optionalen
+  /// App-Push-Tokens für die aktuelle Sitzung.
   void _startReminders() {
     final api = _api;
     if (api == null || api is DemoWachbuchApi || _phase != _BootPhase.home) {
@@ -468,11 +481,67 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
           );
     _reminders = reminders;
     unawaited(_syncReminders(reminders));
+    _startPush(api);
     _reminderTimer?.cancel();
     _reminderTimer = Timer.periodic(
       _reminderInterval,
       (_) => unawaited(_syncReminders(reminders)),
     );
+  }
+
+  void _startPush(WachbuchApi api) {
+    final provider = _pushProvider ??=
+        widget.pushTokenProviderFactory?.call() ?? MethodChannelPushTokenProvider();
+    final pushService = _pushService?.api == api
+        ? _pushService!
+        : MobilePushService(
+            api: api,
+            provider: provider,
+            store: MobilePushStore(),
+          );
+    _pushService = pushService;
+    _pushTokenSub?.cancel();
+    _pushTokenSub = provider.onTokenRefresh.listen(
+      (_) => unawaited(_syncPush(pushService)),
+      onError: (_) {},
+    );
+    _pushUrlSub?.cancel();
+    _pushUrlSub = provider.onNotificationUrl.listen(
+      _handlePushNotificationUrl,
+      onError: (_) {},
+    );
+    unawaited(_initPushState(pushService));
+  }
+
+  Future<void> _initPushState(MobilePushService service) async {
+    final enabled = await service.store.readEnabled();
+    if (mounted && _pushEnabled != enabled) {
+      setState(() => _pushEnabled = enabled);
+    }
+    await _syncPush(service);
+  }
+
+  Future<void> _syncPush(MobilePushService service) async {
+    try {
+      await service.sync();
+    } on ApiException catch (error) {
+      if (error.isSessionInvalid) _handleUnauthorized(error);
+    }
+  }
+
+  void _handlePushChanged(bool enabled) {
+    setState(() => _pushEnabled = enabled);
+    final service = _pushService;
+    if (service != null) {
+      unawaited(service.setEnabled(enabled));
+    } else {
+      unawaited(MobilePushStore().writeEnabled(enabled));
+    }
+  }
+
+  void _handlePushNotificationUrl(String url) {
+    // Sichere Vorvalidierung: nur relative Pfade des eigenen Servers.
+    MobilePushService.resolveRoute(url);
   }
 
   Future<void> _syncReminders(CrewReminderService reminders) async {
@@ -503,6 +572,13 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
   Future<void> _stopReminders() async {
     _reminderTimer?.cancel();
     _reminderTimer = null;
+    _pushTokenSub?.cancel();
+    _pushTokenSub = null;
+    _pushUrlSub?.cancel();
+    _pushUrlSub = null;
+    final pushService = _pushService;
+    _pushService = null;
+    if (pushService != null) await pushService.unregisterOnLogout();
     final reminders = _reminders;
     _reminders = null;
     if (reminders != null) await reminders.clear();
@@ -591,6 +667,8 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
       case _BootPhase.home:
         home = HomeShell(
           api: _api!,
+          pushEnabled: _pushEnabled,
+          onPushChanged: _handlePushChanged,
           onLogout: () => _logout(
             notice: 'Sitzung beendet. Bitte erneut anmelden.',
           ),

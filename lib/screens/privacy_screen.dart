@@ -199,9 +199,12 @@ const _de = _PolicyCopy(
       'Mit deiner Erlaubnis plant die App lokale Benachrichtigungen, zum '
           'Beispiel wenn ein Fahrzeug nach der Desinfektion freigegeben werden '
           'kann, und zeigt bekannte persönliche Hinweise deines Servers an '
-          '(etwa Fristen, Wochenübersicht und Lesefristen). '
-          'Dafür werden keine Daten an den App-Entwickler oder an Dritte '
-          'übertragen.',
+          '(etwa Fristen, Wochenübersicht und Lesefristen). Optional meldet '
+          'die App bei aktiviertem Schalter „Benachrichtigungen“ ausschließlich '
+          'Plattform (iOS/Android) und Geräte-Token an deinen Server für den '
+          'Zustellweg über das zustandslose Push-Relay (staffeta-push-relay) '
+          '– ohne Patienten- oder Einsatzdaten. Abmelden oder Abschalten '
+          'entfernt die Registrierung wieder.',
     ),
     _PolicySection(
       'Kamera und Fotos',
@@ -280,8 +283,12 @@ const _en = _PolicyCopy(
       'With your permission the app schedules local notifications, for '
           'example when a vehicle can be released after disinfection, and '
           'shows known personal notices from your server (such as deadlines, '
-          'the weekly overview and reading deadlines). No data is sent to '
-          'the app developer or third parties for this.',
+          'the weekly overview and reading deadlines). When the “Notifications” '
+          'switch is enabled, the app optionally registers only the platform '
+          '(iOS/Android) and device token with your server for delivery via '
+          'the stateless push relay (staffeta-push-relay), without patient or '
+          'mission data. Signing out or turning the switch off removes the '
+          'registration.',
     ),
     _PolicySection(
       'Camera and photos',

@@ -1601,4 +1601,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noticeChannelDescription =>
       'Deadlines, weekly overview, reading deadlines and other personal notices from your Staffeta server.';
+
+  @override
+  String get accountNotificationsTitle => 'Notifications';
+
+  @override
+  String get accountNotificationsSubtitle =>
+      'Receive push notices via the Staffeta relay for this account (can be turned off at any time).';
+
+  @override
+  String get accountNotificationsDemoSubtitle =>
+      'Push notifications are disabled in demo mode.';
 }
