@@ -12,7 +12,7 @@ Der verbindliche Abnahmeplan liegt in [`STORE-RELEASE-1.0.md`](STORE-RELEASE-1.0
 - Explicit App ID `de.wachbuch.wachbuchMobile`
 - App-Eintrag in App Store Connect mit derselben Bundle-ID
 - iOS Distribution-Zertifikat
-- App-Store-Provisioning-Profile
+- App-Store-Provisioning-Profile mit **Push Notifications** ([PUSH.md](PUSH.md)); ohne scheitert der signierte Build
 - App Store Connect API Key
 - Xcode 26+ / iOS SDK 26+
 - aktuelles Flutter Stable
@@ -72,10 +72,10 @@ Die geheimen Dateien niemals committen.
 
 ## Was der Workflow vor dem Upload erzwingt
 
-Für 1.2 werden standardmäßig `1.2.0` und Build `14` vorgeschlagen (Freigabeplan: [`STORE-RELEASE-1.2.md`](STORE-RELEASE-1.2.md)). Der Workflow:
+Standardmäßig werden `1.3.0` und Build `15` vorgeschlagen (Freigabeplan: [`STORE-RELEASE-1.2.md`](STORE-RELEASE-1.2.md)). Der Workflow:
 
 1. läuft nur von `main`,
-2. verlangt exakte Übereinstimmung mit `version: 1.2.0+14` in `pubspec.yaml`,
+2. verlangt exakte Übereinstimmung mit `version: 1.3.0+15` in `pubspec.yaml`,
 3. prüft Xcode/iOS-SDK,
 4. validiert alle benötigten Secrets,
 5. prüft, dass das Provisioning Profile zu `de.wachbuch.wachbuchMobile` gehört,
@@ -131,8 +131,8 @@ Apple verlangt für Required-Reason-APIs und bestimmte SDKs korrekte Privacy-Man
 
 `Info.plist` enthält:
 
-- `NSCameraUsageDescription`: QR-Scan der Server-Adresse, QR-Code an Fahrzeug oder Gerät (seit 1.2, Bezug eines Mangels) + ausdrücklich ausgelöstes Mängelfoto
-- `NSPhotoLibraryUsageDescription`: ausdrücklich ausgewähltes bestehendes Mängelfoto
+- `NSCameraUsageDescription`: QR-Scan der Server-Adresse, QR-Code an Fahrzeug oder Gerät (seit 1.2, Bezug eines Mangels) + ausdrücklich ausgelöstes Mängelfoto oder Profilbild (seit 1.3)
+- `NSPhotoLibraryUsageDescription`: ausdrücklich ausgewähltes bestehendes Mängelfoto oder Profilbild (seit 1.3)
 - `NSLocationWhenInUseUsageDescription`: lokale Sonnenaufgang/-untergang-Berechnung
 - `ITSAppUsesNonExemptEncryption=false`
 

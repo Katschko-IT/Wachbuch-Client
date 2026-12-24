@@ -2,7 +2,70 @@
 
 Alle wesentlichen Änderungen an Wachwerk Mobile werden hier dokumentiert.
 
-## Unreleased – Staffeta
+## 1.3.0 – 2026-12-24
+
+Die App heißt jetzt Staffeta, aktualisiert sich selbst und kann verschlüsselte Bilder, Videos und Push im Chat.
+
+Build `1.3.0+15`. Die neuen Funktionen brauchen Server **0.29.0**; ältere
+Server blenden sie aus. Wer schon verbunden ist und das eigene Konto in der App
+ändern möchte, meldet sich einmal neu an.
+
+### Neu
+
+- **Direkte Android-App mit Selbst-Update:** Die App von app.katschko.de sucht
+  neue Versionen, prüft Prüfsumme, Signatur und Version und lässt Android dann
+  die Installation bestätigen. Einzelheiten: [`docs/UPDATES.md`](docs/UPDATES.md).
+- **Bilder und Videos bis 30 Sekunden** im Wachenchat, in Einzelchats und in
+  Gruppen, wenn die Wache sie eingeschaltet hat. Die App verkleinert sie,
+  entfernt den Aufnahmeort und verschlüsselt sie Ende zu Ende.
+- **Push für neue Nachrichten und Hinweise:** Android über Firebase Cloud
+  Messaging, iOS über Apple. Meldungen zu Chatnachrichten nennen weder Absender
+  noch Inhalt; Antippen öffnet die Unterhaltung. Kein Google Analytics.
+  Einrichtung: [`docs/PUSH.md`](docs/PUSH.md).
+- **Mein Konto:** Name, E-Mail, Profilbild und Passwort lassen sich in der App
+  ändern. „Passwort vergessen?“ öffnet die Seite des eigenen Servers, den
+  zweiten Faktor verwaltet der Browser.
+- **Klarere Knöpfe:** Alles, was etwas auslöst, ist rund und mindestens 48 dp
+  groß, alles andere eckig. Antippbare Zeilen haben einen Pfeil, lange
+  Beschriftungen brechen bei großer Schrift um.
+- **Stärkere Chat-Passphrasen:** mindestens 14 Zeichen oder sechs zufällige
+  Wörter auf Knopfdruck. Die Passphrase lässt sich ändern, alte Nachrichten
+  bleiben lesbar.
+
+### Sicherheit
+
+- Links und Kopplungs-Codes von außen wirken erst, nachdem du die Serveradresse
+  bestätigt hast. Ein Link kann den Zertifikats-Fingerabdruck eines bekannten
+  Servers nicht mehr ersetzen.
+- Abmelden sowie Konto-, Wachen- und Serverwechsel räumen die alte Sitzung
+  vollständig auf und wirken auch ohne Netz.
+- Ändert sich ein Chat-Schlüssel oder kommt eine Person dazu, warnt die App vor
+  dem Senden. Nach einem Wechsel eines verifizierten Schlüssels braucht es eine
+  neue Prüfung.
+- Bestätigte Sicherheitsnummern gelten weiter, auch wenn der Server eine andere
+  Konto-ID nennt; der Chat sperrt dann. Nicht verglichene Nummern und leicht zu
+  erratende alte Passphrasen werden angezeigt.
+- Pflicht-Updates lassen sich nicht mehr durch einen Neustart umgehen.
+- Store-Releases laden Signierschlüssel erst nach den Tests und bauen nur aus
+  `main`. Pull Requests laufen nicht mehr auf dem eigenen Mac.
+
+### Behoben
+
+- Ein ungültiger Schlüssel eines Mitglieds blockiert den Versand nicht mehr für
+  alle. Chat einrichten und entsperren friert die App nicht mehr ein.
+- Checklisten erscheinen nach einem verspäteten Lauf wieder am nächsten
+  Fälligkeitstag.
+- Hinweise bleiben ungelesen, solange Benachrichtigungen nicht erlaubt sind.
+- Ein fehlgeschlagener Statuswechsel eines Mangels wird im Detailblatt gemeldet.
+- Zertifikatsfehler zeigen eine verständliche Meldung.
+- Auswahlfenster im Chat werden bei großer Schrift nicht mehr abgeschnitten.
+
+### Webseite der App
+
+- `landing/` lädt keine Google-Schriften mehr und kommt ohne JavaScript aus. Der
+  alte Klick-Entwurf ist als früher Entwurf mit Musterdaten gekennzeichnet.
+
+### Name
 
 Die App heißt jetzt **Staffeta** (vorher „Wachwerk“), passend zum neuen
 Namen des Servers. Geändert sind App-Name auf Android und iOS, alle

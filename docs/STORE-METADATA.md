@@ -1,6 +1,6 @@
-# Store-Metadaten – Staffeta 1.2
+# Store-Metadaten – Staffeta 1.3
 
-Stand: 9. November 2026 (Build 1.2.0+14)
+Stand: 24. Dezember 2026 (Build 1.3.0+15)
 
 Diese Datei ist die redaktionelle Quelle für App Store Connect und Google Play Console. Vor Einreichung immer mit dem tatsächlich hochgeladenen Build und der Datenschutzerklärung abgleichen.
 
@@ -197,7 +197,9 @@ Die endgültigen Formulare in App Store Connect und Play Console müssen den jew
 - **Neu in 1.2:** Lesebestätigungen für Dienstanweisungen gehen an den ausgewählten Server; er speichert Person, Version und Zeitpunkt.
 - **Neu in 1.2:** Die Kamera liest zusätzlich QR-Codes an Fahrzeugen und Geräten; diese Bilder werden lokal verarbeitet und nicht hochgeladen.
 - Lokale Benachrichtigungen werden auf dem Gerät geplant; dafür wird nichts an den App-Entwickler oder Dritte übertragen.
-- Weiterhin kein Tracking, keine Werbung, keine Weitergabe.
+- **Neu in 1.3:** Push nur mit Erlaubnis und eingeschaltetem Schalter. Das Geräte-Token geht an den ausgewählten Server und über das Relay des Herausgebers an Google bzw. Apple; Meldungen über Chatnachrichten enthalten weder Absender noch Inhalt. Kein Firebase Analytics.
+- **Neu in 1.3:** Bilder und Videos im Chat, wenn der Betreiber sie freigibt und der Nutzer sie ausdrücklich sendet. Sie gehen Ende-zu-Ende verschlüsselt und ohne Aufnahmeort an den ausgewählten Server. Das Mikrofon nimmt nur den Ton selbst aufgenommener Videos auf.
+- Weiterhin kein Tracking, keine Werbung, keine Weitergabe zu eigenen Zwecken Dritter (Google und Apple stellen Push nur zu).
 
 Konservative Zuordnung ab 1.1 (alle nur **App functionality**, **nicht geteilt**, Übertragung verschlüsselt):
 
@@ -207,6 +209,8 @@ Konservative Zuordnung ab 1.1 (alle nur **App functionality**, **nicht geteilt**
 | Gelesen-Status persönlicher Hinweise | App activity → Other user-generated content / App interactions | Usage Data → Product Interaction |
 | Lesebestätigung Dienstanweisung (1.2) | App activity → App interactions | Usage Data → Product Interaction |
 | Checklisten-Ergebnisse und Zwischenstand (1.2) | App activity → Other user-generated content | User Content → Other User Content |
+| Bilder und Videos im Chat (1.3, optional, Ende-zu-Ende verschlüsselt) | Photos and videos → Photos / Videos | User Content → Photos or Videos |
+| Push-Token (1.3, optional) | Device or other IDs | Identifiers → Device ID |
 
 Für Google Play ist eine eher konservative Deklaration sinnvoll: serverseitig gespeicherte Benutzerkennungen und nutzergenerierte Organisationsinhalte als für **App functionality** verarbeitet angeben; keine Weitergabe zu Werbung/Tracking behaupten. Die Rolle des selbst gehosteten Serverbetreibers in der Datenschutzerklärung erläutern.
 

@@ -8,7 +8,7 @@ Open-Source-Begleit-App für das selbst gehostete **[Staffeta](https://github.co
 | **Server** | https://github.com/Katschko-IT/Rettungswache-Wachbuch |
 | **Lizenz** | AGPL-3.0-or-later |
 | **API** | `/api/v1/` · Token-Auth |
-| **App-Version** | `1.2.0+14` |
+| **App-Version** | `1.3.0+15` |
 | **Produktiv-Paarung** | Server `0.28.0` für alle Funktionen von 1.2 (Checklisten je Prüfpunkt, Lesepflicht, Hinweise, „bereits gemeldet“); mindestens `0.25.0`, dann wie 1.1 |
 | **E2E-Abnahme** | [docs/E2E-WACHALLTAG.md](docs/E2E-WACHALLTAG.md) |
 | **Store-Release** | [docs/STORE-RELEASE-1.2.md](docs/STORE-RELEASE-1.2.md) (1.1: [docs/STORE-RELEASE-1.1.md](docs/STORE-RELEASE-1.1.md), 1.0: [docs/STORE-RELEASE-1.0.md](docs/STORE-RELEASE-1.0.md)) |
@@ -19,6 +19,12 @@ Open-Source-Begleit-App für das selbst gehostete **[Staffeta](https://github.co
 ## Quelle der Wahrheit
 
 Dieses Repository ist die **kanonische Quelle** für den Flutter-/iOS-/Android-Client. Der historische Ordner `clients/wachbuch-mobile/` im Server-Repository darf diesen Stand nicht überschreiben.
+
+## „Mein Konto“ in der App
+
+- Vorname, Nachname, E-Mail, Profilbild und Passwort selbst ändern; der zweite Faktor wird angezeigt und im Browser verwaltet
+- braucht einen Server mit `/api/v1/me/profil/`; sonst verweist die App auf die Kontoseite im Browser. Vorher verbundene Apps einmal ab- und wieder anmelden
+- nichts davon im Offline-Cache; in der Demo gesperrt
 
 ## Was 1.2 neu kann (Server 0.28)
 
@@ -66,15 +72,15 @@ Auf älteren Servern blendet die App aus, was fehlt (keine Felder, kein Endpunkt
 
 Staffeta ist ein Werkzeug für den **Stations-/Wachalltag**. Nicht Teil des Modells sind insbesondere Patienten-, ePCR-, Einsatz-, Alarmierungs-, ELS-, Personalakten- oder vergleichbare sensible Fachdaten. Staffeta ist keine offizielle Behörden-App und kein Notrufsystem.
 
-## Landingpage & Web-Demo
+## App-Seite und Klickmuster
 
-```bash
-cd landing && python3 -m http.server 4173
-# Landing → http://127.0.0.1:4173/
-# Webapp  → http://127.0.0.1:4173/app/
-```
+`landing/` enthält eine kleine Seite zur App ohne JavaScript und ohne fremde
+Server. Unter `landing/app/` liegt ein früher Entwurf mit Musterdaten; er zeigt
+nicht die heutige Oberfläche. Details: [`landing/README.md`](landing/README.md).
 
-Die Demo dient als Produkt-/UX-Vorschau. Die entsprechenden Kernfunktionen Mängel, Geräte, Inventar, Quittierungen, wiederkehrende Checks, Fotos und Auswertung besitzen seit `1.0` reale Server-Endpunkte.
+- Webseite: https://staffeta.de
+- Ausprobieren: https://demo.staffeta.de
+- App laden: https://app.katschko.de/staffeta/
 
 ## Lokaler Start
 
@@ -101,13 +107,18 @@ Die interne Variante besitzt die separate Paket-ID `de.wachbuch.mobile.internal`
 ./scripts/build-apk.sh
 ```
 
+## Android Direct (Download und Updates über app.katschko.de)
+
+Die Variante `direct` prüft auf app.katschko.de selbst auf neue Versionen. Aufbau,
+Schlüssel, Release und Serverseite: [docs/UPDATES.md](docs/UPDATES.md).
+
 ## Android Production
 
 Ein Produktionsbuild benötigt einen eigenen Upload-Key und fällt niemals auf einen Debug-Key zurück:
 
 ```bash
 cp android/key.properties.example android/key.properties
-BUILD_NAME=1.2.0 BUILD_NUMBER=14 bash scripts/build-aab.sh
+BUILD_NAME=1.3.0 BUILD_NUMBER=15 bash scripts/build-aab.sh
 ```
 
 Der Release-Workflow erzeugt zusätzlich Hashes, Zertifikatsberichte, Obfuskationssymbole und eine CycloneDX-SBOM. Store-Builds werden ausschließlich aus `main` erzeugt und müssen exakt zur Version in `pubspec.yaml` passen.

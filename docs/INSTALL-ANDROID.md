@@ -1,6 +1,6 @@
 # Android installieren und intern testen
 
-Stand: 10. August 2026
+Stand: 24. Dezember 2026
 
 Für die öffentliche Google-Play-Freigabe gilt zusätzlich
 [`PLAY-STORE.md`](PLAY-STORE.md). Die verbindliche 1.0-Abnahme steht in
@@ -11,7 +11,11 @@ Für die öffentliche Google-Play-Freigabe gilt zusätzlich
 | Variante | Paket-ID | Anzeige | Verwendung |
 | --- | --- | --- | --- |
 | Internal | `de.wachbuch.mobile.internal` | Staffeta Internal | Entwicklung, CI und kontrolliertes Sideloading |
-| Production | `de.wachbuch.mobile` | Staffeta | signierte Freigaben und Google Play |
+| Direct | `de.wachbuch.mobile` | Staffeta | Download von app.katschko.de mit eigener Update-Funktion ([`UPDATES.md`](UPDATES.md)) |
+| Production | `de.wachbuch.mobile` | Staffeta | Google Play, ohne eigene Update-Funktion |
+
+Direct und Production haben dieselbe Paket-ID und müssen mit demselben Schlüssel
+signiert sein. Auf einem Handy ist immer nur eine der beiden installiert.
 
 Die interne APK ist zwar mit dem Android-Debug-Key signiert, trägt aber eine
 eigene Paket-ID, einen eindeutigen Namen und das Deep-Link-Schema
@@ -24,6 +28,15 @@ bezeichnet.
 2. laufender Staffeta-Server mit `/api/v1/` oder lokaler Demo-Modus
 3. für nicht debuggbare Serververbindungen eine gültige HTTPS-Adresse
 4. für Sideloading die Installation aus der verwendeten Datei-App erlauben
+
+## Von app.katschko.de installieren
+
+1. `https://app.katschko.de/staffeta/` auf dem Handy öffnen und die APK laden.
+2. Android fragt, ob der Browser Apps installieren darf: für diesen Vorgang erlauben.
+3. Installieren, öffnen, Serveradresse eingeben (im Testbetrieb `https://cloud.staffeta.de`).
+
+Spätere Updates bietet die App selbst an. Wer noch eine Version bis 0.5.0
+installiert hat, muss sie vorher einmal deinstallieren.
 
 ## CI-Artefakt installieren
 
@@ -63,7 +76,7 @@ cp android/key.properties.example android/key.properties
 ```
 
 `build-aab.sh` liest Version und Buildnummer standardmäßig direkt aus
-`pubspec.yaml` (derzeit `1.2.0+14`) und bricht ab, wenn man per `BUILD_NAME` oder
+`pubspec.yaml` (derzeit `1.3.0+15`) und bricht ab, wenn man per `BUILD_NAME` oder
 `BUILD_NUMBER` einen davon abweichenden Store-Build anfordert.
 
 Alternativ den geschützten GitHub-Workflow **Android Signed Release** verwenden.

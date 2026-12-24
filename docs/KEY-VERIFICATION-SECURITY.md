@@ -9,6 +9,9 @@
 - Storage operations are serialized and reload current persisted data before updating it, preventing overlapping stores from losing other accounts' decisions or resurrecting revoked decisions within this app isolate.
 - Account/API changes clear visible trust state. Late loading, scanning and persistence callbacks do not update another account's sheet.
 - A changed colleague key requires a new out-of-band comparison; marking it verified records the currently computed fingerprint. A QR match must identify exactly one colleague.
+- `RecipientChecker` remembers the first key seen per colleague (`SeenKeysStore`, scoped by account and server). A different key, a new reader in a station or group chat, or a server-reported own key that does not match the unlocked one stops encryption until the user decides; a previously confirmed key needs a new confirmation.
+- The account ID comes from the server. If this device already knows the own key under another account ID for the same server, sending stops; otherwise a changed ID would reset every remembered and confirmed number. Only people with a valid key count as known readers, so a key set up later is a new reader. Private chats state when the safety number has not been compared yet. An old passphrase that breaks today's rules is named after unlocking.
+- New passphrases need 14 characters and must not be common or contain the user's name; a suggestion uses six words out of 2048 (66 bits). Changing the passphrase re-wraps the same private key on the device.
 - A valid public key is not proof of its owner's identity. Compare fingerprints via an independently trusted channel or in person. The backend remains untrusted for key ownership.
 
 ## Reproducibility
@@ -18,6 +21,7 @@ All Flutter workflows use Flutter 3.47.8. `pub get --enforce-lockfile`, localiza
 ## Not claimed
 
 - Real-device camera permission/scanning, cross-device QR readability and secure-storage upgrade acceptance are still external acceptance tasks; widget tests do not replace them.
-- Web/PWA QR verification and persistent key-change warnings are not implemented by this client change. The server's own fingerprint display is only partial parity.
+- The web client shows the same number and QR code and remembers keys in browser storage, but its code is delivered by the server. A server that changes that code can bypass the check there. See ADR-0004 in the server repository.
+- The first key seen is trusted until people compare numbers. Messages carry no sender signature, so a malicious server could insert messages under another name.
 - This is not an independent cryptographic audit or a claim of constant-time private-scalar arithmetic. No change to the message encryption protocol is claimed.
 - An ignored update compares the offered version, and an update dialog without a usable download target is dismissible. Launch failure/retry UX remains follow-up work.
