@@ -2929,6 +2929,156 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'In der Demo sind Push-Benachrichtigungen deaktiviert.'**
   String get accountNotificationsDemoSubtitle;
+
+  /// No description provided for @appUpdateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'App-Update'**
+  String get appUpdateTitle;
+
+  /// No description provided for @appUpdateInstalled.
+  ///
+  /// In de, this message translates to:
+  /// **'Installiert: {version}'**
+  String appUpdateInstalled(String version);
+
+  /// No description provided for @appUpdateUpToDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Version ist aktuell.'**
+  String get appUpdateUpToDate;
+
+  /// No description provided for @appUpdateAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Version {version} ist verfügbar.'**
+  String appUpdateAvailable(String version);
+
+  /// No description provided for @appUpdateNeverChecked.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht nach Updates gesucht.'**
+  String get appUpdateNeverChecked;
+
+  /// No description provided for @appUpdateCheckFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Suche nach Updates ist fehlgeschlagen. Bitte später erneut versuchen.'**
+  String get appUpdateCheckFailed;
+
+  /// No description provided for @appUpdateCheckNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach Updates suchen'**
+  String get appUpdateCheckNow;
+
+  /// No description provided for @appUpdateChecking.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche läuft …'**
+  String get appUpdateChecking;
+
+  /// No description provided for @appUpdateAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Täglich nach Updates suchen'**
+  String get appUpdateAuto;
+
+  /// No description provided for @appUpdateAutoHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Fragt app.katschko.de nach der neuesten Version. Installiert wird nur, wenn du es antippst.'**
+  String get appUpdateAutoHint;
+
+  /// No description provided for @appUpdateInstall.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktualisieren'**
+  String get appUpdateInstall;
+
+  /// No description provided for @appUpdateLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get appUpdateLater;
+
+  /// No description provided for @appUpdateCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get appUpdateCancel;
+
+  /// No description provided for @appUpdateClose.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen'**
+  String get appUpdateClose;
+
+  /// No description provided for @appUpdateDownloading.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird geladen: {percent} %'**
+  String appUpdateDownloading(int percent);
+
+  /// No description provided for @appUpdateDownloadingUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird geladen …'**
+  String get appUpdateDownloadingUnknown;
+
+  /// No description provided for @appUpdateVerifying.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüfsumme und Signatur werden geprüft …'**
+  String get appUpdateVerifying;
+
+  /// No description provided for @appUpdateInstalling.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte die Rückfrage von Android bestätigen.'**
+  String get appUpdateInstalling;
+
+  /// No description provided for @appUpdatePermission.
+  ///
+  /// In de, this message translates to:
+  /// **'Android muss Staffeta erst erlauben, Apps zu installieren. Schalte „Dieser Quelle vertrauen“ ein, komm zurück und tippe erneut auf „Aktualisieren“.'**
+  String get appUpdatePermission;
+
+  /// No description provided for @appUpdateOpenSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen öffnen'**
+  String get appUpdateOpenSettings;
+
+  /// No description provided for @appUpdateBrowser.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Browser herunterladen'**
+  String get appUpdateBrowser;
+
+  /// No description provided for @appUpdateErrorNetwork.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Download ist fehlgeschlagen. Bitte die Verbindung prüfen.'**
+  String get appUpdateErrorNetwork;
+
+  /// No description provided for @appUpdateErrorVerify.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei hat die Sicherheitsprüfung nicht bestanden und wurde gelöscht.'**
+  String get appUpdateErrorVerify;
+
+  /// No description provided for @appUpdateErrorAborted.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Installation wurde abgebrochen.'**
+  String get appUpdateErrorAborted;
+
+  /// No description provided for @appUpdateErrorInstall.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Installation ist fehlgeschlagen.'**
+  String get appUpdateErrorInstall;
 }
 
 class _AppLocalizationsDelegate

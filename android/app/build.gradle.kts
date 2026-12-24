@@ -86,6 +86,17 @@ android {
             manifestPlaceholders["appScheme"] = "wachbuch-internal"
             signingConfig = signingConfigs.getByName("debug")
         }
+        // „production“ geht an Google Play, „direct“ ist dieselbe App als APK von
+        // app.katschko.de mit Selbst-Update (docs/UPDATES.md). Gleiche Paket-ID und
+        // gleicher Schlüssel, damit ein Wechsel ohne Deinstallation möglich bleibt.
+        create("direct") {
+            dimension = "distribution"
+            manifestPlaceholders["appLabel"] = "Staffeta"
+            manifestPlaceholders["appScheme"] = "wachbuch"
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
         create("production") {
             dimension = "distribution"
             manifestPlaceholders["appLabel"] = "Staffeta"
@@ -94,6 +105,12 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+
+    sourceSets {
+        // Leere Update-Schnittstelle für alle Varianten ohne Selbst-Update.
+        getByName("internal").kotlin.srcDir("src/store/kotlin")
+        getByName("production").kotlin.srcDir("src/store/kotlin")
     }
 
     buildTypes {

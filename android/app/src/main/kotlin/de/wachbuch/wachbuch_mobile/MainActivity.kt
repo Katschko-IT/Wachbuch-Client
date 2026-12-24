@@ -1,5 +1,12 @@
 package de.wachbuch.wachbuch_mobile
 
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        // Nur die Variante „direct“ bringt hier Code mit; siehe docs/UPDATES.md.
+        AppUpdates.register(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+}

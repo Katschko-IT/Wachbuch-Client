@@ -32,6 +32,8 @@ import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/handover_filter.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
 import 'package:wachbuch_mobile/ui/offline_banner.dart';
+import 'package:wachbuch_mobile/services/app_update_service.dart';
+import 'package:wachbuch_mobile/ui/app_update_card.dart';
 import 'package:wachbuch_mobile/ui/offline_cache_card.dart';
 import 'package:wachbuch_mobile/ui/priority_badge.dart';
 import 'package:wachbuch_mobile/ui/section_title.dart';
@@ -46,6 +48,7 @@ class HomeShell extends StatefulWidget {
     required this.onChangeServer,
     this.pushEnabled,
     this.onPushChanged,
+    this.appUpdate,
   });
 
   final WachbuchApi api;
@@ -53,6 +56,7 @@ class HomeShell extends StatefulWidget {
   final Future<void> Function() onChangeServer;
   final bool? pushEnabled;
   final ValueChanged<bool>? onPushChanged;
+  final AppUpdateService? appUpdate;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -196,6 +200,7 @@ class _HomeShellState extends State<HomeShell> {
               isDemo: _isDemo,
               pushEnabled: widget.pushEnabled,
               onPushChanged: widget.onPushChanged,
+              appUpdate: widget.appUpdate,
               onLogout: widget.onLogout,
               onChangeServer: widget.onChangeServer,
               onRefresh: _reload,
@@ -1884,8 +1889,10 @@ class _AccountTab extends StatelessWidget {
     this.onPushChanged,
     this.apiCache,
     this.api,
+    this.appUpdate,
   });
 
+  final AppUpdateService? appUpdate;
   final Map<String, dynamic>? me;
   final String serverUrl;
   final bool loading;
@@ -1940,6 +1947,10 @@ class _AccountTab extends StatelessWidget {
                 value: isDemo ? false : (pushEnabled ?? true),
                 onChanged: isDemo ? null : onPushChanged,
               ),
+            if (appUpdate case final service? when service.enabled) ...[
+              const SizedBox(height: 12),
+              AppUpdateCard(service: service),
+            ],
             const SizedBox(height: 12),
             OfflineCacheCard(
               apiCache: apiCache ?? api?.cache,

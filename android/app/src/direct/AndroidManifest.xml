@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Nur Variante „direct“ (APK von app.katschko.de): Selbst-Update auf
+         Knopfdruck. Die Play-Variante darf dieses Recht nicht haben. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:ignore="RequestInstallPackagesPolicy" />
+
+    <application>
+        <!-- Ergebnis der Installationssitzung, nur vom System per PendingIntent. -->
+        <receiver
+            android:name=".UpdateResultReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

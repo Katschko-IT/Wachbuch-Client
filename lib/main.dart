@@ -17,7 +17,9 @@ import 'package:wachbuch_mobile/screens/login_screen.dart';
 import 'package:wachbuch_mobile/screens/server_setup_screen.dart';
 import 'package:wachbuch_mobile/services/crew_reminder_service.dart';
 import 'package:wachbuch_mobile/services/mobile_push_service.dart';
+import 'package:wachbuch_mobile/services/app_update_service.dart';
 import 'package:wachbuch_mobile/services/update_service.dart';
+import 'package:wachbuch_mobile/ui/app_update_card.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
 import 'package:wachbuch_mobile/theme/app_theme.dart';
 import 'package:wachbuch_mobile/theme/font_license.dart';
@@ -70,6 +72,7 @@ class WachbuchApp extends StatefulWidget {
     this.themeController,
     this.reminderSchedulerFactory,
     this.pushTokenProviderFactory,
+    this.appUpdateServiceFactory,
     this.apiFactory = createWachbuchApi,
   });
 
@@ -82,6 +85,9 @@ class WachbuchApp extends StatefulWidget {
 
   /// Für Tests ersetzbar; Standard ist der MethodChannel-Push-Provider.
   final PushTokenProvider Function()? pushTokenProviderFactory;
+
+  /// Für Tests ersetzbar; Standard ist das Selbst-Update der Variante „direct“.
+  final AppUpdateService Function()? appUpdateServiceFactory;
 
   /// Für Tests ersetzbar; Standard ist [createWachbuchApi].
   final SessionApiFactory apiFactory;
@@ -110,6 +116,7 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
   StreamSubscription<String>? _pushUrlSub;
   bool _pushEnabled = true;
   Timer? _reminderTimer;
+  late final AppUpdateService _appUpdate;
   static const _reminderInterval = Duration(minutes: 3);
 
   @override
@@ -122,6 +129,7 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
       themeController.addListener(_handleThemeChange);
       unawaited(themeController.refresh());
     }
+    _appUpdate = widget.appUpdateServiceFactory?.call() ?? AppUpdateService();
     _bootstrap();
   }
 
@@ -129,6 +137,20 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       _themeMode = widget.themeController?.mode ?? ThemeMode.system;
+    });
+  }
+
+  /// Variante „direct“: neue Version von app.katschko.de anbieten.
+  Future<void> _offerAppUpdate() async {
+    final release = await _appUpdate.checkOnStart();
+    if (release == null || !mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _navigatorKey.currentContext;
+      if (!mounted || context == null) return;
+      showDialog<void>(
+        context: context,
+        builder: (_) => AppUpdateDialog(service: _appUpdate, release: release),
+      );
     });
   }
 
@@ -265,7 +287,11 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
       onError: (_) {},
     );
     _startReminders();
-    if (_serverUrl != null && _serverUrl!.isNotEmpty && !DemoService.isDemoUrl(_serverUrl!)) {
+    if (_appUpdate.enabled) {
+      // Der Hinweis des Wachen-Servers entfällt hier: Quelle ist allein
+      // app.katschko.de, damit kein Server eine andere APK anbieten kann.
+      unawaited(_offerAppUpdate());
+    } else if (_serverUrl != null && _serverUrl!.isNotEmpty && !DemoService.isDemoUrl(_serverUrl!)) {
       _checkForUpdates();
     }
     if (pairingLink != null) {
@@ -403,6 +429,7 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
     _pushTokenSub?.cancel();
     _pushUrlSub?.cancel();
     _reminderTimer?.cancel();
+    _appUpdate.dispose();
     WidgetsBinding.instance.removeObserver(this);
     final themeController = widget.themeController;
     if (themeController != null) {
@@ -673,6 +700,7 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
             notice: 'Sitzung beendet. Bitte erneut anmelden.',
           ),
           onChangeServer: _changeServer,
+          appUpdate: _appUpdate,
         );
     }
 

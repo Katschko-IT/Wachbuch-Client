@@ -1620,4 +1620,91 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get accountNotificationsDemoSubtitle =>
       'In der Demo sind Push-Benachrichtigungen deaktiviert.';
+
+  @override
+  String get appUpdateTitle => 'App-Update';
+
+  @override
+  String appUpdateInstalled(String version) {
+    return 'Installiert: $version';
+  }
+
+  @override
+  String get appUpdateUpToDate => 'Diese Version ist aktuell.';
+
+  @override
+  String appUpdateAvailable(String version) {
+    return 'Version $version ist verfügbar.';
+  }
+
+  @override
+  String get appUpdateNeverChecked => 'Noch nicht nach Updates gesucht.';
+
+  @override
+  String get appUpdateCheckFailed =>
+      'Die Suche nach Updates ist fehlgeschlagen. Bitte später erneut versuchen.';
+
+  @override
+  String get appUpdateCheckNow => 'Nach Updates suchen';
+
+  @override
+  String get appUpdateChecking => 'Suche läuft …';
+
+  @override
+  String get appUpdateAuto => 'Täglich nach Updates suchen';
+
+  @override
+  String get appUpdateAutoHint =>
+      'Fragt app.katschko.de nach der neuesten Version. Installiert wird nur, wenn du es antippst.';
+
+  @override
+  String get appUpdateInstall => 'Aktualisieren';
+
+  @override
+  String get appUpdateLater => 'Später';
+
+  @override
+  String get appUpdateCancel => 'Abbrechen';
+
+  @override
+  String get appUpdateClose => 'Schließen';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'Wird geladen: $percent %';
+  }
+
+  @override
+  String get appUpdateDownloadingUnknown => 'Wird geladen …';
+
+  @override
+  String get appUpdateVerifying => 'Prüfsumme und Signatur werden geprüft …';
+
+  @override
+  String get appUpdateInstalling =>
+      'Bitte die Rückfrage von Android bestätigen.';
+
+  @override
+  String get appUpdatePermission =>
+      'Android muss Staffeta erst erlauben, Apps zu installieren. Schalte „Dieser Quelle vertrauen“ ein, komm zurück und tippe erneut auf „Aktualisieren“.';
+
+  @override
+  String get appUpdateOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get appUpdateBrowser => 'Im Browser herunterladen';
+
+  @override
+  String get appUpdateErrorNetwork =>
+      'Der Download ist fehlgeschlagen. Bitte die Verbindung prüfen.';
+
+  @override
+  String get appUpdateErrorVerify =>
+      'Die Datei hat die Sicherheitsprüfung nicht bestanden und wurde gelöscht.';
+
+  @override
+  String get appUpdateErrorAborted => 'Die Installation wurde abgebrochen.';
+
+  @override
+  String get appUpdateErrorInstall => 'Die Installation ist fehlgeschlagen.';
 }

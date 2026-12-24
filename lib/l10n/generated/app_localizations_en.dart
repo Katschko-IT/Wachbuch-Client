@@ -1612,4 +1612,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountNotificationsDemoSubtitle =>
       'Push notifications are disabled in demo mode.';
+
+  @override
+  String get appUpdateTitle => 'App update';
+
+  @override
+  String appUpdateInstalled(String version) {
+    return 'Installed: $version';
+  }
+
+  @override
+  String get appUpdateUpToDate => 'This version is up to date.';
+
+  @override
+  String appUpdateAvailable(String version) {
+    return 'Version $version is available.';
+  }
+
+  @override
+  String get appUpdateNeverChecked => 'Not checked for updates yet.';
+
+  @override
+  String get appUpdateCheckFailed =>
+      'Checking for updates failed. Please try again later.';
+
+  @override
+  String get appUpdateCheckNow => 'Check for updates';
+
+  @override
+  String get appUpdateChecking => 'Checking …';
+
+  @override
+  String get appUpdateAuto => 'Check for updates daily';
+
+  @override
+  String get appUpdateAutoHint =>
+      'Asks app.katschko.de for the latest version. Nothing is installed unless you tap it.';
+
+  @override
+  String get appUpdateInstall => 'Update';
+
+  @override
+  String get appUpdateLater => 'Later';
+
+  @override
+  String get appUpdateCancel => 'Cancel';
+
+  @override
+  String get appUpdateClose => 'Close';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'Downloading: $percent%';
+  }
+
+  @override
+  String get appUpdateDownloadingUnknown => 'Downloading …';
+
+  @override
+  String get appUpdateVerifying => 'Verifying checksum and signature …';
+
+  @override
+  String get appUpdateInstalling => 'Please confirm the Android prompt.';
+
+  @override
+  String get appUpdatePermission =>
+      'Android must first allow Staffeta to install apps. Turn on “Allow from this source”, come back and tap “Update” again.';
+
+  @override
+  String get appUpdateOpenSettings => 'Open settings';
+
+  @override
+  String get appUpdateBrowser => 'Download in browser';
+
+  @override
+  String get appUpdateErrorNetwork =>
+      'The download failed. Please check your connection.';
+
+  @override
+  String get appUpdateErrorVerify =>
+      'The file did not pass the security check and was deleted.';
+
+  @override
+  String get appUpdateErrorAborted => 'The installation was cancelled.';
+
+  @override
+  String get appUpdateErrorInstall => 'The installation failed.';
 }
