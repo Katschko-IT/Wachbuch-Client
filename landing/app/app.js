@@ -381,7 +381,7 @@
       <h1 class="section-label">Geräte & Status</h1>
       ${renderAssetBoard()}
       <h2 class="section-label">Schlüssel & Pools</h2>
-      <p class="hint-line">Checkout / Checkin — Demo speichert nur lokal in dieser Sitzung.</p>
+      <p class="hint-line">Ausleihe und Rückgabe gelten nur in dieser Sitzung.</p>
       <div class="list">
         ${inventory
           .map(
@@ -491,7 +491,7 @@
       .filter(({ list }) => !list.overdue && list.due_next !== "heute");
     els.main.innerHTML = `
       <h1 class="section-label">Checklisten</h1>
-      <p class="hint-line">Wiederkehrende Checks (Phase F): Intervalle mit Fälligkeit — Demo ohne Server-Scheduler.</p>
+      <p class="hint-line">Wiederkehrende Prüfungen mit Fälligkeit.</p>
       ${
         due.length
           ? `<h2 class="section-label">Fällig heute / überfällig</h2>${due
@@ -528,7 +528,7 @@
     const stats = reportStats();
     els.main.innerHTML = `
       <h1 class="section-label">Auswertung</h1>
-      <p class="hint-line">Leichte Client-Aggregation über Demo-Daten (Phase I) — kein Server-Report.</p>
+      <p class="hint-line">Auswertung der Musterdaten auf diesem Gerät.</p>
       <div class="metrics metrics-3" aria-label="Auswertung">
         <div class="metric ${stats.openDefects.length ? "is-urgent" : ""}">
           <strong>${stats.openDefects.length}</strong><span>offene Mängel</span>
@@ -556,11 +556,11 @@
         <div class="account-row"><dt>Rolle</dt><dd>${p.role}</dd></div>
         <div class="account-row"><dt>Organisation</dt><dd>${p.label}</dd></div>
         <div class="account-row"><dt>Offene Mängel</dt><dd>${dm.open}</dd></div>
-        <div class="account-row"><dt>Server</dt><dd>Demo (offline)</dd></div>
-        <div class="account-row"><dt>Fahrplan</dt><dd>Phase A–D Prototyp</dd></div>
+        <div class="account-row"><dt>Server</dt><dd>keiner (Musterdaten)</dd></div>
+        <div class="account-row"><dt>Stand</dt><dd>Früher Entwurf</dd></div>
       </dl>
       <div class="toolbar">
-        <button type="button" class="btn btn-cta" id="btn-exit-demo">Demo beenden</button>
+        <button type="button" class="btn btn-cta" id="btn-exit-demo">Klickmuster beenden</button>
         <a class="btn btn-ghost" href="../docs-hint.html" hidden></a>
         <button type="button" class="btn btn-ghost" data-view="overview">Zur Übersicht</button>
       </div>
@@ -688,7 +688,7 @@
             .join("")}
         </div>
         <h3 class="section-label">Anhänge (Demo)</h3>
-        <p class="hint-line">Phase E: lokale Vorschau per objectURL — kein Server-Upload.</p>
+        <p class="hint-line">Das Bild bleibt auf diesem Gerät.</p>
         <div class="attach-grid">${previews || "<p class='empty'>Noch keine Fotos.</p>"}</div>
         <label class="btn btn-ghost attach-label">
           Foto / Datei wählen
@@ -725,7 +725,7 @@
       profile().accent,
     );
     els.topStation.textContent = profile().station;
-    els.demoLabel.textContent = `Demo-Modus · ${profile().label}`;
+    els.demoLabel.textContent = `Klickmuster · ${profile().label}`;
     renderNav();
     switch (state.view) {
       case "handovers":
