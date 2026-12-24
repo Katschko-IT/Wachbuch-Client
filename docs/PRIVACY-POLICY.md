@@ -126,13 +126,17 @@ Staffeta richtet sich an Organisationen und deren autorisierte Nutzer und nicht 
 
 Wenn sich Datenverarbeitung, Berechtigungen oder integrierte Dienste wesentlich ändern, muss diese Erklärung zusammen mit den App-Store-/Play-Store-Datenschutzangaben aktualisiert werden.
 
-## 12. Kontakt
+## 12. Verantwortlicher und Kontakt
 
-Fragen zur mobilen Open-Source-App und zu dieser Erklärung können über das öffentliche Repository gestellt werden:
+Verantwortlich für die App und das Push-Relay:
 
-https://github.com/Katschko-IT/Wachbuch-Client/issues
+Michael Katschko, Große Str. 49, 49201 Dissen am Teutoburger Wald, Deutschland, E-Mail: michael@katschko.de
 
-Fragen zu Daten auf einem konkreten Staffeta-Server sind an den Betreiber dieses Servers zu richten.
+Zuständige Aufsichtsbehörde: Der Landesbeauftragte für den Datenschutz Niedersachsen. Es bestehen die Rechte aus Art. 15 bis 21 und Art. 77 DSGVO.
+
+Rechtsgrundlagen: Push beruht auf Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Update-Prüfung auf berechtigtem Interesse (Art. 6 Abs. 1 lit. f DSGVO).
+
+Die veröffentlichte Fassung steht unter https://app.katschko.de/staffeta/datenschutz/. Fragen zu Daten auf einem konkreten Staffeta-Server sind an den Betreiber dieses Servers zu richten.
 
 ---
 
@@ -158,5 +162,4 @@ Approximate location, when permitted, is used locally for sunrise/sunset theme c
 
 The app contains no advertising, advertising SDK, cross-app tracking or external analytics/crash-tracking SDK. Account and server-side data deletion are controlled by the operator of the selected self-hosted server. Signing out or changing servers removes the associated local token and offline cache.
 
-Questions about the mobile app or this policy can be filed at:
-https://github.com/Katschko-IT/Wachbuch-Client/issues
+Controller for the app and the push relay: Michael Katschko, Große Str. 49, 49201 Dissen am Teutoburger Wald, Germany, michael@katschko.de. Published version: https://app.katschko.de/en/staffeta/privacy/
