@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -13,6 +13,8 @@ import 'package:wachbuch_mobile/main.dart';
 import 'package:wachbuch_mobile/screens/login_screen.dart';
 import 'package:wachbuch_mobile/screens/server_setup_screen.dart';
 import 'package:wachbuch_mobile/services/crew_reminder_service.dart';
+import 'package:wachbuch_mobile/services/mobile_push_service.dart';
+import 'package:wachbuch_mobile/state/chat_media_store.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
 
 class _MemorySessionStore extends SessionStore {
@@ -73,6 +75,12 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     CryptoSession.instance.lock();
+    // Build ohne Push: Die native Seite antwortet sofort mit null.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel(MethodChannelPushTokenProvider.channelName),
+      (_) async => null,
+    );
   });
 
   testWidgets('Abmelden sperrt die entschlüsselte Chat-Identität', (tester) async {
@@ -95,6 +103,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(CryptoSession.instance.isUnlocked, isFalse);
+  });
+
+  testWidgets('App-Start und Abmelden verwerfen entschlüsselte Chat-Dateien',
+      (tester) async {
+    _usePhone(tester);
+    final media = ChatMediaStore.instance;
+    final leftover = media.newFile()..writeAsStringSync('Video vom letzten Lauf');
+    final demo = DemoService.rettungsdienst;
+    await tester.pumpWidget(WachbuchApp(
+      store: _MemorySessionStore(
+        url: demo.serverUrl,
+        token: 'wb_demo_${demo.id}',
+      ),
+    ));
+    await tester.binding.setLocale('de', '');
+    await tester.pumpAndSettle();
+    expect(leftover.existsSync(), isFalse);
+
+    final open = media.newFile()..writeAsStringSync('offenes Video');
+    media.putImage('bild', Uint8List(3), epoch: media.epoch);
+    await media.markHintSeen();
+    final epoch = media.epoch;
+    await tester.tap(find.text('Konto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abmelden'));
+    await tester.pumpAndSettle();
+
+    expect(open.existsSync(), isFalse);
+    expect(media.image('bild'), isNull);
+    expect(media.epoch, isNot(epoch));
+    expect(await media.hintSeen(), isFalse);
   });
 
   testWidgets('Serverwechsel sperrt die entschlüsselte Chat-Identität', (tester) async {
@@ -192,6 +231,9 @@ class _NoopScheduler implements ReminderScheduler {
   Future<void> requestPermission() async {}
 
   @override
+  Future<bool> notificationsAllowed() async => true;
+
+  @override
   Future<void> schedule({
     required int id,
     required String title,
@@ -200,12 +242,13 @@ class _NoopScheduler implements ReminderScheduler {
   }) async {}
 
   @override
-  Future<void> show({
+  Future<bool> show({
     required int id,
     required String title,
     required String body,
     ReminderChannel channel = ReminderChannel.vehicleRelease,
-  }) async {}
+  }) async =>
+      true;
 
   @override
   Future<void> cancel(int id) async {}

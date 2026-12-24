@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:wachbuch_mobile/ui/server_page.dart';
 
 /// Information about an available update
 class UpdateInfo {
@@ -32,6 +32,15 @@ class UpdateInfo {
     this.forceUpdate = false,
     this.minRequiredVersion,
   });
+
+  /// Download-Adresse, nur wenn sie HTTPS nutzt. Der Server bestimmt sie und
+  /// darf damit keine anderen App-Schemata oder HTTP-Downloads auslösen.
+  Uri? get downloadUri {
+    final uri = Uri.tryParse(downloadUrl ?? '');
+    return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
+        ? uri
+        : null;
+  }
 
   factory UpdateInfo.fromJson(Map<String, dynamic> json) {
     return UpdateInfo(
@@ -99,31 +108,48 @@ class ChangelogEntry {
 class UpdateService {
   static const String _checkUpdateUrl = '/api/v1/check-update/';
   static const String _lastUpdateCheckKey = 'last_update_check';
+  static const String _lastUpdateServerKey = 'last_update_check_server';
   static const String _ignoredVersionKey = 'ignored_update_version';
+  static const String _forcedUpdateKey = 'forced_update';
   static const Duration _updateCheckInterval = Duration(hours: 24);
 
   final String baseUrl;
   final http.Client client;
 
+  /// Öffnet den Download im Browser; in Tests ersetzbar.
+  final ServerPageOpener openPage;
+
   UpdateService({
     required this.baseUrl,
     http.Client? client,
+    this.openPage = openServerPageExternally,
   }) : client = client ?? http.Client();
 
   /// Check if there's an update available
+  ///
+  /// Ein gemeldetes Pflicht-Update bleibt gespeichert und gilt bei jedem Start
+  /// weiter, bis der Server es zurücknimmt oder die App aktualisiert ist. Die
+  /// Sperrzeit und „Version überspringen“ gelten nur für freiwillige Hinweise.
   Future<UpdateInfo?> checkForUpdates() async {
+    UpdateInfo? forced;
     try {
       // Get current app version
       final packageInfo = await PackageInfo.fromPlatform();
       final currentVersion = packageInfo.version;
       final platform = _getPlatform();
 
-      // Rate limiting: at most one network check per interval.
       final prefs = await SharedPreferences.getInstance();
-      final lastCheck = prefs.getString(_lastUpdateCheckKey);
-      if (lastCheck != null) {
-        final lastCheckDate = DateTime.parse(lastCheck);
-        if (DateTime.now().difference(lastCheckDate) < _updateCheckInterval) {
+      forced = _storedForcedUpdate(prefs, currentVersion);
+
+      // Rate limiting: at most one network check per interval and server.
+      final lastServer = prefs.getString(_lastUpdateServerKey);
+      final lastCheck =
+          DateTime.tryParse(prefs.getString(_lastUpdateCheckKey) ?? '');
+      if (!prefs.containsKey(_forcedUpdateKey) &&
+          lastCheck != null &&
+          (lastServer == null || lastServer == baseUrl)) {
+        final age = DateTime.now().difference(lastCheck);
+        if (!age.isNegative && age < _updateCheckInterval) {
           return null; // Too soon to check again
         }
       }
@@ -145,6 +171,21 @@ class UpdateService {
 
           // Save last check time
           await prefs.setString(_lastUpdateCheckKey, DateTime.now().toIso8601String());
+          await prefs.setString(_lastUpdateServerKey, baseUrl);
+
+          if (updateInfo.hasUpdate && updateInfo.forceUpdate) {
+            await prefs.setString(
+              _forcedUpdateKey,
+              jsonEncode({
+                'server': baseUrl,
+                'installed': currentVersion,
+                'info': updateInfo.toJson(),
+              }),
+            );
+            return updateInfo;
+          }
+          forced = null;
+          await prefs.remove(_forcedUpdateKey);
 
           // Honour a previously ignored version. `ignoreUpdate()` stores the
           // *latest* (offered) version, so the comparison must be against the
@@ -162,7 +203,23 @@ class UpdateService {
     } catch (e) {
       debugPrint('Failed to check for updates: $e');
     }
-    return null;
+    return forced;
+  }
+
+  /// Zuletzt gemeldetes Pflicht-Update dieses Servers, solange noch dieselbe
+  /// App-Version installiert ist.
+  UpdateInfo? _storedForcedUpdate(SharedPreferences prefs, String installed) {
+    try {
+      final stored = jsonDecode(prefs.getString(_forcedUpdateKey) ?? 'null');
+      if (stored is! Map ||
+          stored['server'] != baseUrl ||
+          stored['installed'] != installed) {
+        return null;
+      }
+      return UpdateInfo.fromJson(stored['info'] as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Mark an update as ignored by the user
@@ -184,20 +241,12 @@ class UpdateService {
     return false;
   }
 
-  /// Open the download URL in a browser.
-  /// Only HTTPS URLs are accepted; the server controls the URL and must not
-  /// be able to trigger arbitrary app schemes or plain-HTTP downloads.
+  /// Open the download URL in a browser, `false` if that is not possible.
+  /// Ohne `canLaunchUrl`: Das meldet ab Android 11 ohne `queries`-Eintrag im
+  /// Manifest auch dann `false`, wenn ein Browser vorhanden ist.
   Future<bool> openDownloadUrl(UpdateInfo updateInfo) async {
-    final raw = updateInfo.downloadUrl;
-    if (raw == null || raw.isEmpty) return false;
-    final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.hasScheme || uri.scheme != 'https') {
-      return false;
-    }
-    if (await canLaunchUrl(uri)) {
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-    return false;
+    final uri = updateInfo.downloadUri;
+    return uri != null && await openPage(uri);
   }
 
   /// Get the current platform

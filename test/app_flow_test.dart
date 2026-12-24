@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,7 @@ import 'package:wachbuch_mobile/auth/session_store.dart';
 import 'package:wachbuch_mobile/main.dart';
 import 'package:wachbuch_mobile/screens/login_screen.dart';
 import 'package:wachbuch_mobile/screens/server_setup_screen.dart';
+import 'package:wachbuch_mobile/services/mobile_push_service.dart';
 import 'package:wachbuch_mobile/theme/solar_theme.dart';
 
 import 'test_localization.dart';
@@ -143,6 +145,12 @@ void main() {
     // Aufräumen des Offline-Caches (SecureApiCache.clear) bliebe hängen und
     // pumpAndSettle liefe in den Zeitablauf.
     SharedPreferences.setMockInitialValues({});
+    // Build ohne Push: Die native Seite antwortet sofort mit null.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel(MethodChannelPushTokenProvider.channelName),
+      (_) async => null,
+    );
   });
 
   testWidgets('fresh install opens server setup', (tester) async {
@@ -186,6 +194,44 @@ void main() {
 
     expect(find.text('Benutzername erforderlich'), findsOneWidget);
     expect(find.text('Passwort erforderlich'), findsOneWidget);
+  });
+
+  testWidgets('forgotten password opens the page of the chosen server', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    var succeeds = true;
+    await tester.pumpWidget(
+      localizedApp(
+        home: LoginScreen(
+          store: _MemorySessionStore(),
+          serverUrl: 'https://wache.example.org/',
+          onLoggedIn: (_, _, {DateTime? expiresAt}) async {},
+          onChangeServer: () async {},
+          openPage: (uri) async {
+            opened.add(uri);
+            return succeeds;
+          },
+        ),
+      ),
+    );
+
+    final link = find.widgetWithText(TextButton, 'Passwort vergessen?');
+    expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
+    await tester.tap(link);
+    await tester.pump();
+    expect(opened, [
+      Uri.parse('https://wache.example.org/anmelden/passwort-vergessen/'),
+    ]);
+    expect(find.byType(SnackBar), findsNothing);
+
+    succeeds = false;
+    await tester.tap(link);
+    await tester.pump();
+    expect(
+      find.text('Die Seite konnte nicht geöffnet werden.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('server setup rejects unsupported URL schemes locally', (
@@ -323,6 +369,10 @@ void main() {
 
     await tester.pumpWidget(WachbuchApp(store: store, linkSource: links));
     await tester.pumpAndSettle();
+    // Jeder Link von außen braucht eine Bestätigung; bis dahin ändert sich nichts.
+    expect(store.token, 'wb_old');
+    await tester.tap(find.byKey(const Key('link-confirm')));
+    await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.text('https://neu.example.org'), findsOneWidget);
@@ -345,6 +395,10 @@ void main() {
     links.controller.add(
       Uri.parse('wachbuch://connect?url=https%3A%2F%2Fneu.example.org'),
     );
+    await tester.pumpAndSettle();
+    // Jeder Link von außen braucht eine Bestätigung; bis dahin ändert sich nichts.
+    expect(store.url, 'https://alt.example.org');
+    await tester.tap(find.byKey(const Key('link-confirm')));
     await tester.pumpAndSettle();
 
     expect(find.text('https://neu.example.org'), findsOneWidget);

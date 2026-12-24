@@ -164,6 +164,66 @@ abstract class AppLocalizations {
   /// **'Ein Link möchte die App auf\n{url}\numstellen. Die aktuelle Anmeldung wird dabei beendet.'**
   String serverSwitchMessage(String url);
 
+  /// No description provided for @linkConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit diesem Server verbinden?'**
+  String get linkConfirmTitle;
+
+  /// No description provided for @linkConfirmMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Link möchte Staffeta mit diesem Server verbinden:'**
+  String get linkConfirmMessage;
+
+  /// No description provided for @linkConfirmLogout.
+  ///
+  /// In de, this message translates to:
+  /// **'Du wirst dabei auf diesem Gerät abgemeldet.'**
+  String get linkConfirmLogout;
+
+  /// No description provided for @linkConfirmPairing.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach bist du mit dem Konto aus dem Kopplungscode angemeldet.'**
+  String get linkConfirmPairing;
+
+  /// No description provided for @linkConfirmHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätige nur, wenn der Link oder QR-Code von deiner Wache stammt.'**
+  String get linkConfirmHint;
+
+  /// No description provided for @linkConfirmAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden'**
+  String get linkConfirmAction;
+
+  /// No description provided for @linkPinRejectedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Link nicht übernommen'**
+  String get linkPinRejectedTitle;
+
+  /// No description provided for @linkPinRejectedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Link enthält einen anderen Zertifikats-Fingerabdruck für {server} als bisher. Aus Sicherheitsgründen ändert Staffeta ihn nicht über einen Link. Wurde das Zertifikat erneuert, richte den Server in der App neu ein und scanne dort den QR-Code deiner Wache.'**
+  String linkPinRejectedMessage(String server);
+
+  /// No description provided for @pairingFailedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopplung fehlgeschlagen'**
+  String get pairingFailedTitle;
+
+  /// No description provided for @pairingFailedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'{error} Bitte am Wachenterminal einen neuen QR-Code erzeugen.'**
+  String pairingFailedMessage(String error);
+
   /// No description provided for @navOverview.
   ///
   /// In de, this message translates to:
@@ -830,6 +890,324 @@ abstract class AppLocalizations {
   /// **'Datenschutz'**
   String get accountPrivacy;
 
+  /// No description provided for @accountMine.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Konto'**
+  String get accountMine;
+
+  /// No description provided for @accountMineDemo.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Demo nicht verfügbar.'**
+  String get accountMineDemo;
+
+  /// No description provided for @accountMineOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur mit Verbindung zum Server.'**
+  String get accountMineOffline;
+
+  /// No description provided for @accountMineOfflineBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Verbindung zum Server lässt sich dein Konto nicht ändern.'**
+  String get accountMineOfflineBody;
+
+  /// No description provided for @accountMineUnsupported.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Server unterstützt das Ändern des Kontos in der App noch nicht. Im Browser geht es schon jetzt.'**
+  String get accountMineUnsupported;
+
+  /// No description provided for @accountMineReadOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Anmeldung darf dein Konto nur anzeigen. Melde dich in der App einmal ab und wieder an, dann kannst du es hier ändern. Gemeinsam genutzte Konten lassen sich nicht ändern.'**
+  String get accountMineReadOnly;
+
+  /// No description provided for @accountMineLoadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Konto konnte nicht geladen werden.'**
+  String get accountMineLoadFailed;
+
+  /// No description provided for @accountMineOpenWeb.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto im Browser öffnen'**
+  String get accountMineOpenWeb;
+
+  /// No description provided for @accountMineUsername.
+  ///
+  /// In de, this message translates to:
+  /// **'Benutzername: {username}'**
+  String accountMineUsername(String username);
+
+  /// No description provided for @accountPicture.
+  ///
+  /// In de, this message translates to:
+  /// **'Profilbild'**
+  String get accountPicture;
+
+  /// No description provided for @accountPictureHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Bild ist für dein Team sichtbar. Die App verkleinert es vor dem Senden und entfernt Aufnahmeort und Kameradaten.'**
+  String get accountPictureHint;
+
+  /// No description provided for @accountPictureNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Profilbild'**
+  String get accountPictureNone;
+
+  /// No description provided for @accountPictureTake.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto aufnehmen'**
+  String get accountPictureTake;
+
+  /// No description provided for @accountPictureChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Mediathek wählen'**
+  String get accountPictureChoose;
+
+  /// No description provided for @accountPictureRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild entfernen'**
+  String get accountPictureRemove;
+
+  /// No description provided for @accountPictureRemoveConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Profilbild wirklich entfernen?'**
+  String get accountPictureRemoveConfirm;
+
+  /// No description provided for @accountPictureSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Profilbild gespeichert.'**
+  String get accountPictureSaved;
+
+  /// No description provided for @accountPictureRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'Profilbild entfernt.'**
+  String get accountPictureRemoved;
+
+  /// No description provided for @accountPictureUnsupported.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bildformat lässt sich nicht verwenden.'**
+  String get accountPictureUnsupported;
+
+  /// No description provided for @accountDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Persönliche Angaben'**
+  String get accountDetails;
+
+  /// No description provided for @accountFirstName.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorname'**
+  String get accountFirstName;
+
+  /// No description provided for @accountLastName.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachname'**
+  String get accountLastName;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail'**
+  String get accountEmail;
+
+  /// No description provided for @accountEmailHint.
+  ///
+  /// In de, this message translates to:
+  /// **'An diese Adresse geht das Einmalpasswort bei „Passwort vergessen?“.'**
+  String get accountEmailHint;
+
+  /// No description provided for @accountEmailNeedsPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine andere E-Mail-Adresse verlangt dein aktuelles Passwort.'**
+  String get accountEmailNeedsPassword;
+
+  /// No description provided for @accountSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get accountSave;
+
+  /// No description provided for @accountSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben gespeichert.'**
+  String get accountSaved;
+
+  /// No description provided for @accountNoConnection.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung zum Server. Bitte erneut versuchen.'**
+  String get accountNoConnection;
+
+  /// No description provided for @accountPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get accountPassword;
+
+  /// No description provided for @accountPasswordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach der Änderung sind alle anderen Geräte und Browser abgemeldet. Diese App bleibt angemeldet.'**
+  String get accountPasswordHint;
+
+  /// No description provided for @accountPasswordUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Für dieses Konto ist kein Passwort eingerichtet.'**
+  String get accountPasswordUnavailable;
+
+  /// No description provided for @accountPasswordChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort ändern'**
+  String get accountPasswordChange;
+
+  /// No description provided for @accountPasswordCurrent.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuelles Passwort'**
+  String get accountPasswordCurrent;
+
+  /// No description provided for @accountPasswordNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Passwort'**
+  String get accountPasswordNew;
+
+  /// No description provided for @accountPasswordRepeat.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Passwort wiederholen'**
+  String get accountPasswordRepeat;
+
+  /// No description provided for @accountPasswordRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens 8 Zeichen, nicht nur Ziffern, kein häufig benutztes Passwort und nicht dein Name oder deine E-Mail-Adresse.'**
+  String get accountPasswordRules;
+
+  /// No description provided for @accountPasswordNewRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ein neues Passwort eingeben.'**
+  String get accountPasswordNewRequired;
+
+  /// No description provided for @accountPasswordCurrentRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte das aktuelle Passwort eingeben.'**
+  String get accountPasswordCurrentRequired;
+
+  /// No description provided for @accountPasswordMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die beiden neuen Passwörter stimmen nicht überein.'**
+  String get accountPasswordMismatch;
+
+  /// No description provided for @accountPasswordChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort geändert. Alle anderen Geräte sind abgemeldet.'**
+  String get accountPasswordChanged;
+
+  /// No description provided for @accountPasswordUnclear.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Antwort vom Server. Es ist unklar, ob das Passwort geändert wurde. Prüfe die Verbindung und versuche es erneut. Wird das aktuelle Passwort dann abgelehnt, gilt schon das neue.'**
+  String get accountPasswordUnclear;
+
+  /// No description provided for @accountPasswordSignInTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte neu anmelden'**
+  String get accountPasswordSignInTitle;
+
+  /// No description provided for @accountPasswordSignInBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Passwort ist geändert. Der Server hat dabei auch diese App abgemeldet. Melde dich mit dem neuen Passwort wieder an.'**
+  String get accountPasswordSignInBody;
+
+  /// No description provided for @accountPasswordSignIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Anmeldung'**
+  String get accountPasswordSignIn;
+
+  /// No description provided for @accountTwoFactor.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwei-Faktor-Anmeldung'**
+  String get accountTwoFactor;
+
+  /// No description provided for @accountTwoFactorOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingeschaltet'**
+  String get accountTwoFactorOn;
+
+  /// No description provided for @accountTwoFactorOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgeschaltet'**
+  String get accountTwoFactorOff;
+
+  /// No description provided for @accountTwoFactorUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Server nicht eingeschaltet.'**
+  String get accountTwoFactorUnavailable;
+
+  /// No description provided for @accountTwoFactorApp.
+  ///
+  /// In de, this message translates to:
+  /// **'Authenticator-App'**
+  String get accountTwoFactorApp;
+
+  /// No description provided for @accountTwoFactorPasskeys.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {{count} Passkey} other {{count} Passkeys}}'**
+  String accountTwoFactorPasskeys(int count);
+
+  /// No description provided for @accountTwoFactorRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Wache verlangt einen zweiten Faktor.'**
+  String get accountTwoFactorRequired;
+
+  /// No description provided for @accountTwoFactorWhy.
+  ///
+  /// In de, this message translates to:
+  /// **'Ändern geht nur im Browser, und du meldest dich dort selbst an. So kann niemand mit einem verlorenen Handy deinen zweiten Faktor abschalten.'**
+  String get accountTwoFactorWhy;
+
+  /// No description provided for @accountTwoFactorManage.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Browser verwalten'**
+  String get accountTwoFactorManage;
+
   /// No description provided for @offlineCacheTitle.
   ///
   /// In de, this message translates to:
@@ -859,6 +1237,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Offline-Daten wurden gelöscht.'**
   String get offlineCacheCleared;
+
+  /// No description provided for @offlineBannerTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung'**
+  String get offlineBannerTitle;
+
+  /// No description provided for @offlineBannerRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut'**
+  String get offlineBannerRetry;
 
   /// No description provided for @kalenderTitle.
   ///
@@ -1045,6 +1435,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Passwort erforderlich'**
   String get loginPasswordRequired;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort vergessen?'**
+  String get loginForgotPassword;
 
   /// No description provided for @loginShow.
   ///
@@ -1403,7 +1799,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatSetupHint.
   ///
   /// In de, this message translates to:
-  /// **'Lege eine Passphrase fest. Sie schützt deinen privaten Schlüssel und wird nie an den Server übertragen.'**
+  /// **'Lege eine Passphrase fest. Sie schützt deinen privaten Schlüssel und wird nie an den Server übertragen. Ohne sie sind deine Nachrichten verloren, niemand kann sie zurücksetzen.'**
   String get chatSetupHint;
 
   /// No description provided for @chatSetupAction.
@@ -1478,6 +1874,180 @@ abstract class AppLocalizations {
   /// **'Ich'**
   String get chatMe;
 
+  /// No description provided for @chatSendFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Nachricht konnte nicht verschlüsselt werden und wurde nicht gesendet.'**
+  String get chatSendFailed;
+
+  /// No description provided for @chatKeyChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Der bestätigte Schlüssel von {names} hat sich geändert. Es wird nichts gesendet, bis du die neue Nummer persönlich oder am Telefon verglichen hast.'**
+  String chatKeyChanged(String names);
+
+  /// No description provided for @chatKeySkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Ungültiger Schlüssel, erhält keine Nachrichten: {names}'**
+  String chatKeySkipped(String names);
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild oder Video senden'**
+  String get chatAttach;
+
+  /// No description provided for @chatMediaHintTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Patienten- oder Einsatzfotos'**
+  String get chatMediaHintTitle;
+
+  /// No description provided for @chatMediaHintBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Sende nur Bilder und Videos aus dem Wachalltag. Patienten, Einsatzstellen, Einsatzunterlagen und fremde Kennzeichen gehören nicht in den Chat.\n\nDie App verkleinert und verschlüsselt die Datei auf deinem Gerät und entfernt den Aufnahmeort. Nach der Frist deiner Wache löscht der Server sie.'**
+  String get chatMediaHintBody;
+
+  /// No description provided for @chatMediaHintAccept.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstanden'**
+  String get chatMediaHintAccept;
+
+  /// No description provided for @chatMediaTakePhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto aufnehmen'**
+  String get chatMediaTakePhoto;
+
+  /// No description provided for @chatMediaRecordVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video aufnehmen (höchstens 30 Sekunden)'**
+  String get chatMediaRecordVideo;
+
+  /// No description provided for @chatMediaLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Mediathek wählen'**
+  String get chatMediaLibrary;
+
+  /// No description provided for @chatMediaPreviewTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau'**
+  String get chatMediaPreviewTitle;
+
+  /// No description provided for @chatMediaPreparing.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei wird verkleinert …'**
+  String get chatMediaPreparing;
+
+  /// No description provided for @chatMediaCaption.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung (optional)'**
+  String get chatMediaCaption;
+
+  /// No description provided for @chatMediaSize.
+  ///
+  /// In de, this message translates to:
+  /// **'Größe: {size}'**
+  String chatMediaSize(String size);
+
+  /// No description provided for @chatMediaShortened.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesendet werden nur die ersten 30 Sekunden.'**
+  String get chatMediaShortened;
+
+  /// No description provided for @chatMediaSending.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei wird verschlüsselt und gesendet …'**
+  String get chatMediaSending;
+
+  /// No description provided for @chatMediaImage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild'**
+  String get chatMediaImage;
+
+  /// No description provided for @chatMediaVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video'**
+  String get chatMediaVideo;
+
+  /// No description provided for @chatMediaPlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Video abspielen ({duration})'**
+  String chatMediaPlay(String duration);
+
+  /// No description provided for @chatMediaPause.
+  ///
+  /// In de, this message translates to:
+  /// **'Video anhalten'**
+  String get chatMediaPause;
+
+  /// No description provided for @chatMediaExpired.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei abgelaufen'**
+  String get chatMediaExpired;
+
+  /// No description provided for @chatMediaUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei nicht verfügbar'**
+  String get chatMediaUnavailable;
+
+  /// No description provided for @chatMediaInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei hat die Prüfung nicht bestanden und wird nicht angezeigt.'**
+  String get chatMediaInvalid;
+
+  /// No description provided for @chatMediaLoadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei konnte nicht geladen werden. Zum Wiederholen tippen.'**
+  String get chatMediaLoadFailed;
+
+  /// No description provided for @chatMediaPlayFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video lässt sich nicht abspielen.'**
+  String get chatMediaPlayFailed;
+
+  /// No description provided for @chatMediaErrorUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamera oder Mediathek ist nicht verfügbar. Prüfe die Berechtigung in den Einstellungen.'**
+  String get chatMediaErrorUnavailable;
+
+  /// No description provided for @chatMediaErrorUnsupported.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Format lässt sich nicht senden.'**
+  String get chatMediaErrorUnsupported;
+
+  /// No description provided for @chatMediaErrorTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist auch verkleinert noch zu groß.'**
+  String get chatMediaErrorTooLarge;
+
+  /// No description provided for @chatMediaErrorFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei konnte nicht verkleinert werden.'**
+  String get chatMediaErrorFailed;
+
   /// No description provided for @groupsTitle.
   ///
   /// In de, this message translates to:
@@ -1531,6 +2101,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Keine Kolleginnen und Kollegen mit Schlüsseln verfügbar.'**
   String get groupNoColleagues;
+
+  /// No description provided for @privateChatsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einzelchats'**
+  String get privateChatsTitle;
+
+  /// No description provided for @privateChatsSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Unter vier Augen, Ende-zu-Ende verschlüsselt'**
+  String get privateChatsSubtitle;
+
+  /// No description provided for @privateChatsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Einzelchats.'**
+  String get privateChatsEmpty;
+
+  /// No description provided for @privateChatsEmptyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Starte einen neuen Chat mit einer Kollegin oder einem Kollegen.'**
+  String get privateChatsEmptyHint;
+
+  /// No description provided for @privateChatNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Chat'**
+  String get privateChatNew;
+
+  /// No description provided for @privateChatLastActivity.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt aktiv: {time}'**
+  String privateChatLastActivity(String time);
+
+  /// No description provided for @privateChatPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit wem möchtest du schreiben?'**
+  String get privateChatPick;
+
+  /// No description provided for @privateChatNoColleagues.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf deiner Wache ist sonst niemand für Nachrichten freigeschaltet.'**
+  String get privateChatNoColleagues;
+
+  /// No description provided for @privateChatPickNoKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Hat noch keinen Chat-Schlüssel eingerichtet'**
+  String get privateChatPickNoKey;
+
+  /// No description provided for @privateChatPickInvalidKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Chat-Schlüssel ist ungültig'**
+  String get privateChatPickInvalidKey;
+
+  /// No description provided for @privateChatComposeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht schreiben …'**
+  String get privateChatComposeHint;
+
+  /// No description provided for @privateChatNoKey.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat keinen Chat-Schlüssel. Es wird nichts gesendet, bis der Schlüssel eingerichtet ist.'**
+  String privateChatNoKey(String name);
+
+  /// No description provided for @privateChatOwnKeyMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Schlüssel auf dem Server passt nicht zu deinem entsperrten Schlüssel. Es wird nichts gesendet. Hast du ihn selbst ersetzt, melde dich ab und wieder an und entsperre den Chat neu. Sonst ändere dein Passwort und sage deinen Kollegen Bescheid.'**
+  String get privateChatOwnKeyMismatch;
+
+  /// No description provided for @privateChatParticipantsInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server nennt andere Beteiligte als erwartet. Es wird nichts gesendet.'**
+  String get privateChatParticipantsInvalid;
 
   /// No description provided for @pinboardTitle.
   ///
@@ -1682,6 +2336,30 @@ abstract class AppLocalizations {
   /// **'Später erinnern'**
   String get updateLater;
 
+  /// No description provided for @updateSkipVersion.
+  ///
+  /// In de, this message translates to:
+  /// **'Version überspringen'**
+  String get updateSkipVersion;
+
+  /// No description provided for @updateOpenFailedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Browser lässt sich nicht öffnen'**
+  String get updateOpenFailedTitle;
+
+  /// No description provided for @updateOpenFailedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffne diese Adresse selbst im Browser:'**
+  String get updateOpenFailedMessage;
+
+  /// No description provided for @updateRequiredByServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server deiner Wache verlangt eine neuere Version der App. Installiert wird nur von app.katschko.de.'**
+  String get updateRequiredByServer;
+
   /// No description provided for @updateClose.
   ///
   /// In de, this message translates to:
@@ -1706,6 +2384,222 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String updateVersionEntry(Object version);
 
+  /// No description provided for @chatKeyChangedSeen.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Schlüssel von {name} hat sich geändert. Vielleicht ein neues Gerät, vielleicht liest jemand anderes mit. Vergleicht die Nummer persönlich oder am Telefon. Bis zu deiner Entscheidung wird nichts gesendet.'**
+  String chatKeyChangedSeen(String name);
+
+  /// No description provided for @chatKeyCompared.
+  ///
+  /// In de, this message translates to:
+  /// **'Nummer verglichen, bestätigen'**
+  String get chatKeyCompared;
+
+  /// No description provided for @chatKeyUseAnyway.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Vergleich verwenden'**
+  String get chatKeyUseAnyway;
+
+  /// No description provided for @chatKeyReplaced.
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzter Schlüssel, noch nicht verglichen: {names}'**
+  String chatKeyReplaced(String names);
+
+  /// No description provided for @chatNewPeople.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu dabei: {names}. Neue Nachrichten sind auch für diese Person lesbar.'**
+  String chatNewPeople(String names);
+
+  /// No description provided for @chatNewPeopleSeen.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesehen, weiterschreiben'**
+  String get chatNewPeopleSeen;
+
+  /// No description provided for @chatCheckFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gesendet. Bitte zuerst den Hinweis prüfen.'**
+  String get chatCheckFirst;
+
+  /// No description provided for @chatOwnKeyChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Achtung: Auf dem Server liegt nicht mehr der Schlüssel, den du zuletzt auf diesem Gerät benutzt hast. Hast du ihn nicht selbst ersetzt, ändere dein Passwort, sage deinen Kollegen Bescheid und schreib nichts Vertrauliches.'**
+  String get chatOwnKeyChanged;
+
+  /// No description provided for @chatRecipients.
+  ///
+  /// In de, this message translates to:
+  /// **'Geht an: {names}'**
+  String chatRecipients(String names);
+
+  /// No description provided for @chatRecipientsMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Geht an: {names} und {count} weitere'**
+  String chatRecipientsMore(String names, int count);
+
+  /// No description provided for @chatKeyNotCompared.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherheitsnummer noch nicht verglichen: {names}. Erst nach dem Vergleich ist sicher, dass niemand sonst mitliest.'**
+  String chatKeyNotCompared(String names);
+
+  /// No description provided for @chatPassphraseWeak.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Passphrase ist kurz oder leicht zu erraten. Wer die Datenbank hat, könnte sie durchprobieren und deine Nachrichten lesen. Ändere sie oben rechts unter „Schlüssel verifizieren“.'**
+  String get chatPassphraseWeak;
+
+  /// No description provided for @chatRecipientsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Niemand außer dir kann das lesen.'**
+  String get chatRecipientsNone;
+
+  /// No description provided for @chatReadableByServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Unverschlüsselt: für den Server lesbar'**
+  String get chatReadableByServer;
+
+  /// No description provided for @chatPrivacyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer kann was lesen?'**
+  String get chatPrivacyTitle;
+
+  /// No description provided for @chatPrivacyContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Inhalt deiner Nachrichten und Bilder ist verschlüsselt gespeichert. Wer den Server betreibt oder Admin ist, kann ihn aus der Datenbank und aus Backups nicht lesen, auch nicht mit einem zurückgesetzten Anmelde-Passwort. Das hängt an deiner Passphrase: Sie muss lang sein und darf niemandem bekannt sein.'**
+  String get chatPrivacyContent;
+
+  /// No description provided for @chatPrivacyVisible.
+  ///
+  /// In de, this message translates to:
+  /// **'Sichtbar bleibt: wer wem wann schreibt, wer in welcher Gruppe ist, wie die Gruppe heißt und wie groß Nachrichten und Dateien sind.'**
+  String get chatPrivacyVisible;
+
+  /// No description provided for @chatPrivacyApp.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Browser kommt auch das Programm selbst vom Server. Wer den Server verändert, könnte dort beim nächsten Laden mitlesen. Für Vertrauliches ist deshalb diese installierte App der stärkere Weg.'**
+  String get chatPrivacyApp;
+
+  /// No description provided for @chatPrivacyCompare.
+  ///
+  /// In de, this message translates to:
+  /// **'Vergleicht einmal eure Sicherheitsnummern. Nur so fällt auf, wenn der Server einen falschen Schlüssel unterschiebt.'**
+  String get chatPrivacyCompare;
+
+  /// No description provided for @chatPrivacyLost.
+  ///
+  /// In de, this message translates to:
+  /// **'Passphrase vergessen heißt: Alte Nachrichten sind verloren. Niemand kann sie wiederherstellen. Einen neuen Schlüssel erzeugst du im Browser unter Mein Konto → Chat-Schlüssel.'**
+  String get chatPrivacyLost;
+
+  /// No description provided for @passphraseRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens 14 Zeichen, kein bekannter Satz und nicht dein Name. Nimm nicht dein Anmelde-Passwort: Das bekommt der Server bei jeder Anmeldung zu sehen, die Passphrase nie. Schreib sie auf und bewahre sie sicher auf.'**
+  String get passphraseRules;
+
+  /// No description provided for @passphraseSuggest.
+  ///
+  /// In de, this message translates to:
+  /// **'Passphrase vorschlagen'**
+  String get passphraseSuggest;
+
+  /// No description provided for @passphraseShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Passphrase anzeigen'**
+  String get passphraseShow;
+
+  /// No description provided for @passphraseHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Passphrase verbergen'**
+  String get passphraseHide;
+
+  /// No description provided for @passphraseTooShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Passphrase braucht mindestens 14 Zeichen.'**
+  String get passphraseTooShort;
+
+  /// No description provided for @passphraseHasName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte nicht deinen Namen oder Benutzernamen verwenden.'**
+  String get passphraseHasName;
+
+  /// No description provided for @passphraseCommon.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Passphrase ist zu leicht zu erraten. Nimm mehrere Wörter ohne Zusammenhang oder einen Vorschlag.'**
+  String get passphraseCommon;
+
+  /// No description provided for @passphraseChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Passphrase ändern'**
+  String get passphraseChange;
+
+  /// No description provided for @passphraseChangeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Schlüssel bleibt derselbe, alte Nachrichten bleiben lesbar. Kollegen merken davon nichts.'**
+  String get passphraseChangeHint;
+
+  /// No description provided for @passphraseOld.
+  ///
+  /// In de, this message translates to:
+  /// **'Bisherige Passphrase'**
+  String get passphraseOld;
+
+  /// No description provided for @passphraseNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Passphrase'**
+  String get passphraseNew;
+
+  /// No description provided for @passphraseLoginPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelde-Passwort'**
+  String get passphraseLoginPassword;
+
+  /// No description provided for @passphraseLoginPasswordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Damit niemand mit deinem offenen Handy die Passphrase ändert.'**
+  String get passphraseLoginPasswordHint;
+
+  /// No description provided for @passphraseChangeMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte alle Felder ausfüllen.'**
+  String get passphraseChangeMissing;
+
+  /// No description provided for @passphraseChanging.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird geändert …'**
+  String get passphraseChanging;
+
+  /// No description provided for @passphraseChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Passphrase geändert. Alte Nachrichten bleiben lesbar.'**
+  String get passphraseChanged;
+
   /// No description provided for @keyVerifyTitle.
   ///
   /// In de, this message translates to:
@@ -1715,7 +2609,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyVerifyExplanation.
   ///
   /// In de, this message translates to:
-  /// **'Vergleiche den Fingerprint deines Schlüssels mit dem deiner Kolleginnen und Kollegen – persönlich oder per QR-Scan. Stimmen sie überein, ist der Schlüssel echt.'**
+  /// **'Vergleiche die Sicherheitsnummern persönlich, am Telefon oder per QR-Scan. Stimmen sie überein, ist der Schlüssel echt. Die Nummer und der QR-Code sind in App und Browser gleich.'**
   String get keyVerifyExplanation;
 
   /// No description provided for @keyVerifyOwnKey.
@@ -1745,25 +2639,25 @@ abstract class AppLocalizations {
   /// No description provided for @keyVerifyScanTitle.
   ///
   /// In de, this message translates to:
-  /// **'Fingerprint scannen'**
+  /// **'Sicherheitsnummer scannen'**
   String get keyVerifyScanTitle;
 
   /// No description provided for @keyVerifyMatch.
   ///
   /// In de, this message translates to:
-  /// **'Fingerprint stimmt mit {name} überein.'**
+  /// **'Die Sicherheitsnummer stimmt mit {name} überein.'**
   String keyVerifyMatch(Object name);
 
   /// No description provided for @keyVerifyNoMatch.
   ///
   /// In de, this message translates to:
-  /// **'Kein Mitglied mit diesem Fingerprint gefunden.'**
+  /// **'Kein Mitglied mit dieser Sicherheitsnummer gefunden.'**
   String get keyVerifyNoMatch;
 
   /// No description provided for @keyVerifyCopied.
   ///
   /// In de, this message translates to:
-  /// **'Fingerprint kopiert.'**
+  /// **'Sicherheitsnummer kopiert.'**
   String get keyVerifyCopied;
 
   /// No description provided for @keyVerifyShowQr.
@@ -1805,7 +2699,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyVerifyServerMismatch.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, one {{count} vom Server gemeldeter Fingerprint weicht vom Schlüssel ab} other {{count} vom Server gemeldete Fingerprints weichen vom Schlüssel ab}}. Mögliche Server-Manipulation – nicht verifizieren.'**
+  /// **'{count, plural, one {{count} vom Server gemeldete Sicherheitsnummer weicht vom Schlüssel ab} other {{count} vom Server gemeldete Sicherheitsnummern weichen vom Schlüssel ab}}. Mögliche Server-Manipulation – nicht verifizieren.'**
   String keyVerifyServerMismatch(num count);
 
   /// No description provided for @handoverCreate.
@@ -2858,6 +3752,12 @@ abstract class AppLocalizations {
   /// **'MPG-Einweisung'**
   String get noticeKindMpgTraining;
 
+  /// No description provided for @noticeKindChatSecurity.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherheit im Chat'**
+  String get noticeKindChatSecurity;
+
   /// No description provided for @noticeKindSystemHealth.
   ///
   /// In de, this message translates to:
@@ -2921,8 +3821,20 @@ abstract class AppLocalizations {
   /// No description provided for @accountNotificationsSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Push-Hinweise über das Staffeta-Relay für dieses Konto empfangen (jederzeit abschaltbar).'**
+  /// **'Neue Nachrichten und Hinweise auf diesem Gerät melden, ohne Inhalt der Nachricht. Zustellung über Google oder Apple, jederzeit abschaltbar.'**
   String get accountNotificationsSubtitle;
+
+  /// No description provided for @pushBlockedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen sind gesperrt'**
+  String get pushBlockedTitle;
+
+  /// No description provided for @pushBlockedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Gerät lässt für Staffeta keine Benachrichtigungen zu. Erlaube sie in den Einstellungen des Geräts, dann meldet sich Staffeta beim nächsten Öffnen der App dafür an.'**
+  String get pushBlockedMessage;
 
   /// No description provided for @accountNotificationsDemoSubtitle.
   ///

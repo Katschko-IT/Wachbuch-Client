@@ -68,6 +68,11 @@ class CrewReminderService {
         _permissionRequested = true;
         await scheduler.requestPermission();
       }
+      // Ohne Benachrichtigungserlaubnis nichts planen und nichts als gelesen
+      // melden. Frühere Planungen verfallen, damit sie nicht als bereits
+      // erinnert gelten; nach der Freigabe plant der nächste Lauf neu.
+      final allowed = await scheduler.notificationsAllowed();
+      if (!allowed) await clear();
       final now = _clock().toUtc();
       final scheduled = await store.readScheduled();
 
@@ -78,9 +83,11 @@ class CrewReminderService {
         if (error.isSessionInvalid) rethrow;
         return;
       }
+      // Während der Abfrage abgemeldet: nichts mehr für dieses Konto planen.
+      if (api.sessionEnded) return;
       for (final lock in locks) {
         final at = lock.lockedUntil!;
-        if (!at.isAfter(now)) continue;
+        if (!allowed || !at.isAfter(now)) continue;
         if (scheduled[lock.key] != at) {
           await scheduler.schedule(
             id: reminderIdFor(lock.key),
@@ -102,6 +109,10 @@ class CrewReminderService {
         }
       }
       await store.writeScheduled(_pruneScheduled(scheduled, now));
+      if (api.sessionEnded) {
+        await clear();
+        return;
+      }
 
       final List<CrewNotice> notices;
       try {
@@ -114,7 +125,7 @@ class CrewReminderService {
           .where((notice) =>
               !notice.read && notice.key.isNotEmpty && notice.isShownKind)
           .toList(growable: false);
-      if (unread.isEmpty) return;
+      if (!allowed || unread.isEmpty) return;
       final String? userKey;
       try {
         userKey = await _resolveUserKey();
@@ -126,12 +137,13 @@ class CrewReminderService {
       if (userKey == null) return;
       final shown = await store.readShown(userKey);
       for (final notice in unread) {
+        if (api.sessionEnded) return;
         if (!shown.contains(notice.key)) {
           final localAt = scheduled[notice.key];
           final alreadyRemindedLocally =
               localAt != null && !localAt.isAfter(now);
           if (!alreadyRemindedLocally) {
-            await scheduler.show(
+            final displayed = await scheduler.show(
               id: reminderIdFor(notice.key),
               title: notice.title,
               body: notice.mayNamePerson
@@ -141,6 +153,8 @@ class CrewReminderService {
                   ? ReminderChannel.vehicleRelease
                   : ReminderChannel.stationNotices,
             );
+            // Nicht angezeigt: ungelesen lassen, nächster Lauf versucht es neu.
+            if (!displayed) continue;
           }
           shown.add(notice.key);
           await store.writeShown(userKey, shown);
@@ -223,13 +237,18 @@ enum ReminderChannel { vehicleRelease, stationNotices }
 /// Abstraktion über die Plattform-Benachrichtigungen (für Tests ersetzbar).
 abstract class ReminderScheduler {
   Future<void> requestPermission();
+
+  /// Darf die App laut System gerade Benachrichtigungen anzeigen?
+  Future<bool> notificationsAllowed();
   Future<void> schedule({
     required int id,
     required String title,
     required String body,
     required DateTime at,
   });
-  Future<void> show({
+
+  /// `true`, wenn die Benachrichtigung an das System übergeben wurde.
+  Future<bool> show({
     required int id,
     required String title,
     required String body,
@@ -372,6 +391,27 @@ class LocalNotificationScheduler implements ReminderScheduler {
   }
 
   @override
+  Future<bool> notificationsAllowed() async {
+    if (!await _ensureReady()) return false;
+    var allowed = true;
+    final checked = await _guard(() async {
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null) {
+        allowed = await android.areNotificationsEnabled() ?? false;
+      }
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      if (ios != null) {
+        final options = await ios.checkPermissions();
+        allowed = options != null &&
+            (options.isEnabled || options.isProvisionalEnabled);
+      }
+    });
+    return checked && allowed;
+  }
+
+  @override
   Future<void> schedule({
     required int id,
     required String title,
@@ -390,17 +430,17 @@ class LocalNotificationScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> show({
+  Future<bool> show({
     required int id,
     required String title,
     required String body,
     ReminderChannel channel = ReminderChannel.vehicleRelease,
   }) async {
-    if (!await _ensureReady()) return;
+    if (!await _ensureReady()) return false;
     final details = channel == ReminderChannel.vehicleRelease
         ? _details
         : _noticeDetails();
-    await _guard(() => _plugin.show(id: id, title: title, body: body, notificationDetails: details));
+    return _guard(() => _plugin.show(id: id, title: title, body: body, notificationDetails: details));
   }
 
   @override
@@ -409,11 +449,14 @@ class LocalNotificationScheduler implements ReminderScheduler {
     await _guard(() => _plugin.cancel(id: id));
   }
 
-  Future<void> _guard(Future<void> Function() action) async {
+  /// `false`, wenn die Plattform die Aktion abgelehnt hat.
+  Future<bool> _guard(Future<void> Function() action) async {
     try {
       await action();
+      return true;
     } on PlatformException catch (error) {
       debugPrint('Benachrichtigung nicht möglich: ${error.message}');
+      return false;
     }
   }
 }

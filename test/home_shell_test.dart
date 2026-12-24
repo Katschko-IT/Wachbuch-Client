@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wachbuch_mobile/api/client.dart';
 import 'package:wachbuch_mobile/screens/home_shell.dart';
+import 'package:wachbuch_mobile/ui/info_stamp.dart';
 
 import 'test_localization.dart';
 
@@ -697,7 +698,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(Chip), findsNWidgets(2));
+      expect(find.byType(InfoStamp), findsNWidgets(2));
+      expect(find.byType(RawChip), findsNothing);
       expect(find.text('Kaffeekasse'), findsWidgets);
       expect(find.text('Kalender'), findsOneWidget);
       expect(find.byType(FilterChip), findsNothing);

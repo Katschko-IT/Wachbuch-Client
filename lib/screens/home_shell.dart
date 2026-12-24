@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:wachbuch_mobile/api/api_cache.dart';
 import 'package:wachbuch_mobile/api/client.dart';
@@ -7,6 +9,7 @@ import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/models/handover_ack.dart';
 import 'package:wachbuch_mobile/models/reading_obligation.dart';
 import 'package:wachbuch_mobile/models/station_asset.dart';
+import 'package:wachbuch_mobile/screens/account_screen.dart';
 import 'package:wachbuch_mobile/screens/assets_screen.dart';
 import 'package:wachbuch_mobile/screens/chat_screen.dart';
 import 'package:wachbuch_mobile/screens/checklisten_screen.dart';
@@ -17,12 +20,16 @@ import 'package:wachbuch_mobile/screens/kalender_screen.dart';
 import 'package:wachbuch_mobile/screens/notices_screen.dart';
 import 'package:wachbuch_mobile/screens/pinnwand_screen.dart';
 import 'package:wachbuch_mobile/screens/privacy_screen.dart';
+import 'package:wachbuch_mobile/screens/private_chats_screen.dart';
 import 'package:wachbuch_mobile/screens/reading_obligations_screen.dart';
 import 'package:wachbuch_mobile/screens/reports_screen.dart';
 import 'package:wachbuch_mobile/services/connectivity_service.dart';
+import 'package:wachbuch_mobile/services/mobile_push_service.dart';
+import 'package:wachbuch_mobile/state/account_state.dart';
 import 'package:wachbuch_mobile/state/auth_state.dart';
 import 'package:wachbuch_mobile/screens/handover_create_sheet.dart';
 import 'package:wachbuch_mobile/state/handover_state.dart';
+import 'package:wachbuch_mobile/state/open_conversation.dart';
 import 'package:wachbuch_mobile/state/station_roles.dart';
 import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/ui/asset_status_board.dart';
@@ -39,6 +46,8 @@ import 'package:wachbuch_mobile/ui/priority_badge.dart';
 import 'package:wachbuch_mobile/ui/section_title.dart';
 import 'package:wachbuch_mobile/ui/status_chip.dart';
 import 'package:wachbuch_mobile/ui/warn_stripe.dart';
+import '../ui/info_stamp.dart';
+import '../ui/pills.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -48,14 +57,23 @@ class HomeShell extends StatefulWidget {
     required this.onChangeServer,
     this.pushEnabled,
     this.onPushChanged,
+    this.onPasswordSent,
     this.appUpdate,
+    this.notificationUrl,
   });
+
+  /// Adresse einer angetippten Push-Meldung; die Startseite öffnet sie und
+  /// setzt den Wert zurück.
+  final ValueNotifier<String?>? notificationUrl;
 
   final WachbuchApi api;
   final Future<void> Function() onLogout;
   final Future<void> Function() onChangeServer;
   final bool? pushEnabled;
   final ValueChanged<bool>? onPushChanged;
+
+  /// Nach einem Passwortwechsel meldet sich dieses Gerät neu für Push an.
+  final VoidCallback? onPasswordSent;
   final AppUpdateService? appUpdate;
 
   @override
@@ -67,21 +85,92 @@ class _HomeShellState extends State<HomeShell> {
   int _reloadGeneration = 0;
   late final HandoverState _handoverState;
   late final AuthState _authState;
+  late final AccountState _accountState;
   late final ConnectivityService _connectivity;
   late final Listenable _listenable;
   bool _wasOffline = false;
+  late final Future<void> _firstLoad;
 
   @override
   void initState() {
     super.initState();
     _handoverState = HandoverState(api: widget.api);
     _authState = AuthState(api: widget.api);
+    _accountState = AccountState(
+      api: widget.api,
+      onPasswordSent: widget.onPasswordSent,
+    );
     _connectivity = ConnectivityService();
     _listenable = Listenable.merge([_handoverState, _authState, _connectivity]);
     _connectivity.start();
     _connectivity.addListener(_onConnectivityChanged);
-    _reload();
+    _firstLoad = _reload();
+    widget.notificationUrl?.addListener(_openNotification);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openNotification());
   }
+
+  /// Öffnet das Ziel einer angetippten Meldung. Es zählt nur, was
+  /// [MobilePushService.resolveRoute] kennt; alles andere führt zu „Hinweise“.
+  Future<void> _openNotification() async {
+    final url = widget.notificationUrl?.value;
+    if (!mounted || url == null) return;
+    widget.notificationUrl!.value = null;
+    if (url == OpenConversation.path.value) return;
+    final navigator = Navigator.of(context);
+    final destination = MobilePushService.resolveRoute(url);
+    final conversationId = MobilePushService.conversationId(url);
+    final isChat = switch (destination) {
+      MobilePushDestination.chat ||
+      MobilePushDestination.privateChat ||
+      MobilePushDestination.groupChat =>
+        true,
+      _ => false,
+    };
+    // Andere Seiten brauchen Rolle und Name aus dem Profil.
+    if (!isChat) await _firstLoad;
+    if (!mounted) return;
+    final tab = switch (destination) {
+      MobilePushDestination.overview => 0,
+      MobilePushDestination.handovers => 1,
+      _ => null,
+    };
+    // Eine offene Seite nicht schließen: Dort kann Ungesichertes stehen.
+    if (tab != null && !navigator.canPop()) {
+      setState(() => _tab = tab);
+      return;
+    }
+    final screen = switch (destination) {
+      MobilePushDestination.privateChat => PrivateChatsScreen(
+          api: widget.api,
+          openConversationId: conversationId,
+        ),
+      MobilePushDestination.groupChat =>
+        GroupsScreen(api: widget.api, openGroupId: conversationId),
+      MobilePushDestination.chat => _moduleScreen('module-tile-chat'),
+      MobilePushDestination.defects => _moduleScreen('module-tile-defects'),
+      MobilePushDestination.assets => _moduleScreen('module-tile-assets'),
+      MobilePushDestination.checklists => _moduleScreen('module-tile-checklists'),
+      MobilePushDestination.coffee => _moduleScreen('module-tile-coffee'),
+      MobilePushDestination.calendar => _moduleScreen('module-tile-calendar'),
+      MobilePushDestination.pinboard => _moduleScreen('module-tile-pinboard'),
+      MobilePushDestination.readingObligations =>
+        ReadingObligationsScreen(api: widget.api),
+      MobilePushDestination.overview ||
+      MobilePushDestination.handovers ||
+      MobilePushDestination.notices =>
+        null,
+    };
+    unawaited(navigator.push(MaterialPageRoute<void>(
+      builder: (_) => screen ?? NoticesScreen(api: widget.api),
+    )));
+  }
+
+  Widget? _moduleScreen(String tileKey) => _ModuleTiles.screenFor(
+        tileKey,
+        api: widget.api,
+        role: _authState.role,
+        username: _authState.username,
+      );
 
   void _onConnectivityChanged() {
     if (_connectivity.isOnline && _wasOffline && mounted) {
@@ -92,8 +181,19 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
+  /// Bild und Angaben zum eigenen Konto braucht nur der Bereich „Konto“.
+  void _selectTab(int index) {
+    setState(() => _tab = index);
+    if (index == 2) _loadAccount();
+  }
+
+  void _loadAccount() {
+    if (!_isDemo) unawaited(_accountState.load());
+  }
+
   Future<void> _reload() async {
     final generation = ++_reloadGeneration;
+    if (_tab == 2) _loadAccount();
     await Future.wait([
       _authState.reload(),
       _handoverState.reload(),
@@ -144,10 +244,12 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    widget.notificationUrl?.removeListener(_openNotification);
     _connectivity.removeListener(_onConnectivityChanged);
     _connectivity.dispose();
     _handoverState.dispose();
     _authState.dispose();
+    _accountState.dispose();
     widget.api.close();
     super.dispose();
   }
@@ -193,6 +295,9 @@ class _HomeShellState extends State<HomeShell> {
             ),
             _AccountTab(
               api: widget.api,
+              account: _accountState,
+              connectivity: _connectivity,
+              offline: offline,
               apiCache: widget.api.cache,
               me: _authState.me,
               serverUrl: widget.api.baseUrl,
@@ -230,6 +335,7 @@ class _HomeShellState extends State<HomeShell> {
               ),
               icon: const Icon(Icons.notifications_outlined),
             ),
+            const SizedBox(width: WachbuchTokens.targetGap),
             IconButton(
               tooltip: l.refreshTooltip,
               onPressed: loading ? null : _reload,
@@ -260,8 +366,7 @@ class _HomeShellState extends State<HomeShell> {
                     children: [
                       NavigationRail(
                         selectedIndex: _tab,
-                        onDestinationSelected: (index) =>
-                            setState(() => _tab = index),
+                        onDestinationSelected: _selectTab,
                         labelType: width >= AppLayout.wideBreakpoint
                             ? NavigationRailLabelType.all
                             : NavigationRailLabelType.selected,
@@ -300,7 +405,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _tab,
-            onDestinationSelected: (index) => setState(() => _tab = index),
+            onDestinationSelected: _selectTab,
             destinations: [
               NavigationDestination(
                 icon: const Icon(Icons.home_outlined),
@@ -451,14 +556,9 @@ class _OverviewTab extends StatelessWidget {
                     .where((entry) => entry.value is bool)
                     .map((entry) {
                   final on = entry.value == true;
-                  return Chip(
-                    avatar: Icon(
-                      on ? Icons.check_circle : Icons.remove_circle_outline,
-                      size: 18,
-                    ),
-                    label: Text(
-                      moduleLabel(entry.key, languageCode: languageCode),
-                    ),
+                  return InfoStamp(
+                    icon: on ? Icons.check : Icons.remove,
+                    label: moduleLabel(entry.key, languageCode: languageCode),
                   );
                 }).toList(),
               ),
@@ -757,7 +857,7 @@ class _ModuleTiles extends StatelessWidget {
   final String? username;
 
   /// Module key -> list of tiles to render when the module is enabled.
-  /// `chat` renders two tiles (chat + groups); `assets` also matches `inventory`.
+  /// `chat` renders three tiles (chat, direct messages, groups); `assets` also matches `inventory`.
   static const _moduleTiles = <_ModuleTileSpec>[
     _ModuleTileSpec(['calendar'], 'module-tile-calendar', Icons.event_outlined),
     _ModuleTileSpec(['coffee'], 'module-tile-coffee', Icons.coffee_outlined),
@@ -766,6 +866,7 @@ class _ModuleTiles extends StatelessWidget {
     _ModuleTileSpec(['assets', 'inventory'], 'module-tile-assets', Icons.directions_car_outlined),
     _ModuleTileSpec(['reports'], 'module-tile-reports', Icons.insights_outlined),
     _ModuleTileSpec(['chat'], 'module-tile-chat', Icons.forum_outlined),
+    _ModuleTileSpec(['chat'], 'module-tile-private', Icons.chat_bubble_outline),
     _ModuleTileSpec(['chat'], 'module-tile-groups', Icons.groups_outlined),
     _ModuleTileSpec(['pinboard'], 'module-tile-pinboard', Icons.push_pin_outlined),
   ];
@@ -826,6 +927,7 @@ class _ModuleTiles extends StatelessWidget {
       'module-tile-assets' => l.moduleAssetsTitle,
       'module-tile-reports' => l.moduleReportsTitle,
       'module-tile-chat' => l.chatTitle,
+      'module-tile-private' => l.privateChatsTitle,
       'module-tile-groups' => l.groupsTitle,
       'module-tile-pinboard' => l.pinboardTitle,
       _ => key,
@@ -841,6 +943,7 @@ class _ModuleTiles extends StatelessWidget {
       'module-tile-assets' => l.moduleAssetsSubtitle,
       'module-tile-reports' => l.moduleReportsSubtitle,
       'module-tile-chat' => l.chatSubtitle,
+      'module-tile-private' => l.privateChatsSubtitle,
       'module-tile-groups' => l.groupsSubtitle,
       'module-tile-pinboard' => l.pinboardSubtitle,
       _ => '',
@@ -848,8 +951,20 @@ class _ModuleTiles extends StatelessWidget {
   }
 
   void _open(BuildContext context, _ModuleDestination destination) {
+    final screen =
+        screenFor(destination.key, api: api, role: role, username: username);
+    if (screen == null) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  static Widget? screenFor(
+    String tileKey, {
+    required WachbuchApi api,
+    String? role,
+    String? username,
+  }) {
     final Widget screen;
-    switch (destination.key) {
+    switch (tileKey) {
       case 'module-tile-calendar':
         screen = KalenderScreen(
           api: api,
@@ -867,14 +982,16 @@ class _ModuleTiles extends StatelessWidget {
         screen = ReportsScreen(api: api);
       case 'module-tile-chat':
         screen = ChatScreen(api: api);
+      case 'module-tile-private':
+        screen = PrivateChatsScreen(api: api);
       case 'module-tile-groups':
         screen = GroupsScreen(api: api);
       case 'module-tile-pinboard':
         screen = PinnwandScreen(api: api);
       default:
-        return;
+        return null;
     }
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    return screen;
   }
 }
 
@@ -981,7 +1098,13 @@ class _ModuleTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(destination.icon, size: 28, color: scheme.primary),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(destination.icon, size: 28, color: scheme.primary),
+                    Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+                  ],
+                ),
                 const SizedBox(height: 10),
                 Text(
                   destination.title,
@@ -1127,23 +1250,30 @@ class _HandoversTabState extends State<_HandoversTab> {
             if (items.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: SearchBar(
-                  key: const Key('handover-search'),
-                  controller: _searchController,
-                  hintText: l.handoverSearchHint,
-                  leading: const Icon(Icons.search),
-                  trailing: [
-                    if (_searchController.text.isNotEmpty)
-                      IconButton(
-                        tooltip: l.handoverSearchClear,
-                        onPressed: () {
-                          _searchController.clear();
-                          state.setSearchQuery('');
-                        },
-                        icon: const Icon(Icons.close),
-                      ),
-                  ],
-                  onChanged: (text) => state.setSearchQuery(text),
+                // Die Mindesthöhe der Eingabefelder gilt hier nicht: Die Leiste
+                // hat ihre eigene, sonst rutscht der Text an den oberen Rand.
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                    inputDecorationTheme: const InputDecorationThemeData(),
+                  ),
+                  child: SearchBar(
+                    key: const Key('handover-search'),
+                    controller: _searchController,
+                    hintText: l.handoverSearchHint,
+                    leading: const Icon(Icons.search),
+                    trailing: [
+                      if (_searchController.text.isNotEmpty)
+                        IconButton(
+                          tooltip: l.handoverSearchClear,
+                          onPressed: () {
+                            _searchController.clear();
+                            state.setSearchQuery('');
+                          },
+                          icon: const Icon(Icons.close),
+                        ),
+                    ],
+                    onChanged: (text) => state.setSearchQuery(text),
+                  ),
                 ),
               ),
               _FilterSection(
@@ -1240,9 +1370,11 @@ class _FilterSection extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 8),
                       child: FilterChip(
                         key: Key('$keyPrefix-$value'),
-                        label: Text(label(value)),
+                        label: PillLabel(
+                          label(value),
+                          selected: selected.contains(value),
+                        ),
                         selected: selected.contains(value),
-                        showCheckmark: true,
                         onSelected: (active) => onChanged(value, active),
                       ),
                     ),
@@ -1358,11 +1490,21 @@ class _HandoverCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          title?.isNotEmpty == true ? title! : l.handoverFallback,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title?.isNotEmpty == true
+                                    ? title!
+                                    : l.handoverFallback,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right),
+                          ],
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -1702,11 +1844,20 @@ class _HandoverDetailSheetState extends State<_HandoverDetailSheet> {
                       for (final status in const ['open', 'in_progress', 'done'])
                         ChoiceChip(
                           key: Key('handover-status-$status'),
-                          label: Text(handoverStatusLabel(status, l)),
+                          label: PillLabel(
+                            handoverStatusLabel(status, l),
+                            selected: item['status'] == status,
+                          ),
                           selected: item['status'] == status,
-                          onSelected: _statusBusy || item['status'] == status
+                          // Der aktuelle Stand bleibt voll lesbar, ein Tipp
+                          // darauf ändert nichts.
+                          onSelected: _statusBusy
                               ? null
-                              : (_) => _setStatus(l, status),
+                              : (_) {
+                                  if (item['status'] != status) {
+                                    _setStatus(l, status);
+                                  }
+                                },
                         ),
                     ],
                   ),
@@ -1878,6 +2029,9 @@ String _formatTimestamp(Object? value) {
 
 class _AccountTab extends StatelessWidget {
   const _AccountTab({
+    required this.account,
+    required this.connectivity,
+    required this.offline,
     required this.me,
     required this.serverUrl,
     required this.loading,
@@ -1892,6 +2046,9 @@ class _AccountTab extends StatelessWidget {
     this.appUpdate,
   });
 
+  final AccountState account;
+  final ConnectivityService connectivity;
+  final bool offline;
   final AppUpdateService? appUpdate;
   final Map<String, dynamic>? me;
   final String serverUrl;
@@ -1919,10 +2076,39 @@ class _AccountTab extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l.accountLoggedInAs),
-              subtitle: Text((user?['username'] as String?) ?? '—'),
+            ListenableBuilder(
+              listenable: account,
+              builder: (context, _) => ListTile(
+                key: const Key('open-my-account'),
+                contentPadding: EdgeInsets.zero,
+                enabled: !isDemo,
+                leading: OwnAvatar(state: account),
+                title: Text(l.accountMine),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      (user?['username'] as String?) ?? '—',
+                      semanticsLabel:
+                          '${l.accountLoggedInAs} ${user?['username'] ?? '—'}',
+                    ),
+                    if (isDemo)
+                      Text(l.accountMineDemo)
+                    else if (offline)
+                      Text(l.accountMineOffline),
+                  ],
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AccountScreen(
+                      state: account,
+                      connectivity: connectivity,
+                      onLogout: onLogout,
+                    ),
+                  ),
+                ),
+              ),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,

@@ -53,11 +53,9 @@ void main() {
 
     Color dotColor(WidgetTester tester) {
       final dot = tester.widgetList<Container>(find.byType(Container)).firstWhere(
-        (c) =>
-            c.decoration is BoxDecoration &&
-            (c.decoration! as BoxDecoration).shape == BoxShape.circle,
+        (c) => c.color != null,
       );
-      return (dot.decoration! as BoxDecoration).color!;
+      return dot.color!;
     }
 
     testWidgets('Punktfarbe folgt der Statusbedeutung im Dunkelmodus', (

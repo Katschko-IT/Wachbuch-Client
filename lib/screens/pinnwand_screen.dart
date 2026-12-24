@@ -5,6 +5,7 @@ import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/models/pinboard_note.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import '../ui/pills.dart';
 
 /// Station pinboard: short notices/announcements (`/api/v1/pinnwand/`).
 class PinnwandScreen extends StatefulWidget {
@@ -76,7 +77,7 @@ class _PinnwandScreenState extends State<PinnwandScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreate,
         icon: const Icon(Icons.push_pin_outlined),
-        label: Text(l.pinboardCreate),
+        label: FabLabel(l.pinboardCreate),
       ),
       body: Align(
         alignment: Alignment.topCenter,
@@ -291,6 +292,7 @@ class _PinboardCreateSheetState extends State<_PinboardCreateSheet> {
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _category,
             decoration: InputDecoration(labelText: l.pinboardCategory),
             items: [

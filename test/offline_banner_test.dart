@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wachbuch_mobile/theme/app_theme.dart';
 import 'package:wachbuch_mobile/ui/offline_banner.dart';
 
+import 'test_localization.dart';
+
 void main() {
   testWidgets('OfflineBanner is hidden when visible=false', (tester) async {
     await tester.pumpWidget(
@@ -39,6 +41,20 @@ void main() {
     await tester.tap(find.text('Erneut'));
     await tester.pump();
     expect(taps, 1);
+  });
+
+  testWidgets('OfflineBanner folgt der Gerätesprache', (tester) async {
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('en'),
+        home: const Scaffold(
+          body: OfflineBanner(visible: true, onRetry: _noop),
+        ),
+      ),
+    );
+
+    expect(find.text('No connection'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 }
 

@@ -10,6 +10,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wachbuch_mobile/ui/copy_button.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import '../ui/info_stamp.dart';
+import '../ui/pills.dart';
 
 class KaffeekasseScreen extends StatefulWidget {
   const KaffeekasseScreen({
@@ -123,9 +125,6 @@ class _KaffeekasseScreenState extends State<KaffeekasseScreen> {
             if (kasse.payment != null) ...[
               FilledButton.icon(
                 key: const Key('coffee-i-paid'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(WachbuchTokens.touchTarget),
-                ),
                 onPressed: () => _openPaySheet(kasse.payment!),
                 icon: const Icon(Icons.check_circle_outline),
                 label: Text(AppLocalizations.of(context)!.kaffeekasseIPaid),
@@ -410,27 +409,20 @@ class _MonthsCard extends StatelessWidget {
           runSpacing: WachbuchTokens.space2,
           children: [
             for (final month in months)
-              Chip(
-                avatar: Icon(
-                  switch (month.status) {
-                    'paid' => Icons.check_circle,
-                    'open' => Icons.schedule,
-                    _ => Icons.beach_access_outlined,
-                  },
-                  size: 18,
-                  color: month.status == 'open' ? c.danger : c.brand,
-                ),
-                label: Text(
+              InfoStamp(
+                icon: switch (month.status) {
+                  'paid' => Icons.check,
+                  'open' => Icons.schedule,
+                  _ => Icons.beach_access_outlined,
+                },
+                iconColor: month.status == 'open' ? c.danger : c.success,
+                label:
                   '${month.month != null ? material.formatMonthYear(month.month!) : '?'} · '
                   '${switch (month.status) {
                     'paid' => l.kaffeekasseMonthPaid,
                     'open' => l.kaffeekasseMonthOpen(month.formattedOpen),
                     _ => l.kaffeekasseMonthWaived,
                   }}',
-                  style: const TextStyle(
-                    fontFeatures: WachbuchTokens.tabularFigures,
-                  ),
-                ),
               ),
           ],
         ),
@@ -659,14 +651,12 @@ class _CoffeePaySheetState extends State<CoffeePaySheet> {
               const SizedBox(height: WachbuchTokens.space4),
               Text(l.kaffeekassePayMethod, style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: WachbuchTokens.space2),
-              SegmentedButton<String>(
+              ChoicePills<String>(
                 key: const Key('coffee-pay-method'),
-                segments: [
-                  for (final method in widget.payment.methods)
-                    ButtonSegment(value: method, label: Text(_methodLabel(l, method))),
-                ],
-                selected: {_method},
-                onSelectionChanged: (selection) => setState(() => _method = selection.first),
+                values: widget.payment.methods,
+                selected: _method,
+                label: (method) => _methodLabel(l, method),
+                onSelected: (method) => setState(() => _method = method),
               ),
               const SizedBox(height: WachbuchTokens.space4),
               TextFormField(

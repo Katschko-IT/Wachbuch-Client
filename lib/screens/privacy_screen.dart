@@ -200,11 +200,20 @@ const _de = _PolicyCopy(
           'Beispiel wenn ein Fahrzeug nach der Desinfektion freigegeben werden '
           'kann, und zeigt bekannte persönliche Hinweise deines Servers an '
           '(etwa Fristen, Wochenübersicht und Lesefristen). Optional meldet '
-          'die App bei aktiviertem Schalter „Benachrichtigungen“ ausschließlich '
-          'Plattform (iOS/Android) und Geräte-Token an deinen Server für den '
-          'Zustellweg über das zustandslose Push-Relay (staffeta-push-relay) '
-          '– ohne Patienten- oder Einsatzdaten. Abmelden oder Abschalten '
-          'entfernt die Registrierung wieder.',
+          'die App bei aktiviertem Schalter „Benachrichtigungen“ Plattform '
+          'und Geräte-Token an deinen Server. Er schickt Meldungen '
+          'über ein Relay an Google (Android) oder Apple (iOS). Meldungen über '
+          'Chatnachrichten nennen weder Absender noch Inhalt; Google und Apple '
+          'erfahren aber, dass und wann dein Gerät eine Meldung bekommt. '
+          'Abmelden oder Abschalten entfernt die Registrierung wieder.',
+    ),
+    _PolicySection(
+      'Updates (nur Android-App von app.katschko.de)',
+      'Diese Variante fragt bei app.katschko.de höchstens einmal in 24 Stunden '
+          'nach einer neuen Version und lädt sie nach deiner Bestätigung. Dabei '
+          'fallen IP-Adresse, Zeitpunkt und die Kennung „Staffeta (Android)“ an, '
+          'aber weder Konto noch Wachenserver noch Gerätekennung. Die '
+          'automatische Prüfung lässt sich im Konto-Bereich abschalten.',
     ),
     _PolicySection(
       'Kamera und Fotos',
@@ -214,6 +223,31 @@ const _de = _PolicyCopy(
           'übertragen, wenn du es ausdrücklich aufnimmst oder aus der '
           'Fotomediathek auswählst. Patienten- oder Einsatzdaten gehören nicht '
           'in Mängelfotos.',
+    ),
+    _PolicySection(
+      'Nachrichten und Chat-Schlüssel',
+      'Betreiber und Admins können den Inhalt deiner Nachrichten aus Datenbank '
+          'und Backups nicht lesen, solange deine Passphrase stark und geheim '
+          'ist. Sichtbar bleibt, wer wem wann schreibt, wer in welcher Gruppe '
+          'ist, wie die Gruppe heißt und wie groß Nachrichten sind. Die App '
+          'merkt sich auf dem Gerät je Konto und Server die Konto-IDs und '
+          'Sicherheitsnummern deiner Kollegen, um geänderte Schlüssel zu '
+          'erkennen. Vergisst du die Passphrase, sind alte Nachrichten '
+          'verloren.',
+    ),
+    _PolicySection(
+      'Bilder und Videos im Chat',
+      'Sie gibt es nur, wenn der Betreiber sie für deine Wache einschaltet. '
+          'Gesendet wird nur, was du ausdrücklich aufnimmst oder auswählst; das '
+          'Mikrofon nimmt nur den Ton deines Videos auf. Die App verkleinert die '
+          'Datei auf deinem Gerät, entfernt Aufnahmeort und Kameradaten und '
+          'verschlüsselt sie Ende zu Ende. Der Server kann den Inhalt nicht '
+          'lesen, kennt aber Absender, Unterhaltung, Zeitpunkt und Größe. Er '
+          'löscht die Datei nach der Frist des Betreibers (Voreinstellung 30 '
+          'Tage). Entschlüsselte Bilder bleiben im Arbeitsspeicher, ein Video '
+          'liegt nur beim Ansehen im privaten Cache der App. Nichts davon '
+          'gelangt in den Offline-Cache oder die Fotomediathek. Patienten- und '
+          'Einsatzaufnahmen gehören nicht in den Chat.',
     ),
     _PolicySection(
       'Standort',
@@ -284,11 +318,20 @@ const _en = _PolicyCopy(
           'example when a vehicle can be released after disinfection, and '
           'shows known personal notices from your server (such as deadlines, '
           'the weekly overview and reading deadlines). When the “Notifications” '
-          'switch is enabled, the app optionally registers only the platform '
-          '(iOS/Android) and device token with your server for delivery via '
-          'the stateless push relay (staffeta-push-relay), without patient or '
-          'mission data. Signing out or turning the switch off removes the '
-          'registration.',
+          'switch is enabled, the app registers the platform and '
+          'device token with your server. It sends notifications through a '
+          'relay to Google (Android) or Apple (iOS). Notifications about chat '
+          'messages name neither sender nor content, but Google and Apple learn '
+          'that and when your device receives one. Signing out or turning the '
+          'switch off removes the registration.',
+    ),
+    _PolicySection(
+      'Updates (only the Android app from app.katschko.de)',
+      'This variant asks app.katschko.de at most once every 24 hours for a new '
+          'version and downloads it after you confirm. This reveals the IP '
+          'address, time and the identifier “Staffeta (Android)”, but neither '
+          'account nor station server nor device identifiers. The automatic '
+          'check can be switched off in the account section.',
     ),
     _PolicySection(
       'Camera and photos',
@@ -296,6 +339,30 @@ const _en = _PolicyCopy(
           'the QR code on a vehicle or device and are not uploaded as photos. A defect photo is transmitted only when '
           'you explicitly capture or select one. Patient or incident data '
           'should never be included in defect photos.',
+    ),
+    _PolicySection(
+      'Messages and chat keys',
+      'Operators and admins cannot read the content of your messages from the '
+          'database or backups as long as your passphrase is strong and '
+          'secret. Still visible: who writes to whom and when, who is in which '
+          'group, the group name and the size of messages. For each account '
+          'and server, the app remembers the account IDs and safety numbers of '
+          'your colleagues on the device to detect changed keys. If you forget '
+          'the passphrase, old messages are lost.',
+    ),
+    _PolicySection(
+      'Photos and videos in chat',
+      'They are available only if the operator enables them for your station. '
+          'Only what you explicitly capture or select is sent; the microphone '
+          'records only the sound of your video. The app shrinks the file on '
+          'your device, removes the location and camera data and encrypts it '
+          'end to end. The server cannot read the content but knows the sender, '
+          'conversation, time and size. It deletes the file after the period '
+          'set by the operator (30 days by default). Decrypted images stay in '
+          'memory, a video is kept in the private cache of the app only while '
+          'you watch it. Nothing is written to the offline cache or the photo '
+          'library. Recordings of patients or incidents do not belong in the '
+          'chat.',
     ),
     _PolicySection(
       'Location',

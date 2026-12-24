@@ -8,6 +8,7 @@ import 'package:wachbuch_mobile/ui/empty_state.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
 import 'package:wachbuch_mobile/ui/server_page.dart';
+import '../ui/info_stamp.dart';
 
 /// Lesepflicht: eigene Dienstanweisungen lesen und bestätigen (Server ab
 /// 0.28, `GET /api/v1/dienstanweisungen/`).
@@ -93,6 +94,7 @@ class _ReadingObligationsScreenState extends State<ReadingObligationsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
         title: Text(l.sopAckConfirmTitle),
         content: Text(l.sopAckConfirmMessage),
         actions: [
@@ -103,7 +105,7 @@ class _ReadingObligationsScreenState extends State<ReadingObligationsScreen> {
           FilledButton(
             key: const Key('sop-ack-confirm'),
             style: FilledButton.styleFrom(
-              minimumSize: const Size(64, WachbuchTokens.touchTarget),
+              minimumSize: const Size(64, WachbuchTokens.mainTarget),
             ),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l.sopAckConfirm),
@@ -266,43 +268,24 @@ class _ObligationCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 if (item.revisionVersion.isNotEmpty)
-                  Chip(
-                    label: Text(l.sopRevision(item.revisionVersion)),
-                    visualDensity: VisualDensity.compact,
-                  ),
+                  InfoStamp(label: l.sopRevision(item.revisionVersion)),
                 if (overdue && due != null)
-                  Chip(
+                  InfoStamp(
                     key: Key('sop-overdue-${item.id}'),
-                    avatar: Icon(
-                      Icons.warning_amber_rounded,
-                      size: 18,
-                      color: scheme.onErrorContainer,
-                    ),
-                    label: Text(
-                      l.sopOverdue(formatDateShort(context, due)),
-                      style: TextStyle(color: scheme.onErrorContainer),
-                    ),
-                    backgroundColor: scheme.errorContainer,
-                    visualDensity: VisualDensity.compact,
+                    icon: Icons.warning_amber_rounded,
+                    label: l.sopOverdue(formatDateShort(context, due)),
+                    foreground: scheme.onErrorContainer,
+                    background: scheme.errorContainer,
                   )
                 else if (due != null && !item.acknowledged)
-                  Chip(
-                    label: Text(l.sopDue(formatDateShort(context, due))),
-                    visualDensity: VisualDensity.compact,
-                  ),
+                  InfoStamp(label: l.sopDue(formatDateShort(context, due))),
                 if (item.acknowledged && acknowledgedAt != null)
-                  Chip(
-                    avatar: Icon(
-                      Icons.verified_outlined,
-                      size: 18,
-                      color: c.success,
+                  InfoStamp(
+                    icon: Icons.verified_outlined,
+                    iconColor: c.success,
+                    label: l.sopAcknowledgedAt(
+                      formatDateShort(context, acknowledgedAt),
                     ),
-                    label: Text(
-                      l.sopAcknowledgedAt(
-                        formatDateShort(context, acknowledgedAt),
-                      ),
-                    ),
-                    visualDensity: VisualDensity.compact,
                   ),
               ],
             ),

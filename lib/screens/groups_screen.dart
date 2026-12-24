@@ -1,20 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/api/client.dart';
 import 'package:wachbuch_mobile/crypto/e2ee.dart';
+import 'package:wachbuch_mobile/crypto/passphrase.dart';
+import 'package:wachbuch_mobile/crypto/recipient_check.dart';
 import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/models/chat.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
+import 'package:wachbuch_mobile/ui/chat_privacy_info.dart';
+import 'package:wachbuch_mobile/ui/chat_widgets.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
+import 'package:wachbuch_mobile/ui/foreground_polling.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import 'package:wachbuch_mobile/ui/passphrase_field.dart';
+import 'package:wachbuch_mobile/screens/chat_media_preview_screen.dart';
 import 'package:wachbuch_mobile/screens/key_verification_sheet.dart';
+import 'package:wachbuch_mobile/services/chat_media_device.dart';
+import 'package:wachbuch_mobile/services/chat_media_service.dart';
+import '../ui/pills.dart';
 
 /// List of group chats plus a create action.
 class GroupsScreen extends StatefulWidget {
-  GroupsScreen({super.key, required this.api, CryptoSession? session})
-      : session = session ?? CryptoSession.instance;
+  GroupsScreen({
+    super.key,
+    required this.api,
+    this.openGroupId,
+    CryptoSession? session,
+  }) : session = session ?? CryptoSession.instance;
 
   final WachbuchApi api;
+
+  /// Diese Gruppe nach dem Laden öffnen (angetippte Push-Meldung).
+  final int? openGroupId;
   final CryptoSession session;
 
   @override
@@ -29,7 +45,17 @@ class _GroupsScreenState extends State<GroupsScreen> {
   @override
   void initState() {
     super.initState();
-    _reload();
+    _reload().then((_) => _openRequested());
+  }
+
+  void _openRequested() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    for (final group in _groups) {
+      if (group.id == widget.openGroupId) {
+        _openGroup(group);
+        return;
+      }
+    }
   }
 
   Future<void> _reload() async {
@@ -98,7 +124,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreate,
         icon: const Icon(Icons.group_add_outlined),
-        label: Text(l.groupsCreate),
+        label: FabLabel(l.groupsCreate),
       ),
       body: Align(
         alignment: Alignment.topCenter,
@@ -118,7 +144,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
       onRefresh: _reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(12),
+        // Unten Platz für den Knopf „Gruppe erstellen“.
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
         children: [
           if (_error != null) ...[
             ErrorBanner(message: _error!),
@@ -140,6 +167,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   onTap: () => _openGroup(group),
                 ),
               ),
+          const ChatPrivacyInfo(),
         ],
       ),
     );
@@ -214,7 +242,7 @@ class _GroupCreateSheetState extends State<_GroupCreateSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final insets = MediaQuery.viewInsetsOf(context);
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + insets.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -288,6 +316,7 @@ class GroupThreadScreen extends StatefulWidget {
     required this.api,
     required this.groupId,
     required this.title,
+    this.mediaDevice,
     CryptoSession? session,
   }) : session = session ?? CryptoSession.instance;
 
@@ -296,18 +325,40 @@ class GroupThreadScreen extends StatefulWidget {
   final String title;
   final CryptoSession session;
 
+  /// Nur für Tests: Ersatz für Kamera, Mediathek und Video-Kodierer.
+  final ChatMediaDevice? mediaDevice;
+
   @override
   State<GroupThreadScreen> createState() => _GroupThreadScreenState();
 }
 
-class _GroupThreadScreenState extends State<GroupThreadScreen> {
+class _GroupThreadScreenState extends State<GroupThreadScreen>
+    with WidgetsBindingObserver, ForegroundPolling {
   bool _loading = true;
   bool _needsUnlock = false;
   bool _busy = false;
   String? _error;
+
+  /// Letztes Laden fehlgeschlagen; verschwindet mit dem nächsten Erfolg.
+  String? _loadError;
+
+  /// Noch kein Chat-Schlüssel: hier gleich einrichten statt entsperren.
+  bool _needsSetup = false;
   Map<String, dynamic>? _bundle;
   List<ChatMemberKey> _members = const [];
-  List<_GroupDisplayMessage> _messages = const [];
+  late final _recipientChecker = RecipientChecker(
+    widget.api,
+    session: widget.session,
+    room: 'group:${widget.groupId}',
+  );
+  late final _media = ChatMediaService(
+    api: widget.api,
+    scope: 'group:${widget.groupId}',
+    device: widget.mediaDevice,
+  );
+  RecipientCheck? _keyCheck;
+  bool _ownKeyChanged = false;
+  List<ChatDisplayMessage> _messages = const [];
 
   final _passphraseController = TextEditingController();
   final _composeController = TextEditingController();
@@ -315,14 +366,31 @@ class _GroupThreadScreenState extends State<GroupThreadScreen> {
   @override
   void initState() {
     super.initState();
+    widget.session.addListener(_sessionChanged);
     _load();
   }
 
   @override
   void dispose() {
+    widget.session.removeListener(_sessionChanged);
     _passphraseController.dispose();
     _composeController.dispose();
     super.dispose();
+  }
+
+  /// Gesperrt (z. B. abgemeldet): Entschlüsseltes sofort verwerfen.
+  void _sessionChanged() {
+    if (!mounted || widget.session.isUnlocked || _needsUnlock) return;
+    _composeController.clear();
+    setState(() {
+      _messages = const [];
+      _members = const [];
+      _keyCheck = null;
+      _error = null;
+      _loadError = null;
+      _loading = false;
+      _needsUnlock = true;
+    });
   }
 
   Future<void> _load() async {
@@ -333,97 +401,236 @@ class _GroupThreadScreenState extends State<GroupThreadScreen> {
     try {
       if (!widget.session.isUnlocked) {
         final identity = await widget.api.chatIdentity();
-        if (identity['configured'] != true) {
-          setState(() {
-            _loading = false;
-            _needsUnlock = true;
-            _error = AppLocalizations.of(context)!.chatSetupHint;
-          });
-          return;
-        }
-        _bundle = identity;
+        _ownKeyChanged = await _recipientChecker.ownKeyDiffers(identity);
+        if (!mounted) return;
+        final configured = identity['configured'] == true;
+        if (configured) _bundle = identity;
         setState(() {
           _loading = false;
           _needsUnlock = true;
+          _needsSetup = !configured;
         });
         return;
       }
       await _loadThread();
     } on ApiException catch (error) {
+      if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = error.message;
+        _loadError = error.message;
       });
     }
   }
 
+  /// Prüfstand der Schlüssel für die Hinweise über dem Verlauf. Fehler stören
+  /// das Lesen nicht; vor dem Senden wird immer erneut geprüft.
+  Future<RecipientCheck?> _checkKeys(List<ChatMemberKey> members) async {
+    try {
+      return await _recipientChecker.check(members);
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> _openKeyVerification() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => KeyVerificationSheet(
+        api: widget.api,
+        session: widget.session,
+      ),
+    );
+    if (mounted) await _refresh();
+  }
+
   Future<void> _unlock() async {
+    if (_busy) return;
     final passphrase = _passphraseController.text;
-    if (passphrase.isEmpty || _bundle == null) return;
+    if (passphrase.isEmpty) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final privateJwk = E2ee.unlockIdentity(
-        wrappedPrivateJwk: _bundle!['wrapped_private_jwk'] as String,
-        kdfSalt: _bundle!['kdf_salt'] as String,
-        kdfIterations: (_bundle!['kdf_iterations'] as num).toInt(),
+      // Nach einem Sperren bei geöffneter Seite fehlt das Schlüsselpaket noch.
+      final bundle = _bundle ?? await widget.api.chatIdentity();
+      if (!mounted) return;
+      if (bundle['configured'] != true) {
+        setState(() => _needsSetup = true);
+        return;
+      }
+      _bundle = bundle;
+      final privateJwk = await E2ee.unlockIdentityInBackground(
+        wrappedPrivateJwk: bundle['wrapped_private_jwk'] as String,
+        kdfSalt: bundle['kdf_salt'] as String,
+        kdfIterations: (bundle['kdf_iterations'] as num).toInt(),
         passphrase: passphrase,
       );
-      widget.session.unlockWith(privateJwk);
-      _passphraseController.clear();
-      setState(() => _needsUnlock = false);
-      await _loadThread();
+      // Während der Ableitung verlassen oder abgemeldet: nichts entsperren.
+      if (!mounted) return;
+      await _unlocked(privateJwk);
     } on E2eeException {
+      if (!mounted) return;
       setState(() => _error = AppLocalizations.of(context)!.chatWrongPassphrase);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _setup() async {
+    if (_busy) return;
+    final passphrase = _passphraseController.text;
+    final names = await _recipientChecker.ownNames();
+    if (!mounted || _busy) return;
+    final problem = passphraseProblemText(_l, passphrase, names);
+    if (problem != null) {
+      setState(() => _error = problem);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final identity = await E2ee.generateIdentityInBackground(passphrase);
+      if (!mounted) return;
+      await widget.api.registerChatIdentity(
+        publicJwk: identity.publicJwk,
+        wrappedPrivateJwk: identity.wrappedPrivateJwk,
+        kdfSalt: identity.kdfSalt,
+        kdfIterations: identity.kdfIterations,
+      );
+      if (!mounted) return;
+      _needsSetup = false;
+      await _unlocked(identity.privateJwk);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _unlocked(Map<String, dynamic> privateJwk) async {
+    widget.session.unlockWith(
+      privateJwk,
+      weakPassphrase: passphraseProblem(_passphraseController.text) != null,
+    );
+    _passphraseController.clear();
+    setState(() {
+      _needsUnlock = false;
+      _loading = true;
+    });
+    await _refresh();
   }
 
   Future<void> _loadThread() async {
-    setState(() => _loading = true);
-    final thread = await widget.api.groupThread(widget.groupId);
-    final privateJwk = widget.session.privateJwk!;
-    _members = thread.members;
-    _messages = thread.messages.map((item) {
-      if (!item.readable) {
-        return _GroupDisplayMessage(item.authorName, item.isOwn, '', false);
-      }
-      try {
-        return _GroupDisplayMessage(
-          item.authorName,
-          item.isOwn,
-          E2ee.decryptEnvelope(item.toEnvelope(), privateJwk),
-          true,
-        );
-      } on Object {
-        return _GroupDisplayMessage(item.authorName, item.isOwn, '', false);
-      }
-    }).toList(growable: false);
-    if (mounted) setState(() => _loading = false);
+    try {
+      await exclusively(_fetchThread);
+    } finally {
+      if (mounted && _loading) setState(() => _loading = false);
+    }
   }
 
-  Future<void> _send() async {
-    final text = _composeController.text.trim();
-    if (text.isEmpty || !widget.session.isUnlocked) return;
-    final recipients = _members
-        .where((key) => key.hasKeys && key.publicJwk != null)
-        .map((key) => key.toRecipient())
-        .toList(growable: false);
-    if (recipients.isEmpty) return;
-    setState(() => _busy = true);
+  Future<void> _fetchThread() async {
+    if (!widget.session.isUnlocked) return;
+    final thread = await widget.api.groupThread(widget.groupId);
+    final keyCheck = await _checkKeys(thread.members);
+    // Währenddessen verlassen oder gesperrt: nichts mehr entschlüsseln.
+    final privateJwk = widget.session.privateJwk;
+    if (!mounted || privateJwk == null) return;
+    setState(() {
+      _members = thread.members;
+      _keyCheck = keyCheck;
+      _loadError = null;
+      _messages =
+          ChatDisplayMessage.decryptAll(thread.messages, privateJwk, _messages);
+    });
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _error = null);
     try {
-      final payload = E2ee.encryptForRecipients(text, recipients);
-      await widget.api.sendGroupMessage(widget.groupId, payload);
-      _composeController.clear();
       await _loadThread();
     } on ApiException catch (error) {
-      setState(() => _error = error.message);
+      if (mounted) setState(() => _loadError = error.message);
+    }
+  }
+
+  @override
+  String get conversationPath => '/chat/gruppe/${widget.groupId}/';
+
+  @override
+  bool get canPoll =>
+      !_loading && !_needsUnlock && !_busy && widget.session.isUnlocked;
+
+  @override
+  Future<void> poll() => _fetchThread();
+
+  @override
+  void onPollDenied(ApiException error) =>
+      setState(() => _loadError = error.message);
+
+  Future<void> _send() => _deliver(_composeController.text.trim());
+
+  Future<void> _attach() async {
+    final error = await sendChatMedia(
+      context,
+      service: _media,
+      deliver: (plaintext, mediaIds) async =>
+          await _deliver(plaintext, mediaIds: mediaIds)
+              ? null
+              : _error ?? _l.chatSendFailed,
+    );
+    if (error != null && mounted) setState(() => _error = error);
+  }
+
+  AppLocalizations get _l => AppLocalizations.of(context)!;
+
+  /// Verschlüsselt und sendet; `true`, sobald der Server angenommen hat.
+  Future<bool> _deliver(String text, {List<String> mediaIds = const []}) async {
+    if (_busy || text.isEmpty || !widget.session.isUnlocked) return false;
+    if (!_members.any((key) => key.hasKeys)) return false;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l = _l;
+    var sent = false;
+    try {
+      final Map<String, dynamic> payload;
+      try {
+        payload = await _recipientChecker.encrypt(text, _members);
+      } on ApiException {
+        rethrow;
+      } on RecipientCheckException {
+        // Was zu prüfen ist, steht nach dem Neuladen über dem Verlauf.
+        await _refresh();
+        if (mounted) setState(() => _error = l.chatCheckFirst);
+        return false;
+      } on Object {
+        if (mounted) setState(() => _error = l.chatSendFailed);
+        return false;
+      }
+      if (!mounted || !widget.session.isUnlocked) return false;
+      await widget.api.sendGroupMessage(widget.groupId, {
+        ...payload,
+        if (mediaIds.isNotEmpty) 'media_ids': mediaIds,
+      });
+      sent = true;
+      if (!mounted) return true;
+      if (mediaIds.isEmpty) _composeController.clear();
+      await _refresh();
+    } on ApiException catch (error) {
+      // Etwa ein neues Mitglied: Der nächste Versuch braucht die neuen Schlüssel.
+      if (mounted && error.statusCode == 422) await _refresh();
+      if (mounted) setState(() => _error = error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+    return sent;
   }
 
   @override
@@ -431,7 +638,17 @@ class _GroupThreadScreenState extends State<GroupThreadScreen> {
     final l = AppLocalizations.of(context)!;
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          if (!_loading && !_needsUnlock)
+            IconButton(
+              onPressed: _openKeyVerification,
+              tooltip: l.keyVerifyTitle,
+              icon: const Icon(Icons.verified_user_outlined),
+            ),
+        ],
+      ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -447,130 +664,40 @@ class _GroupThreadScreenState extends State<GroupThreadScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_needsUnlock) {
-      return ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(l.chatUnlockTitle, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(l.chatUnlockHint),
-          const SizedBox(height: 16),
-          if (_error != null) ...[
-            ErrorBanner(message: _error!),
-            const SizedBox(height: 12),
-          ],
-          TextField(
-            controller: _passphraseController,
-            obscureText: true,
-            decoration: InputDecoration(labelText: l.chatPassphrase),
-            onSubmitted: (_) => _unlock(),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _unlock,
-            child: _busy
-                ? const SizedBox(
-                    height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(l.chatUnlockAction),
-          ),
-        ],
+      return ChatPassphrasePane(
+        setup: _needsSetup,
+        controller: _passphraseController,
+        busy: _busy,
+        error: _error ?? _loadError,
+        ownKeyChanged: _ownKeyChanged,
+        onSubmit: _needsSetup ? _setup : _unlock,
       );
     }
     return Column(
       children: [
-        if (_error != null)
-          Padding(padding: const EdgeInsets.all(12), child: ErrorBanner(message: _error!)),
+        ChatNotices(
+          error: _error ?? _loadError,
+          keyCheck: _keyCheck,
+          checker: _recipientChecker,
+          members: _members,
+          onDecided: _refresh,
+        ),
         Expanded(
-          child: RefreshIndicator(
-            onRefresh: _loadThread,
-            child: _messages.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 64),
-                        child: Center(child: Text(l.chatEmpty)),
-                      ),
-                    ],
-                  )
-                : ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(12),
-                    itemCount: _messages.length,
-                    itemBuilder: (context, index) {
-                      final message = _messages[index];
-                      final scheme = Theme.of(context).colorScheme;
-                      return Align(
-                        alignment:
-                            message.isOwn ? Alignment.centerRight : Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          constraints: const BoxConstraints(maxWidth: 320),
-                          decoration: BoxDecoration(
-                            color: message.isOwn
-                                ? scheme.primaryContainer
-                                : scheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(WachbuchTokens.radiusLg),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                message.isOwn ? l.chatMe : message.authorName,
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                              const SizedBox(height: 2),
-                              message.readable
-                                  ? Text(message.text)
-                                  : Text(
-                                      l.chatUnreadable,
-                                      style: const TextStyle(fontStyle: FontStyle.italic),
-                                    ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+          child: ChatMessageList(
+            messages: _messages,
+            media: _media,
+            onRefresh: _refresh,
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _composeController,
-                    maxLength: 500,
-                    minLines: 1,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText: l.chatComposeHint,
-                      counterText: '',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  onPressed: _busy ? null : _send,
-                  icon: const Icon(Icons.send),
-                  tooltip: l.chatSend,
-                ),
-              ],
-            ),
-          ),
+        ChatRecipientLine(keyCheck: _keyCheck),
+        ChatComposeBar(
+          controller: _composeController,
+          hint: l.chatComposeHint,
+          onSend: _busy ? null : _send,
+          showAttach: widget.api.chatMediaEnabled,
+          onAttach: _busy ? null : _attach,
         ),
       ],
     );
   }
-}
-
-class _GroupDisplayMessage {
-  const _GroupDisplayMessage(this.authorName, this.isOwn, this.text, this.readable);
-  final String authorName;
-  final bool isOwn;
-  final String text;
-  final bool readable;
 }

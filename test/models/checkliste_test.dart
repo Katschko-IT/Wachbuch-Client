@@ -173,6 +173,42 @@ void main() {
       expect(overdue.overdue, isTrue);
       expect(overdue.interval, 'weekly');
     });
+
+    group('due_next hat Vorrang vor der Kalenderrechnung', () {
+      final now = DateTime.now();
+      Checklist parse(String interval, DateTime done, DateTime due) =>
+          Checklist.fromJson({
+            'id': 6,
+            'title': 'X',
+            'interval': interval,
+            'last_completed_at': done.toUtc().toIso8601String(),
+            'due_next': due.toUtc().toIso8601String(),
+            'overdue': false,
+          });
+      final dueToday = DateTime(now.year, now.month, now.day, 23, 59);
+
+      for (final (interval, done) in [
+        ('weekly', DateTime(now.year, now.month, now.day - 6, 12)),
+        ('monthly', DateTime(now.year, now.month)),
+        ('daily', DateTime(now.year, now.month, now.day, 0, 0, 1)),
+      ]) {
+        test('$interval: nach verspätetem Lauf heute wieder fällig', () {
+          final list = parse(interval, done, dueToday);
+          expect(list.completed, isFalse);
+          expect(list.isDueToday, isTrue);
+        });
+
+        test('$interval: erledigt, solange die Fälligkeit später liegt', () {
+          final list = parse(
+            interval,
+            done,
+            DateTime(now.year, now.month, now.day + 1, 7),
+          );
+          expect(list.completed, isTrue);
+          expect(list.isDueToday, isFalse);
+        });
+      }
+    });
   });
 
   group('ChecklistItem', () {

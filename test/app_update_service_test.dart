@@ -202,6 +202,36 @@ void main() {
     expect(s.phase, AppUpdatePhase.idle, reason: 'späte Meldung zählt nicht');
   });
 
+  testWidgets('Pflicht-Hinweis des Wachen-Servers führt zum eigenen Update',
+      (tester) async {
+    final update = service();
+    addTearDown(update.dispose);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('de'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: AppUpdateRequiredDialog(service: update),
+    ));
+    bool canPop() => tester
+        .widget<PopScope>(find.descendant(
+          of: find.byType(AppUpdateRequiredDialog),
+          matching: find.byType(PopScope),
+        ))
+        .canPop;
+
+    // Ohne bekanntes Update keine Sackgasse und keine ungefragte Anfrage.
+    expect(canPop(), isTrue);
+    expect(find.byKey(const Key('app-update-required-close')), findsOneWidget);
+    expect(requests, isEmpty);
+
+    await tester.tap(find.byKey(const Key('app-update-required-check')));
+    await tester.pumpAndSettle();
+    expect(requests.single.url.host, 'app.katschko.de');
+    expect(find.byKey(const Key('app-update-install')), findsOneWidget);
+    expect(find.byKey(const Key('app-update-required-close')), findsNothing);
+    expect(canPop(), isFalse);
+  });
+
   testWidgets('Karte und Dialog zeigen Angebot, Fehler und „Später“',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 900));
@@ -243,6 +273,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Sicherheitsprüfung nicht bestanden'), findsOneWidget);
     expect(find.byKey(const Key('app-update-browser')), findsOneWidget);
+
+    // Ohne Browser nennt die App die Adresse zum Abtippen.
+    const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(launcher, (_) async => false);
+    addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+    await tester.tap(find.byKey(const Key('app-update-browser')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('https://app.katschko.de/staffeta/'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
 
     await tester.tap(find.text('dialog'));
     await tester.pumpAndSettle();

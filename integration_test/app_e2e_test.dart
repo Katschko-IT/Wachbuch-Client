@@ -251,6 +251,9 @@ class _NoopScheduler implements ReminderScheduler {
   Future<void> requestPermission() async {}
 
   @override
+  Future<bool> notificationsAllowed() async => true;
+
+  @override
   Future<void> schedule({
     required int id,
     required String title,
@@ -259,12 +262,13 @@ class _NoopScheduler implements ReminderScheduler {
   }) async {}
 
   @override
-  Future<void> show({
+  Future<bool> show({
     required int id,
     required String title,
     required String body,
     ReminderChannel channel = ReminderChannel.vehicleRelease,
-  }) async {}
+  }) async =>
+      true;
 }
 
 Future<void> _startFreshApp(WidgetTester tester) async {
@@ -370,6 +374,7 @@ Future<List<String>> _visibleModuleTiles(WidgetTester tester) async {
       'module-tile-assets',
       'module-tile-reports',
       'module-tile-chat',
+      'module-tile-private',
       'module-tile-groups',
       'module-tile-pinboard',
     ])

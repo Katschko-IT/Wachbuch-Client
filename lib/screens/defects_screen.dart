@@ -14,6 +14,7 @@ import 'package:wachbuch_mobile/ui/free_text_boundary_hint.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
 import 'package:wachbuch_mobile/ui/priority_badge.dart';
 import 'package:wachbuch_mobile/ui/status_chip.dart';
+import '../ui/pills.dart';
 
 /// Persistent station defects: list, create, status workflow and photos.
 class DefectsScreen extends StatefulWidget {
@@ -124,7 +125,6 @@ class _DefectsScreenState extends State<DefectsScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => _DefectDetailSheet(
         api: widget.api,
         defect: defect,
@@ -176,7 +176,7 @@ class _DefectsScreenState extends State<DefectsScreen> {
         key: const Key('defects-report-photo'),
         onPressed: () => _openCreate(cameraFirst: true),
         icon: const Icon(Icons.add_a_photo_outlined),
-        label: Text(l.defectQuickWithPhoto),
+        label: FabLabel(l.defectQuickWithPhoto),
       ),
       body: ListenableBuilder(
         listenable: _state,
@@ -219,7 +219,10 @@ class _DefectsScreenState extends State<DefectsScreen> {
                             'done',
                           ])
                             FilterChip(
-                              label: Text(_statusLabel(l, status)),
+                              label: PillLabel(
+                                _statusLabel(l, status),
+                                selected: _statusFilter == status,
+                              ),
                               selected: _statusFilter == status,
                               onSelected: (selected) {
                                 setState(() {
@@ -349,6 +352,8 @@ class _DefectDetailSheetState extends State<_DefectDetailSheet> {
   List<DefectAttachment> _attachments = const [];
   bool _attachmentsLoading = true;
   bool _photoBusy = false;
+  bool _statusBusy = false;
+  String? _statusError;
   String? _attachmentError;
 
   @override
@@ -404,11 +409,23 @@ class _DefectDetailSheetState extends State<_DefectDetailSheet> {
   }
 
   Future<void> _setStatus(String status) async {
+    if (_statusBusy) return;
+    final l = AppLocalizations.of(context)!;
+    setState(() {
+      _statusBusy = true;
+      _statusError = null;
+    });
     final ok = await widget.onSetStatus(_defect.id, status);
     if (!mounted) return;
-    if (ok) {
-      setState(() => _defect = _defect.copyWith(status: status));
-    }
+    setState(() {
+      _statusBusy = false;
+      if (ok) {
+        _defect = _defect.copyWith(status: status);
+      } else {
+        final message = widget.errorText() ?? '';
+        _statusError = message.isEmpty ? l.defectUpdateFailed : message;
+      }
+    });
   }
 
   Future<ImageSource?> _choosePhotoSource() {
@@ -550,7 +567,6 @@ class _DefectDetailSheetState extends State<_DefectDetailSheet> {
       maxChildSize: 0.96,
       builder: (context, controller) => Material(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         clipBehavior: Clip.antiAlias,
         child: SafeArea(
           top: false,
@@ -558,17 +574,6 @@ class _DefectDetailSheetState extends State<_DefectDetailSheet> {
             controller: controller,
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
               Text(
                 _defect.title,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -622,12 +627,29 @@ class _DefectDetailSheetState extends State<_DefectDetailSheet> {
                   ])
                     FilterChip(
                       key: Key('defect-status-$status'),
-                      label: Text(_statusLabel(l, status)),
+                      label: PillLabel(
+                        _statusLabel(l, status),
+                        selected: _defect.status == status,
+                      ),
                       selected: _defect.status == status,
-                      onSelected: _defect.status == status ? null : (_) => _setStatus(status),
+                      // Der aktuelle Stand bleibt voll lesbar (gesperrte
+                      // Chips blassen aus), ein Tipp darauf ändert nichts.
+                      onSelected: _statusBusy
+                          ? null
+                          : (_) {
+                              if (_defect.status != status) _setStatus(status);
+                            },
                     ),
                 ],
               ),
+              if (_statusBusy) ...[
+                const SizedBox(height: 8),
+                const LinearProgressIndicator(),
+              ],
+              if (_statusError != null) ...[
+                const SizedBox(height: 8),
+                ErrorBanner(message: _statusError!),
+              ],
               const SizedBox(height: 28),
               Row(
                 children: [
@@ -643,7 +665,7 @@ class _DefectDetailSheetState extends State<_DefectDetailSheet> {
                     // Das Theme macht FilledButtons volle Breite
                     // (Size.fromHeight); in einer Row wäre das unendlich.
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size(64, WachbuchTokens.touchTarget),
+                      minimumSize: const Size(64, WachbuchTokens.mainTarget),
                     ),
                     onPressed: _photoBusy ? null : _addPhoto,
                     icon: _photoBusy
@@ -724,11 +746,18 @@ class _DefectCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  defect.title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        defect.title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -866,6 +895,7 @@ class _DefectEditSheetState extends State<_DefectEditSheet> {
               ),
               const SizedBox(height: WachbuchTokens.space3),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 key: const Key('defect-edit-priority'),
                 initialValue: _priority,
                 decoration: InputDecoration(labelText: l.defectPriorityLabel),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -105,6 +106,36 @@ void main() {
       final recovered = E2ee.decryptEnvelope(envelope, identity.privateJwk);
       expect(recovered, message);
     });
+
+    test('Ableitung im Hintergrund blockiert den aufrufenden Isolate nicht',
+        () async {
+      var ticks = 0;
+      final timer = Timer.periodic(
+        const Duration(milliseconds: 5),
+        (_) => ticks++,
+      );
+      addTearDown(timer.cancel);
+      final identity = await E2ee.generateIdentityInBackground('pw-123456');
+      expect(ticks, greaterThan(3));
+
+      final unlocked = await E2ee.unlockIdentityInBackground(
+        wrappedPrivateJwk: identity.wrappedPrivateJwk,
+        kdfSalt: identity.kdfSalt,
+        kdfIterations: identity.kdfIterations,
+        passphrase: 'pw-123456',
+      );
+      expect(unlocked['d'], identity.privateJwk['d']);
+      await expectLater(
+        E2ee.unlockIdentityInBackground(
+          wrappedPrivateJwk: identity.wrappedPrivateJwk,
+          kdfSalt: identity.kdfSalt,
+          kdfIterations: identity.kdfIterations,
+          passphrase: 'falsch',
+        ),
+        throwsA(isA<E2eeException>()),
+      );
+      // Drei volle Ableitungen: Unter Last reichen 30 Sekunden nicht.
+    }, timeout: const Timeout(Duration(minutes: 3)));
 
     test('unlock after generateIdentity yields a usable private key', () {
       final identity = E2ee.generateIdentity('pw-123456');

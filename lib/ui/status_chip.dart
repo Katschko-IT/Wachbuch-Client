@@ -37,10 +37,7 @@ class StatusChip extends StatelessWidget {
             Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(
-                color: tone.accent,
-                shape: BoxShape.circle,
-              ),
+              color: tone.accent,
             ),
             const SizedBox(width: WachbuchTokens.spaceSm),
             Text(

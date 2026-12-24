@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+import '../ui/server_page.dart';
 
 /// Selbst-Update der Android-Variante „direct“ (APK von app.katschko.de).
 ///
@@ -291,8 +292,7 @@ class AppUpdateService extends ChangeNotifier {
     }
   }
 
-  Future<bool> openDownloadPage() =>
-      launchUrl(downloadPage, mode: LaunchMode.externalApplication);
+  Future<bool> openDownloadPage() => openServerPageExternally(downloadPage);
 
   Future<void> _onNativeCall(MethodCall call) async {
     final args = call.arguments;

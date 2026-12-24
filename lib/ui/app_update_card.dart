@@ -70,6 +70,19 @@ class AppUpdateStatus extends StatelessWidget {
   }
 }
 
+/// Nennt die Adresse zum Abtippen, wenn sich kein Browser öffnen lässt.
+Future<void> _openDownloadPage(
+  BuildContext context,
+  AppUpdateService service,
+) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final message = AppLocalizations.of(context)!.updateOpenFailedMessage;
+  if (await service.openDownloadPage()) return;
+  messenger?.showSnackBar(
+    SnackBar(content: Text('$message ${AppUpdateService.downloadPage}')),
+  );
+}
+
 /// Aktionen, die zum aktuellen Stand passen.
 List<Widget> appUpdateActions(BuildContext context, AppUpdateService service) {
   final l = AppLocalizations.of(context)!;
@@ -103,7 +116,7 @@ List<Widget> appUpdateActions(BuildContext context, AppUpdateService service) {
     if (service.phase == AppUpdatePhase.failed)
       TextButton(
         key: const Key('app-update-browser'),
-        onPressed: () => unawaited(service.openDownloadPage()),
+        onPressed: () => unawaited(_openDownloadPage(context, service)),
         child: Text(l.appUpdateBrowser),
       ),
   ];
@@ -199,6 +212,62 @@ class _AppUpdateCardState extends State<AppUpdateCard> {
   }
 }
 
+/// Pflicht-Hinweis, wenn der Wachen-Server eine neuere Version verlangt.
+///
+/// Der Server liefert dafür nur das Ob: Quelle und Installation bleiben allein
+/// beim [AppUpdateService]. Schließen lässt sich der Dialog nur, solange dort
+/// keine neuere Version bekannt ist, sonst könnte ein Server die App sperren.
+class AppUpdateRequiredDialog extends StatelessWidget {
+  const AppUpdateRequiredDialog({super.key, required this.service});
+
+  final AppUpdateService service;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, _) {
+        final closable = service.available == null;
+        return PopScope(
+          canPop: closable,
+          child: AlertDialog(
+            actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
+            title: Text(l.updateTitleRequired),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l.updateRequiredByServer),
+                  const SizedBox(height: WachbuchTokens.space2),
+                  AppUpdateStatus(service: service),
+                ],
+              ),
+            ),
+            actions: [
+              if (closable) ...[
+                TextButton(
+                  key: const Key('app-update-required-close'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l.appUpdateClose),
+                ),
+                FilledButton(
+                  key: const Key('app-update-required-check'),
+                  onPressed:
+                      service.busy ? null : () => unawaited(service.check()),
+                  child: Text(l.appUpdateCheckNow),
+                ),
+              ],
+              ...appUpdateActions(context, service),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Angebot beim App-Start, wenn eine neue Version bereitliegt.
 class AppUpdateDialog extends StatelessWidget {
   const AppUpdateDialog({
@@ -216,6 +285,7 @@ class AppUpdateDialog extends StatelessWidget {
     return ListenableBuilder(
       listenable: service,
       builder: (context, _) => AlertDialog(
+        actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
         title: Text(l.appUpdateTitle),
         content: SingleChildScrollView(child: AppUpdateStatus(service: service)),
         actions: [

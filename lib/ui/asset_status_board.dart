@@ -34,7 +34,15 @@ class AssetStatusBoard extends StatelessWidget {
         const SizedBox(height: WachbuchTokens.space3),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 600 ? 4 : 2;
+            // Große Schrift auf schmalem Gerät: eine Spalte, sonst brechen
+            // Zustand und Knopf mitten im Wort um.
+            final readable =
+                constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+            final columns = readable >= 600
+                ? 4
+                : readable < 220
+                ? 1
+                : 2;
             final width =
                 (constraints.maxWidth - (WachbuchTokens.space2 * (columns - 1))) /
                 columns;
@@ -95,13 +103,20 @@ class _AssetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            asset.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  asset.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              ),
+              if (onTap != null) const Icon(Icons.chevron_right, size: 20),
+            ],
           ),
           const SizedBox(height: WachbuchTokens.space2),
           Container(
@@ -120,10 +135,7 @@ class _AssetCard extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: BoxDecoration(
-                    color: tone.accent,
-                    shape: BoxShape.circle,
-                  ),
+                  color: tone.accent,
                 ),
                 const SizedBox(width: WachbuchTokens.space2),
                 Flexible(
@@ -169,18 +181,26 @@ class _AssetCard extends StatelessWidget {
               children: [
                 card,
                 const Divider(height: 1),
-                TextButton.icon(
-                  key: Key('asset-report-defect-${asset.id}'),
-                  onPressed: onReportDefect,
-                  icon: const Icon(Icons.report_problem_outlined),
-                  // Vorleser: „Mangel melden: RTW 1“ statt nur „Mangel
-                  // melden“ an jeder Karte.
-                  label: Text(
-                    l.defectQuickTitle,
-                    semanticsLabel: l.defectQuickForAsset(asset.label),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                Padding(
+                  padding: const EdgeInsets.all(WachbuchTokens.space2),
+                  child: TextButton(
+                    key: Key('asset-report-defect-${asset.id}'),
+                    // Schmale Karte: weniger Rand und kein Symbol, damit der
+                    // Text ganz lesbar bleibt.
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: WachbuchTokens.space3,
+                        vertical: WachbuchTokens.space3,
+                      ),
+                    ),
+                    onPressed: onReportDefect,
+                    // Vorleser: „Mangel melden: RTW 1“ statt nur „Mangel
+                    // melden“ an jeder Karte.
+                    child: Text(
+                      l.defectQuickTitle,
+                      semanticsLabel: l.defectQuickForAsset(asset.label),
+                      ),
+                ),
                 ),
               ],
             ),

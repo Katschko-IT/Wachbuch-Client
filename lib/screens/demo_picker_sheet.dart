@@ -106,7 +106,6 @@ class _DemoOption extends StatelessWidget {
         side: BorderSide(color: c.line),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(WachbuchTokens.radiusLg),
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: WachbuchTokens.touchTarget),

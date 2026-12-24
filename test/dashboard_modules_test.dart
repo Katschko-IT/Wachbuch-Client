@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wachbuch_mobile/api/client.dart';
+import 'package:wachbuch_mobile/models/chat.dart';
 import 'package:wachbuch_mobile/models/checkliste.dart';
 import 'package:wachbuch_mobile/models/defect.dart';
 import 'package:wachbuch_mobile/models/kaffeekasse.dart';
@@ -12,7 +13,13 @@ import 'package:wachbuch_mobile/screens/home_shell.dart';
 import 'test_localization.dart';
 
 class _ModulesApi extends WachbuchApi {
-  _ModulesApi() : super(baseUrl: 'https://wache.example.org', token: 'wb_test');
+  _ModulesApi({this.chat = false}) : super(baseUrl: 'https://wache.example.org', token: 'wb_test');
+
+  final bool chat;
+
+  @override
+  Future<PrivateHome> privateConversations() async =>
+      const PrivateHome(conversations: [], colleagues: []);
 
   @override
   Future<Map<String, dynamic>> me() async => {
@@ -27,6 +34,7 @@ class _ModulesApi extends WachbuchApi {
               'checklists': true,
               'defects': true,
               'assets': true,
+              'chat': chat,
             },
           },
         },
@@ -136,4 +144,34 @@ void main() {
     expect(find.text('Schlüssel & Pools'), findsOneWidget);
     expect(find.text('Funkgerät A'), findsOneWidget);
   });
+
+  for (final chat in [true, false]) {
+    testWidgets('Einzelchats folgen dem Chat-Modul ($chat)', (tester) async {
+      _usePhone(tester);
+      await tester.pumpWidget(
+        localizedApp(
+          home: HomeShell(
+            api: _ModulesApi(chat: chat),
+            onLogout: () async {},
+            onChangeServer: () async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      const tiles = ['chat', 'private', 'groups'];
+      for (final tile in tiles) {
+        expect(
+          find.byKey(Key('module-tile-$tile'), skipOffstage: false),
+          chat ? findsOneWidget : findsNothing,
+        );
+      }
+      if (!chat) return;
+      final tile = find.byKey(const Key('module-tile-private'), skipOffstage: false);
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.text('Noch keine Einzelchats.'), findsOneWidget);
+    });
+  }
 }

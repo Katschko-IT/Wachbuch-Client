@@ -7,6 +7,7 @@ import 'package:wachbuch_mobile/api/client.dart';
 import 'package:wachbuch_mobile/crypto/e2ee.dart' as e2ee;
 import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/models/chat.dart';
+import 'package:wachbuch_mobile/screens/chat_passphrase_sheet.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
 import 'package:wachbuch_mobile/state/verified_keys_store.dart';
 
@@ -422,6 +423,19 @@ class _KeyVerificationSheetState extends State<KeyVerificationSheet> {
                       onVerify: () => _confirmVerified(member),
                       onRevoke: () => _revoke(member),
                     ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => ChatPassphraseSheet(
+                      api: widget.api,
+                      session: widget.session,
+                    ),
+                  ),
+                  icon: const Icon(Icons.password_outlined),
+                  label: Text(l.passphraseChange),
+                ),
               ],
             ],
           ),

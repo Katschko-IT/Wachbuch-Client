@@ -11,6 +11,7 @@ import 'package:wachbuch_mobile/services/defect_photo.dart';
 import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/free_text_boundary_hint.dart';
+import '../ui/pills.dart';
 
 /// Kategorien eines Mangels (`Defect.Category` des Servers).
 const defectCategories = [
@@ -609,8 +610,7 @@ class _DefectReportSheetState extends State<DefectReportSheet> {
         Row(
           key: const Key('defect-photo-preview'),
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(WachbuchTokens.radiusSm),
+            ClipRect(
               child: Image.memory(
                 photo.bytes,
                 width: 72,
@@ -793,18 +793,12 @@ class _ChipGroup extends StatelessWidget {
         children: [
           Text(title, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: WachbuchTokens.space2),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final value in values)
-                ChoiceChip(
-                  key: Key('$keyPrefix-$value'),
-                  label: Text(label(value)),
-                  selected: selected == value,
-                  onSelected: (_) => onSelected(value),
-                ),
-            ],
+          ChoicePills<String>(
+            values: values,
+            selected: selected,
+            label: label,
+            itemKey: (value) => Key('$keyPrefix-$value'),
+            onSelected: onSelected,
           ),
         ],
       ),

@@ -158,6 +158,7 @@ Future<String?> openQrScanner(
   final proceed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
       title: Text(l.qrCameraDialogTitle),
       content: Text(purpose ?? l.qrCameraDialogMessage),
       actions: [
@@ -180,6 +181,7 @@ Future<String?> openQrScanner(
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
         title: Text(l.qrCameraDeniedTitle),
         content: Text(deniedMessage ?? l.qrCameraDeniedMessage),
         actions: [

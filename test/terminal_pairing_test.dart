@@ -136,4 +136,23 @@ void main() {
     expect(serverReady, isFalse);
     expect(ServerTrust.pinFor('https://10.42.0.1'), _fingerprint);
   });
+
+  testWidgets('failed setup does not keep the certificate fingerprint', (tester) async {
+    await tester.pumpWidget(
+      localizedApp(
+        home: ServerSetupScreen(
+          store: SessionStore(),
+          apiFactory: (url) =>
+              WachbuchApi(baseUrl: url, client: _server(pairingStatus: 401)),
+          onServerReady: (_) async {},
+          onPaired: (_, _) async {},
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextFormField), _link);
+    await tester.tap(find.widgetWithText(FilledButton, 'Bestätigen'));
+    await tester.pumpAndSettle();
+
+    expect(ServerTrust.pinFor('https://10.42.0.1'), isNull);
+  });
 }

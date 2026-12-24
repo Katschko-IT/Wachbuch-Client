@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/design_tokens.dart';
 
-/// Warnmarkierung – das eine Markenelement von Wachbuch Klar 2:
+/// Warnmarkierung – das eine Markenelement:
 /// schmales Band mit Schrägstreifen in Leuchtrot und Weiß, wie am Heck
 /// eines Rettungswagens. Wird nur oben in der Kopfleiste der App verwendet.
 class WarnStripe extends StatelessWidget {

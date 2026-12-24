@@ -15,6 +15,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -176,12 +177,21 @@ class E2ee {
       ...publicJwk,
       'd': _b64u(_bigIntTo32(privateKey.d!)),
     };
+    return wrapIdentity(privateJwk, passphrase);
+  }
+
+  /// Umschließt einen vorhandenen privaten Schlüssel mit [passphrase]. So
+  /// ändert sich die Passphrase, ohne dass alte Nachrichten verloren gehen.
+  static E2eeIdentity wrapIdentity(
+    Map<String, dynamic> privateJwk,
+    String passphrase,
+  ) {
     final salt = _randomBytes(16);
     final kek = _pbkdf2Sha256(passphrase, salt, defaultKdfIterations);
     final iv = _randomBytes(12);
     final wrapped = _gcmEncrypt(kek, iv, Uint8List.fromList(utf8.encode(jsonEncode(privateJwk))));
     return E2eeIdentity(
-      publicJwk: publicJwk,
+      publicJwk: publicComponents(privateJwk)!,
       privateJwk: privateJwk,
       wrappedPrivateJwk: '${_b64u(iv)}.${_b64u(wrapped)}',
       kdfSalt: _b64u(salt),
@@ -209,6 +219,45 @@ class E2ee {
     }
     return jsonDecode(utf8.decode(plain)) as Map<String, dynamic>;
   }
+
+  /// [generateIdentity] in a background isolate: PBKDF2 takes seconds in pure
+  /// Dart and would otherwise freeze the UI.
+  static Future<E2eeIdentity> generateIdentityInBackground(String passphrase) =>
+      Isolate.run(() => generateIdentity(passphrase));
+
+  /// [unlockIdentity] in a background isolate, see
+  /// [generateIdentityInBackground].
+  static Future<Map<String, dynamic>> unlockIdentityInBackground({
+    required String wrappedPrivateJwk,
+    required String kdfSalt,
+    required int kdfIterations,
+    required String passphrase,
+  }) =>
+      Isolate.run(
+        () => unlockIdentity(
+          wrappedPrivateJwk: wrappedPrivateJwk,
+          kdfSalt: kdfSalt,
+          kdfIterations: kdfIterations,
+          passphrase: passphrase,
+        ),
+      );
+
+  /// Neue Passphrase für denselben Schlüssel, vollständig auf dem Gerät.
+  /// Wirft [E2eeException], wenn [oldPassphrase] nicht stimmt.
+  static Future<E2eeIdentity> rewrapIdentityInBackground({
+    required Map<String, dynamic> bundle,
+    required String oldPassphrase,
+    required String newPassphrase,
+  }) =>
+      Isolate.run(() {
+        final privateJwk = unlockIdentity(
+          wrappedPrivateJwk: bundle['wrapped_private_jwk'] as String,
+          kdfSalt: bundle['kdf_salt'] as String,
+          kdfIterations: (bundle['kdf_iterations'] as num).toInt(),
+          passphrase: oldPassphrase,
+        );
+        return wrapIdentity(privateJwk, newPassphrase);
+      });
 
   /// Encrypt [plaintext] for a list of `{user_id, public_jwk}` recipients.
   /// Recipients without a public key are skipped (they cannot read the message).

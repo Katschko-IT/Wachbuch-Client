@@ -105,6 +105,19 @@ void main() {
     });
   });
 
+  test('Zertifikatsfehler wird zu einem Verbindungsfehler mit Hinweis', () async {
+    final api = WachbuchApi(
+      baseUrl: 'https://wache.example.org',
+      client: MockClient((_) async => throw const HandshakeException('abgelaufen')),
+    );
+    await expectLater(
+      api.exchangePairingCode('kopplungscode-1234567'),
+      throwsA(isA<ApiException>()
+          .having((e) => e.statusCode, 'statusCode', 0)
+          .having((e) => e.message, 'message', contains('Zertifikat'))),
+    );
+  });
+
   group('Fotogrenze ist überall 5 MiB', () {
     const limit = 5 * 1024 * 1024;
 

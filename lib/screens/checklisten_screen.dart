@@ -8,6 +8,7 @@ import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/ui/date_time_text.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import '../ui/info_stamp.dart';
 
 /// Checklisten der Wache.
 ///
@@ -308,13 +309,10 @@ class _ChecklistCard extends StatelessWidget {
                   ),
                 ),
                 if (list.items.isNotEmpty)
-                  Chip(
-                    label: Text(
-                      list.hasItemDetails
-                          ? l.checklistItemCount(list.items.length)
-                          : '${list.checkedCount}/${list.items.length}',
-                    ),
-                    visualDensity: VisualDensity.compact,
+                  InfoStamp(
+                    label: list.hasItemDetails
+                        ? l.checklistItemCount(list.items.length)
+                        : '${list.checkedCount}/${list.items.length}',
                   ),
               ],
             ),
@@ -325,19 +323,20 @@ class _ChecklistCard extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (list.interval == 'daily')
-                    Chip(label: Text(l.checklistIntervalDaily)),
+                    InfoStamp(label: l.checklistIntervalDaily),
                   if (list.interval == 'weekly')
-                    Chip(label: Text(l.checklistIntervalWeekly)),
+                    InfoStamp(label: l.checklistIntervalWeekly),
                   if (list.interval == 'monthly')
-                    Chip(label: Text(l.checklistIntervalMonthly)),
+                    InfoStamp(label: l.checklistIntervalMonthly),
                   if (list.overdue)
-                    Chip(
-                      avatar: const Icon(Icons.warning_amber_rounded, size: 18),
-                      label: Text(l.checklistOverdue),
-                      backgroundColor: scheme.errorContainer,
+                    InfoStamp(
+                      icon: Icons.warning_amber_rounded,
+                      label: l.checklistOverdue,
+                      foreground: c.danger,
+                      background: c.dangerSoft,
                     )
                   else if (list.isDueToday)
-                    Chip(label: Text(l.checklistDueToday)),
+                    InfoStamp(label: l.checklistDueToday),
                 ],
               ),
             ],

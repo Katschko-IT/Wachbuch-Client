@@ -3,10 +3,12 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show IOException, TlsException;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:wachbuch_mobile/api/api_cache.dart';
+import 'package:wachbuch_mobile/crypto/chat_media.dart' show isChatMediaId;
 import 'package:wachbuch_mobile/models/chat.dart';
 import 'package:wachbuch_mobile/models/checkliste.dart';
 import 'package:wachbuch_mobile/models/defect.dart';
@@ -16,6 +18,7 @@ import 'package:wachbuch_mobile/models/inventory_item.dart';
 import 'package:wachbuch_mobile/models/crew_notice.dart';
 import 'package:wachbuch_mobile/models/kaffeekasse.dart';
 import 'package:wachbuch_mobile/models/kalender_entry.dart';
+import 'package:wachbuch_mobile/models/own_account.dart';
 import 'package:wachbuch_mobile/models/pinboard_note.dart';
 import 'package:wachbuch_mobile/models/reading_obligation.dart';
 import 'package:wachbuch_mobile/models/report_stats.dart';
@@ -147,9 +150,24 @@ class WachbuchApi {
   /// Rolle aus der letzten erfolgreichen `/me/`-Antwort dieser Sitzung.
   String? _role;
 
+  /// Bilder und Videos im Chat sind auf dieser Wache eingeschaltet
+  /// (`modules.chat_media` der letzten `/me/`-Antwort vom Server).
+  bool get chatMediaEnabled => _chatMediaEnabled;
+  bool _chatMediaEnabled = false;
+
   /// Der Offline-Cache darf nur gelesen werden, nachdem diese Sitzung online
   /// bestätigt wurde (CLIENT-OFFLINE-CONTRACT §3.5/§5).
   bool _sessionConfirmed = false;
+
+  /// Benutzer und Wache aus der letzten `/me/`-Antwort dieser Sitzung.
+  String? _identity;
+
+  bool _sessionEnded = false;
+  bool get sessionEnded => _sessionEnded;
+
+  /// Sitzung lokal beendet: Noch laufende Anfragen schreiben nichts mehr in
+  /// den Offline-Cache und melden die Nachfolge-Sitzung nicht ab.
+  void endSession() => _sessionEnded = true;
 
   /// Optionaler Lese- und Offline-Cache dieser Sitzung.
   ApiCache? get cache => _cache;
@@ -180,9 +198,12 @@ class WachbuchApi {
     return headers;
   }
 
-  Future<http.Response> _send(Future<http.Response> request) async {
+  Future<http.Response> _send(
+    Future<http.Response> request, {
+    Duration? timeout,
+  }) async {
     try {
-      return await request.timeout(requestTimeout);
+      return await request.timeout(timeout ?? requestTimeout);
     } on TimeoutException {
       throw ApiException(
         0,
@@ -190,13 +211,23 @@ class WachbuchApi {
       );
     } on http.ClientException catch (error) {
       throw ApiException(0, 'Netzwerkfehler: ${error.message}');
+    } on TlsException {
+      // package:http reicht TLS-Fehler unverändert durch.
+      throw ApiException(
+        0,
+        'Keine sichere Verbindung: Das Zertifikat des Servers wurde nicht '
+        'akzeptiert. Bitte WLAN-Anmeldung, Datum und Uhrzeit sowie das '
+        'Serverzertifikat prüfen.',
+      );
+    } on IOException {
+      throw ApiException(0, 'Netzwerkfehler: Server nicht erreichbar.');
     }
   }
 
   /// Meldet eine ungültige Sitzung an [onUnauthorized] und wirft den Fehler.
   Never _raise(ApiException error) {
     final hasToken = token != null && token!.isNotEmpty;
-    if (hasToken && error.isSessionInvalid) {
+    if (hasToken && !_sessionEnded && error.isSessionInvalid) {
       onUnauthorized?.call(error);
     }
     throw error;
@@ -304,10 +335,16 @@ class WachbuchApi {
 
   Future<String?> _effectiveRole() async => _role ?? await _storedRole();
 
-  /// Übernimmt die Rolle aus `/me/`. Ausgeschlossene Rollen und ein
-  /// Rollenwechsel löschen den Cache vollständig (Vertrag §2, §8).
+  /// Übernimmt die Rolle aus `/me/`. Ausgeschlossene Rollen sowie ein Rollen-,
+  /// Benutzer- oder Wachenwechsel löschen den Cache vollständig
+  /// (Vertrag §2, §3.1, §8).
   Future<void> _applyRole(Map<String, dynamic> me) async {
     final role = OfflineCachePolicy.roleOf(me);
+    final identity = OfflineCachePolicy.identityOf(me);
+    final membership = me['membership'];
+    final station = membership is Map ? membership['station'] : null;
+    final modules = station is Map ? station['modules'] : null;
+    _chatMediaEnabled = modules is Map && modules['chat_media'] == true;
     final cache = _cache;
     try {
       final previous = _role ?? await _storedRole(ignoreAge: true);
@@ -316,16 +353,22 @@ class WachbuchApi {
       final storedMe = _role == null ? await cache?.readJson('me') : null;
       final legacy = storedMe != null &&
           storedMe['schema_version'] != OfflineCachePolicy.schemaVersion;
+      final previousIdentity = _identity ??
+          OfflineCachePolicy.identityOf(
+            OfflineCachePolicy.unwrap(storedMe, _clock(), ignoreAge: true),
+          );
       if (cache != null &&
           (legacy ||
               !OfflineCachePolicy.roleAllowed(role) ||
-              (previous != null && previous != role))) {
+              (previous != null && previous != role) ||
+              (previousIdentity != null && previousIdentity != identity))) {
         await cache.clear();
       }
     } catch (_) {
       // Cache-Fehler dürfen eine erfolgreiche Anfrage nicht scheitern lassen.
     } finally {
       _role = role;
+      _identity = identity;
     }
   }
 
@@ -339,6 +382,7 @@ class WachbuchApi {
         _clock(),
       );
       if (jsonEncode(entry).length > OfflineCachePolicy.maxEntryBytes) return;
+      if (_sessionEnded) return;
       await cache.writeJson(key, entry);
     } catch (_) {
       // Cache failure must never turn a successful online request into an error.
@@ -489,6 +533,91 @@ class WachbuchApi {
   /// GET /api/v1/me/ with encrypted offline fallback.
   Future<Map<String, dynamic>> me() =>
       _getJson('/api/v1/me/', cacheKey: 'me', onOnline: _applyRole);
+
+  /// GET /api/v1/me/profil/ – eigene Angaben mit E-Mail und Stand des zweiten
+  /// Faktors. Nie im Offline-Cache. Ältere Server antworten mit 404.
+  Future<OwnAccount> ownAccount() async =>
+      OwnAccount.fromJson(await _getJson('/api/v1/me/profil/'));
+
+  /// PATCH /api/v1/me/profil/ – nur die Felder aus [changes] (`first_name`,
+  /// `last_name`, `email`). Eine andere E-Mail-Adresse verlangt
+  /// [currentPassword]. [language] bestimmt die Sprache der Regelmeldungen.
+  Future<OwnAccount> updateOwnAccount(
+    Map<String, String> changes, {
+    String? currentPassword,
+    String? language,
+  }) async {
+    final response = await _send(
+      _client.patch(
+        _uri('/api/v1/me/profil/'),
+        headers: _accountHeaders(language),
+        body: jsonEncode({...changes, 'current_password': ?currentPassword}),
+      ),
+    );
+    return OwnAccount.fromJson(_decode(response));
+  }
+
+  /// GET /api/v1/me/profilbild/ – `null`, wenn keines hinterlegt ist.
+  Future<Uint8List?> downloadOwnPicture() async {
+    final response = await _send(
+      _client.get(_uri('/api/v1/me/profilbild/'), headers: _headers()),
+    );
+    if (response.statusCode == 404) return null;
+    if (response.statusCode >= 400) _decode(response);
+    return response.bodyBytes;
+  }
+
+  /// POST /api/v1/me/profilbild/
+  Future<OwnPicture> uploadOwnPicture(Uint8List jpeg, {String? language}) async {
+    final response = await _send(
+      _client.post(
+        _uri('/api/v1/me/profilbild/'),
+        headers: _accountHeaders(language),
+        body: jsonEncode({
+          'content_type': 'image/jpeg',
+          'data_base64': base64Encode(jpeg),
+        }),
+      ),
+    );
+    final avatar = _decode(response)['avatar'];
+    return OwnPicture.fromJson(
+      avatar is Map ? Map<String, dynamic>.from(avatar) : const {},
+    );
+  }
+
+  /// DELETE /api/v1/me/profilbild/
+  Future<void> deleteOwnPicture({String? language}) async {
+    _decode(await _send(
+      _client.delete(
+        _uri('/api/v1/me/profilbild/'),
+        headers: _accountHeaders(language),
+      ),
+    ));
+  }
+
+  /// POST /api/v1/me/passwort/ – `true`, wenn dieses Token gültig bleibt.
+  /// Alle anderen Tokens und Web-Sitzungen enden. Nie wiederholen: Jeder
+  /// Versuch zählt zur Grenze des Servers.
+  Future<bool> changeOwnPassword({
+    required String currentPassword,
+    required String newPassword,
+    String? language,
+  }) async {
+    final response = await _send(
+      _client.post(
+        _uri('/api/v1/me/passwort/'),
+        headers: _accountHeaders(language),
+        body: jsonEncode({
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        }),
+      ),
+    );
+    return _decode(response)['token_kept'] == true;
+  }
+
+  Map<String, String> _accountHeaders(String? language) =>
+      {..._headers(), 'Accept-Language': ?language};
 
   /// GET /api/v1/fahrzeuge/sperren/ – laufende Desinfektionssperren der
   /// Fahrzeuge, die die angemeldete Person besetzt. Ältere Server ohne diesen
@@ -1325,12 +1454,17 @@ class WachbuchApi {
       _getJson('/api/v1/chat/identity/');
 
   /// POST /api/v1/chat/identity/ — register or replace the E2EE identity.
+  ///
+  /// [rewrap]: nur die Passphrase ist neu, der Schlüssel bleibt. Der Server
+  /// verlangt dafür [currentPassword], das Anmelde-Passwort.
   Future<void> registerChatIdentity({
     required Map<String, dynamic> publicJwk,
     required String wrappedPrivateJwk,
     required String kdfSalt,
     required int kdfIterations,
     bool replace = false,
+    bool rewrap = false,
+    String? currentPassword,
   }) async {
     await _withRetry(() async {
       final response = await _send(
@@ -1342,7 +1476,9 @@ class WachbuchApi {
             'wrapped_private_jwk': wrappedPrivateJwk,
             'kdf_salt': kdfSalt,
             'kdf_iterations': kdfIterations,
-            if (replace) 'replace': true,
+            if (replace || rewrap) 'replace': true,
+            if (rewrap) 'rewrap': true,
+            'current_password': ?currentPassword,
           }),
         ),
       );
@@ -1542,6 +1678,76 @@ class WachbuchApi {
     }, maxAttempts: 1);
   }
 
+  /// Zeitlimit für eine Datei im Chat (bis 8 MiB, auch im Mobilfunk).
+  static const Duration chatMediaTimeout = Duration(minutes: 3);
+
+  /// POST /api/v1/chat/media/?scope=… — verschlüsselten Block hochladen;
+  /// liefert dessen Kennung. [scope]: `station`, `private:<id>`, `group:<id>`.
+  /// Ohne Wiederholung: Ein doppelter Block zählte gegen das Kontingent.
+  Future<String> uploadChatMedia(String scope, Uint8List ciphertext) async {
+    final response = await _send(
+      _client.post(
+        _uri('/api/v1/chat/media/?scope=${Uri.encodeQueryComponent(scope)}'),
+        headers: {..._headers(), 'Content-Type': 'application/octet-stream'},
+        body: ciphertext,
+      ),
+      timeout: chatMediaTimeout,
+    );
+    final id = _decode(_requireModule(response, 'Nachrichten'))['id'];
+    if (!isChatMediaId(id)) {
+      throw ApiException(
+        response.statusCode,
+        'Der Server hat eine ungültige Antwort gesendet.',
+      );
+    }
+    return id as String;
+  }
+
+  /// GET /api/v1/chat/media/{uuid}/ — verschlüsselter Block. Bricht ab, sobald
+  /// mehr als [expectedBytes] ankommen. 410: abgelaufen.
+  Future<Uint8List> downloadChatMedia(
+    String id, {
+    required int expectedBytes,
+    void Function(double progress)? onProgress,
+  }) async {
+    if (!isChatMediaId(id)) throw ArgumentError.value(id, 'id');
+
+    Future<http.Response> load() async {
+      final request = http.Request('GET', _uri('/api/v1/chat/media/$id/'))
+        ..headers.addAll(_headers());
+      final response = await _client.send(request);
+      final ok = response.statusCode == 200;
+      // Fehlermeldungen sind kurz; auch sie werden nicht unbegrenzt gelesen.
+      final limit = ok ? expectedBytes : 64 * 1024;
+      final bytes = BytesBuilder(copy: false);
+      await for (final chunk in response.stream) {
+        bytes.add(chunk);
+        if (bytes.length > limit) {
+          throw ApiException(
+            ok ? 0 : response.statusCode,
+            'Der Server hat eine ungültige Antwort gesendet.',
+          );
+        }
+        if (ok) onProgress?.call(bytes.length / expectedBytes);
+      }
+      return http.Response.bytes(
+        bytes.takeBytes(),
+        response.statusCode,
+        headers: response.headers,
+      );
+    }
+
+    final response = await _send(load(), timeout: chatMediaTimeout);
+    if (response.statusCode != 200) {
+      _decode(response);
+      throw ApiException(
+        response.statusCode,
+        'Der Server hat eine ungültige Antwort gesendet.',
+      );
+    }
+    return response.bodyBytes;
+  }
+
   /// Turns module-disabled 404 into a clear, non-retryable ApiException.
   http.Response _requireModule(http.Response response, String label) {
     if (response.statusCode == 404) {
@@ -1734,6 +1940,7 @@ String moduleLabel(String key, {String languageCode = 'de'}) {
     'checklists': 'Checklisten',
     'messaging': 'Nachrichten',
     'chat': 'Wachenchat',
+    'chat_media': 'Bilder und Videos im Chat',
     'pinboard': 'Pinnwand',
     'holidays': 'Feiertage',
     'weather': 'Wetter',
@@ -1752,6 +1959,7 @@ String moduleLabel(String key, {String languageCode = 'de'}) {
     'checklists': 'Checklists',
     'messaging': 'Messages',
     'chat': 'Station chat',
+    'chat_media': 'Photos and videos in chat',
     'pinboard': 'Pinboard',
     'holidays': 'Public holidays',
     'weather': 'Weather',

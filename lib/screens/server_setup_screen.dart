@@ -11,6 +11,7 @@ import 'package:wachbuch_mobile/screens/privacy_screen.dart';
 import 'package:wachbuch_mobile/screens/qr_scan_screen.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import '../theme/design_tokens.dart';
 
 /// First screen: only server address (typed or QR) + confirm.
 /// Matches Nextcloud/Paperless self-host onboarding and Material 3 forms.
@@ -69,27 +70,38 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
       _error = null;
     });
     WachbuchApi? api;
+    Future<void> Function()? undoPin;
     try {
       final link = parseServerLink(_addressCtrl.text);
       final url = link.url;
       final pin = link.certSha256;
       if (pin != null) {
+        final previousPin = ServerTrust.pinFor(url);
+        undoPin = () => previousPin == null
+            ? ServerTrust.forget(url)
+            : ServerTrust.remember(url, previousPin);
         await ServerTrust.remember(url, pin);
       }
       api = widget.apiFactory(url);
       await api.discover();
+      // Inzwischen hat ein bestätigter Link einen Server eingerichtet.
+      if (!mounted) return;
       final code = link.pairingCode;
       final onPaired = widget.onPaired;
       if (code != null && onPaired != null) {
         final token = await api.exchangePairingCode(code);
+        if (!mounted) return;
         await onPaired(url, token);
       } else {
         await widget.onServerReady(url);
       }
     } on ApiException catch (e) {
+      // Nicht verbunden: Der Fingerabdruck gilt noch nicht als bestätigt.
+      await undoPin?.call();
       if (!mounted) return;
       setState(() => _error = e.message);
     } catch (e) {
+      await undoPin?.call();
       if (!mounted) return;
       setState(() => _error = e.toString());
     } finally {
@@ -171,10 +183,13 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
                       hintText: l.setupAddressHint,
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.link),
-                      suffixIcon: IconButton(
-                        tooltip: l.setupScanQr,
-                        onPressed: _busy ? null : _scanQr,
-                        icon: const Icon(Icons.qr_code_scanner),
+                      suffixIcon: Padding(
+                        padding: const EdgeInsets.only(right: WachbuchTokens.space1),
+                        child: IconButton(
+                          tooltip: l.setupScanQr,
+                          onPressed: _busy ? null : _scanQr,
+                          icon: const Icon(Icons.qr_code_scanner),
+                        ),
                       ),
                     ),
                     keyboardType: TextInputType.url,
@@ -224,7 +239,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
                     icon: const Icon(Icons.science_outlined),
                     label: Text(l.setupDemoButton),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: WachbuchTokens.targetGap),
                   TextButton.icon(
                     key: const Key('privacy-policy-button'),
                     onPressed: _busy ? null : _openPrivacy,

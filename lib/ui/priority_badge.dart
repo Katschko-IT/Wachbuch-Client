@@ -39,10 +39,7 @@ class PriorityBadge extends StatelessWidget {
             Container(
               width: compact ? 7 : 9,
               height: compact ? 7 : 9,
-              decoration: BoxDecoration(
-                color: tone.accent,
-                shape: BoxShape.circle,
-              ),
+              color: tone.accent,
             ),
             SizedBox(
               width: compact

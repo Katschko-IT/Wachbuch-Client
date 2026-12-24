@@ -5,6 +5,7 @@ import 'package:wachbuch_mobile/state/handover_state.dart';
 import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/ui/free_text_boundary_hint.dart';
 import 'package:wachbuch_mobile/ui/handover_filter.dart';
+import '../ui/pills.dart';
 
 /// Formular „Neue Übergabe“ (POST /api/v1/handovers/).
 ///
@@ -122,6 +123,7 @@ class _HandoverCreateSheetState extends State<HandoverCreateSheet> {
               ),
               const SizedBox(height: WachbuchTokens.space3),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 key: const Key('handover-create-category'),
                 initialValue: _category,
                 decoration: InputDecoration(labelText: l.handoverFieldCategory),
@@ -143,18 +145,12 @@ class _HandoverCreateSheetState extends State<HandoverCreateSheet> {
                     ),
               ),
               const SizedBox(height: WachbuchTokens.space2),
-              SegmentedButton<String>(
+              ChoicePills<String>(
                 key: const Key('handover-create-priority'),
-                segments: [
-                  for (final value in HandoverCreateSheet.priorities)
-                    ButtonSegment(
-                      value: value,
-                      label: Text(handoverPriorityLabel(value, l)),
-                    ),
-                ],
-                selected: {_priority},
-                onSelectionChanged: (selection) =>
-                    setState(() => _priority = selection.first),
+                values: HandoverCreateSheet.priorities,
+                selected: _priority,
+                label: (value) => handoverPriorityLabel(value, l),
+                onSelected: (value) => setState(() => _priority = value),
               ),
               if (_error != null) ...[
                 const SizedBox(height: WachbuchTokens.space3),
