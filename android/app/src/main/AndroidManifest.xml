@@ -1,7 +1,9 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Network: required for the self-hosted Wachbuch API. -->
     <!-- POST_NOTIFICATIONS und VIBRATE ergänzt das Benachrichtigungs-Plugin
-         (Erinnerung „Einwirkzeit abgelaufen“ für die Besatzung). -->
+         (Erinnerung „Einwirkzeit abgelaufen“ für die Besatzung), WAKE_LOCK und
+         com.google.android.c2dm.permission.RECEIVE Firebase Messaging (docs/PUSH.md). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Optional foreground location, used locally for sunrise/sunset only. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -72,5 +74,27 @@
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+
+        <!-- Push: Push.kt startet Firebase selbst, erst nach Anmeldung und Zustimmung. -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+        <service
+            android:name=".PushMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="@string/push_channel_id" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
     </application>
 </manifest>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_id" translatable="false">staffeta_push</string>
+    <string name="push_channel_name">Nachrichten und Hinweise</string>
+    <string name="push_channel_description">Neue Chat-Nachrichten und Hinweise deiner Wache, ohne Inhalt der Nachricht.</string>
+    <string name="push_chat_title">Neue Nachricht</string>
+    <string name="push_chat_body">Zum Lesen Staffeta öffnen.</string>
+</resources>

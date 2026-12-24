@@ -1,5 +1,7 @@
 package de.wachbuch.wachbuch_mobile
 
+import android.app.Activity
+import android.app.Application
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -8,6 +10,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -42,6 +45,13 @@ object AppUpdates {
 
     @Volatile private var sessionId = -1
 
+    /** Nur im Hauptthread: Ist die App gerade im Vordergrund? */
+    private var foreground = false
+
+    /** Rückfrage von Android, die kam, während die App im Hintergrund war. */
+    private var waitingPrompt: Intent? = null
+    private var watching = false
+
     /** Trägt den Fehlercode, den die Dart-Seite übersetzt. */
     private class UpdateFailure(val code: String) : IOException(code)
 
@@ -49,9 +59,38 @@ object AppUpdates {
 
     fun register(context: Context, messenger: BinaryMessenger) {
         val app = context.applicationContext
+        watchForeground(app)
         channel = MethodChannel(messenger, CHANNEL).also {
             it.setMethodCallHandler { call, result -> handle(app, context, call, result) }
         }
+    }
+
+    /**
+     * Ab Android 10 darf eine App aus dem Hintergrund keine Activity öffnen; das
+     * System verwirft den Start ohne Fehler. Endet der Download, während jemand
+     * eine andere App benutzt, folgt die Rückfrage deshalb erst bei der Rückkehr.
+     */
+    private fun watchForeground(app: Context) {
+        if (watching || app !is Application) return
+        watching = true
+        app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityResumed(activity: Activity) {
+                foreground = true
+                val prompt = waitingPrompt ?: return
+                waitingPrompt = null
+                showPrompt(activity, prompt)
+            }
+
+            override fun onActivityPaused(activity: Activity) {
+                foreground = false
+            }
+
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+            override fun onActivityStarted(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
     }
 
     private fun handle(app: Context, activity: Context, call: MethodCall, result: MethodChannel.Result) {
@@ -94,6 +133,7 @@ object AppUpdates {
         attempt++
         val id = sessionId
         sessionId = -1
+        waitingPrompt = null
         if (id >= 0) abandon(app, id)
     }
 
@@ -256,8 +296,9 @@ object AppUpdates {
                         session.fsync(output)
                     }
                 }
-                checkActive(current)
+                // Erst bekannt machen, dann prüfen: So bricht cancel() die Sitzung sicher ab.
                 sessionId = id
+                checkActive(current)
                 val intent = Intent(app, UpdateResultReceiver::class.java).setPackage(app.packageName)
                 var flags = PendingIntent.FLAG_UPDATE_CURRENT
                 // Veränderbar, weil Android Status und Rückfrage-Intent ergänzt.
@@ -282,13 +323,10 @@ object AppUpdates {
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val prompt = confirmation(intent)
-                try {
-                    if (prompt == null) throw IllegalStateException("Keine Rückfrage geliefert")
-                    context.startActivity(prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (_: RuntimeException) {
-                    sessionId = -1
-                    abandon(context, id)
-                    emit("error", mapOf("code" to "install"))
+                when {
+                    prompt == null -> promptFailed(context)
+                    foreground -> showPrompt(context, prompt)
+                    else -> waitingPrompt = prompt
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> {
@@ -304,6 +342,21 @@ object AppUpdates {
                 emit("error", mapOf("code" to "install"))
             }
         }
+    }
+
+    private fun showPrompt(context: Context, prompt: Intent) {
+        try {
+            context.startActivity(prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: RuntimeException) {
+            promptFailed(context)
+        }
+    }
+
+    private fun promptFailed(context: Context) {
+        val id = sessionId
+        sessionId = -1
+        if (id >= 0) abandon(context, id)
+        emit("error", mapOf("code" to "install"))
     }
 
     @Suppress("DEPRECATION")

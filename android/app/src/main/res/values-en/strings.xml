@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_name">Messages and notices</string>
+    <string name="push_channel_description">New chat messages and notices from your station, without the message content.</string>
+    <string name="push_chat_title">New message</string>
+    <string name="push_chat_body">Open Staffeta to read it.</string>
+</resources>

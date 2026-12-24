@@ -12,11 +12,11 @@ umask 077
 target=${1:?Zielordner angeben, zum Beispiel ~/staffeta-schluessel}
 command -v keytool >/dev/null || { echo "keytool fehlt (Java-JDK installieren)." >&2; exit 1; }
 command -v openssl >/dev/null || { echo "openssl fehlt." >&2; exit 1; }
-if git -C "$(dirname "$target")" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+mkdir -p "$target"
+if git -C "$target" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "Der Zielordner liegt in einem Git-Repository. Bitte einen anderen Ort wählen." >&2
   exit 1
 fi
-mkdir -p "$target"
 store="$target/staffeta-release.jks"
 if [ -e "$store" ]; then
   echo "$store gibt es schon; er wird nicht überschrieben." >&2

@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   ios-build:
-    runs-on: [self-hosted, macOS, ARM64]
+    # Bewusst kein eigener Mac: Pull Requests aus Forks führen hier fremden Code aus.
+    runs-on: macos-26
     timeout-minutes: 45
 
     steps:
