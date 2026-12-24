@@ -60,6 +60,12 @@ Server blenden sie aus. Wer schon verbunden ist und das eigene Konto in der App
 - Zertifikatsfehler zeigen eine verständliche Meldung.
 - Auswahlfenster im Chat werden bei großer Schrift nicht mehr abgeschnitten.
 
+### iPhone
+
+- Die Angabe „keine meldepflichtige Verschlüsselung“ ist entfernt, weil der Chat
+  eigene Ende-zu-Ende-Verschlüsselung mitbringt. App Store Connect fragt nun bei
+  jedem Upload; Frankreich ist als Vertriebsland ausgenommen.
+
 ### Abhängigkeiten
 
 - Guava auf 33.7.2 angehoben (GHSA-xxph-c9ww-hj94). Es kommt über die

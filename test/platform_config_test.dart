@@ -176,7 +176,8 @@ void main() {
     expect(plist, contains('<key>NSLocalNetworkUsageDescription</key>'));
     expect(plist, contains('<key>NSLocationWhenInUseUsageDescription</key>'));
     expect(plist, contains('Sonnenaufgang und Sonnenuntergang'));
-    expect(plist, contains('<key>ITSAppUsesNonExemptEncryption</key>'));
+    // Eigene Ende-zu-Ende-Verschlüsselung: App Store Connect fragt bei jedem Upload.
+    expect(plist, isNot(contains('ITSAppUsesNonExemptEncryption')));
     expect(
       project,
       contains('PRODUCT_BUNDLE_IDENTIFIER = de.wachbuch.wachbuchMobile;'),

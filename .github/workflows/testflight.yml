@@ -210,14 +210,15 @@ jobs:
           bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
-          encryption=$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist" | tr '[:upper:]' '[:lower:]')
           test "$bundle_id" = "de.wachbuch.wachbuchMobile"
           test "$version" = "$RELEASE_BUILD_NAME"
           test "$build" = "$RELEASE_BUILD_NUMBER"
-          case "$encryption" in
-            false|no|0) ;;
-            *) echo "Unexpected ITSAppUsesNonExemptEncryption value: $encryption" >&2; exit 1 ;;
-          esac
+          # Der Chat bringt eigene Ende-zu-Ende-Verschlüsselung mit: Die Angabe "false" wäre falsch.
+          # Ohne den Schlüssel fragt App Store Connect bei jedem Upload (docs/IOS-TESTFLIGHT.md).
+          if /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist" >/dev/null 2>&1; then
+            echo "ITSAppUsesNonExemptEncryption must not be set, see docs/IOS-TESTFLIGHT.md" >&2
+            exit 1
+          fi
 
           manifest_count=0
           while IFS= read -r -d '' manifest; do

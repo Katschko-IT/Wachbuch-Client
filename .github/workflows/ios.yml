@@ -64,11 +64,12 @@ jobs:
           APP=build/ios/iphoneos/Runner.app
           test -d "$APP"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "de.wachbuch.wachbuchMobile"
-          encryption=$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist" | tr '[:upper:]' '[:lower:]')
-          case "$encryption" in
-            false|no|0) ;;
-            *) echo "Unexpected ITSAppUsesNonExemptEncryption value: $encryption" >&2; exit 1 ;;
-          esac
+          # Der Chat bringt eigene Ende-zu-Ende-Verschlüsselung mit: Die Angabe "false" wäre falsch.
+          # Ohne den Schlüssel fragt App Store Connect bei jedem Upload (docs/IOS-TESTFLIGHT.md).
+          if /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist" >/dev/null 2>&1; then
+            echo "ITSAppUsesNonExemptEncryption must not be set, see docs/IOS-TESTFLIGHT.md" >&2
+            exit 1
+          fi
           manifest_count=0
           while IFS= read -r -d '' manifest; do
             plutil -lint "$manifest"

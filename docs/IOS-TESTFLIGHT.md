@@ -39,7 +39,7 @@ Der unsigned Build ist nur ein technischer Check und nicht für App Store/TestFl
 3. iOS-Simulator-Build,
 4. unsigned iOS-Release-Build,
 5. Produktions-Bundle-ID,
-6. `ITSAppUsesNonExemptEncryption=false`,
+6. dass `ITSAppUsesNonExemptEncryption` nicht gesetzt ist (siehe „Verschlüsselung“),
 7. Syntax aller im finalen App-Bundle vorhandenen `PrivacyInfo.xcprivacy`-Dateien,
 8. Packaging des unsigned Prüfartefakts.
 
@@ -134,9 +134,27 @@ Apple verlangt für Required-Reason-APIs und bestimmte SDKs korrekte Privacy-Man
 - `NSCameraUsageDescription`: QR-Scan der Server-Adresse, QR-Code an Fahrzeug oder Gerät (seit 1.2, Bezug eines Mangels) + ausdrücklich ausgelöstes Mängelfoto oder Profilbild (seit 1.3)
 - `NSPhotoLibraryUsageDescription`: ausdrücklich ausgewähltes bestehendes Mängelfoto oder Profilbild (seit 1.3)
 - `NSLocationWhenInUseUsageDescription`: lokale Sonnenaufgang/-untergang-Berechnung
-- `ITSAppUsesNonExemptEncryption=false`
 
 Diese Texte müssen bei einer Funktionsänderung ebenfalls aktualisiert werden.
+
+## Verschlüsselung (Exportangabe)
+
+Der Chat verschlüsselt mit Standardverfahren aus einer mitgelieferten Bibliothek,
+also nicht nur mit dem, was iOS mitbringt. Bis 1.2 stand in `Info.plist` „keine
+meldepflichtige Verschlüsselung“; das stimmt nicht mehr und ist seit 1.3 entfernt.
+App Store Connect fragt deshalb bei jedem Upload:
+
+- Art der Verschlüsselung: **Standardverfahren, die nicht (nur) von Apples
+  Betriebssystem kommen**; keine eigenen oder geheimen Verfahren
+- Vertrieb in Frankreich: **Nein**
+
+**Frankreich abwählen:** App Store Connect → App → Preise und Verfügbarkeit →
+Länder verwalten → Frankreich aus, auch für künftige Länder darauf achten. Apple
+verlangt für solche Verfahren eine französische Erklärung nur, wenn die App dort
+angeboten wird
+([Apple: Unterlagen zur Verschlüsselung](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/)).
+Verlangt App Store Connect trotzdem Unterlagen, nichts Unzutreffendes ankreuzen,
+sondern die Frage klären.
 
 ## App Review / Login
 

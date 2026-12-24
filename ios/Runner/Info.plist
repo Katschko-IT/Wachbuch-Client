@@ -39,8 +39,6 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Staffeta nutzt die Kamera zum Scannen der Server-Adresse, zum Lesen des QR-Codes an einem Fahrzeug oder Gerät, um einen Mangel zuzuordnen, und, nur wenn Sie es auswählen, zum Fotografieren eines Mangels auf der Wache, für Ihr Profilbild sowie für Fotos und kurze Videos im Chat. QR-Codes werden nur auf dem Gerät gelesen; Mängelfotos, Ihr Profilbild und Ende-zu-Ende verschlüsselte Chat-Dateien werden ausschließlich an Ihren eingerichteten Staffeta-Server übertragen.</string>
 	<key>NSMicrophoneUsageDescription</key>
