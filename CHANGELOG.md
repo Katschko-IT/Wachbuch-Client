@@ -60,6 +60,11 @@ Server blenden sie aus. Wer schon verbunden ist und das eigene Konto in der App
 - Zertifikatsfehler zeigen eine verständliche Meldung.
 - Auswahlfenster im Chat werden bei großer Schrift nicht mehr abgeschnitten.
 
+### Abhängigkeiten
+
+- Guava auf 33.7.2 angehoben (GHSA-xxph-c9ww-hj94). Es kommt über die
+  Videoverkleinerung mit.
+
 ### Webseite der App
 
 - `landing/` lädt keine Google-Schriften mehr und kommt ohne JavaScript aus. Der

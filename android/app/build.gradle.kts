@@ -190,4 +190,9 @@ dependencies {
     implementation("androidx.media3:media3-transformer:1.9.2")
     //noinspection GradleDependency
     implementation("androidx.media3:media3-effect:1.9.2")
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("Media3 zieht 33.3.1 mit GHSA-xxph-c9ww-hj94")
+        }
+    }
 }
