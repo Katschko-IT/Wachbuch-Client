@@ -2,7 +2,7 @@
 
 Alle wesentlichen Änderungen an Wachwerk Mobile werden hier dokumentiert.
 
-## 1.4.0 – in Arbeit
+## 1.4.0 – 2026-12-25
 
 Der Chat ist schneller und bequemer: eine Liste, Antworten, Löschen, Melden und Blockieren.
 Dazu kommen die Tages-, Wochen- und Monatsaufgaben der Wache.
@@ -42,6 +42,12 @@ sich für die Aufgaben einmal neu an.
   „Rückgängig“. Was vom Vortag offen blieb, steht oben und lässt sich nachtragen.
   Der Tag wechselt zur Uhrzeit, die die Wache eingestellt hat. Die Startseite
   zeigt den Stand. Nur mit Verbindung; Anlegen und Bearbeiten bleiben im Web.
+
+### Behoben
+
+- **Chat gesperrt offen:** Wer die Passphrase oder den Schlüssel im Browser wechselt,
+  kann in der App sofort mit der neuen Passphrase entsperren.
+- **Kaffeekasse:** Bei einer Ablehnung steht nur noch der verständliche Satz da.
 
 ### Intern
 

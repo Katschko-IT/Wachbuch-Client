@@ -142,6 +142,27 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
 
+  test('gesperrt offen: anderswo gewechselte Passphrase gilt sofort', () async {
+    final chat = await opened();
+    identity.stored = _bundle(E2ee.wrapIdentity(ownPrivateJwk, 'im Browser neu'));
+    expect(await chat.unlock(_oldPassphrase), isFalse);
+    expect(chat.issue?.problem, ChatProblem.wrongPassphrase);
+    expect(await chat.unlock('im Browser neu'), isTrue);
+    await settle(posts: 1);
+  });
+
+  test('Einrichten offen: anderswo eingerichtet führt zum Entsperren', () async {
+    identity.stored = null;
+    final chat = await opened();
+    expect(chat.phase, ChatPhase.needsSetup);
+    identity.stored = oldBundle;
+    expect(await chat.setup('Eine ganz neue Passphrase 7'), isFalse);
+    expect(chat.phase, ChatPhase.locked);
+    expect(identity.posts, isEmpty);
+    expect(await chat.unlock(_oldPassphrase), isTrue);
+    await settle(posts: 1);
+  });
+
   Map<String, dynamic> unwrap(Map<String, dynamic> bundle, String passphrase) =>
       E2ee.unlockIdentity(
         wrappedPrivateJwk: bundle['wrapped_private_jwk'] as String,

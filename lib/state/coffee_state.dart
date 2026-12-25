@@ -31,6 +31,8 @@ class CoffeeState extends ChangeNotifier {
     notifyListeners();
     try {
       _data = await api.kaffeekasse();
+    } on ApiException catch (error) {
+      _error = error.message;
     } catch (e) {
       _error = 'Kaffeekasse nicht erreichbar: $e';
     } finally {

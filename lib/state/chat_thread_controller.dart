@@ -168,7 +168,6 @@ class ChatThreadController extends ChangeNotifier {
   /// Fingerabdruck des eigenen Schlüssels, lokal aus dem privaten berechnet.
   String? _ownFingerprint;
 
-  Map<String, dynamic>? _bundle;
   String? _cursor;
   int _readId = 0;
 
@@ -243,7 +242,6 @@ class ChatThreadController extends ChangeNotifier {
       final identity = await api.chatIdentity();
       _ownKeyChanged = await checker.ownKeyDiffers(identity);
       if (_disposed) return;
-      _bundle = identity;
       _phase =
           identity['configured'] == true ? ChatPhase.locked : ChatPhase.needsSetup;
       if (!E2ee.knowsKdf(identity['kdf'])) {
@@ -284,7 +282,13 @@ class ChatThreadController extends ChangeNotifier {
 
   /// Richtet den Schlüssel ein. Die Passphrase muss vorher geprüft sein.
   Future<bool> setup(String passphrase) => _withKey(() async {
-        final bundle = _bundle ??= await api.chatIdentity();
+        final bundle = await api.chatIdentity();
+        if (_disposed) return null;
+        if (bundle['configured'] == true) {
+          // Inzwischen woanders eingerichtet, etwa im Browser.
+          _phase = ChatPhase.locked;
+          return null;
+        }
         final identity = await E2ee.generateIdentityInBackground(
           passphrase,
           kdf: E2ee.newKdf(bundle),
@@ -297,7 +301,6 @@ class ChatThreadController extends ChangeNotifier {
           kdfIterations: identity.kdfIterations,
           kdf: identity.kdf,
         );
-        _bundle = null;
         return identity.privateJwk;
       }, weak: () => false);
 
@@ -327,7 +330,6 @@ class ChatThreadController extends ChangeNotifier {
     bool current() =>
         !api.sessionEnded && identical(session.privateJwk, privateJwk);
     if (privateJwk == null || !current() || !E2ee.needsKdfUpgrade(bundle)) return;
-    _bundle = null;
     try {
       final wrapped = await E2ee.upgradeKdfInBackground(
         bundle: bundle,
@@ -376,9 +378,10 @@ class ChatThreadController extends ChangeNotifier {
     }, weak: () => weak);
   }
 
-  /// Das Schlüsselpaket; nach dem Einrichten auf dieser Seite fehlt es noch.
+  /// Das Schlüsselpaket, immer frisch: Solange die Seite gesperrt offen ist,
+  /// kann die Passphrase oder der Schlüssel anderswo gewechselt werden.
   Future<Map<String, dynamic>?> _configuredBundle() async {
-    final bundle = _bundle ??= await api.chatIdentity();
+    final bundle = await api.chatIdentity();
     if (bundle['configured'] == true) return bundle;
     _phase = ChatPhase.needsSetup;
     return null;

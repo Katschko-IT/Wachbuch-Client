@@ -381,9 +381,12 @@ class _TasksScreenState extends State<TasksScreen>
     DateTime day,
   ) {
     final items = board.itemsOf(day);
-    final open = items.where((entry) => !entry.isDone).toList();
-    final done = items.where((entry) => entry.isDone).toList();
-    final past = day.isBefore(board.taskDay);
+    // Was versäumt ist, sagt der Server: Vor dem Anlegen einer Aufgabe und bei
+    // laufender Frist bleibt ein vergangener Tag offen.
+    final byStatus = {
+      for (final status in StationTaskStatus.values)
+        status: items.where((entry) => entry.status == status).toList(),
+    };
     return [
       if (items.isEmpty)
         EmptyState(
@@ -391,14 +394,12 @@ class _TasksScreenState extends State<TasksScreen>
           title: l.tasksEmptyTitle,
           message: l.tasksEmptyDay,
         ),
-      if (open.isNotEmpty)
-        ..._section(
-          past ? Icons.event_busy_outlined : Icons.pending_actions_outlined,
-          past ? l.tasksMissedTitle : l.tasksOpenTitle,
-          open,
-        ),
-      if (done.isNotEmpty)
-        ..._section(Icons.task_alt, l.tasksDoneTitle, done),
+      for (final (status, icon, title) in [
+        (StationTaskStatus.missed, Icons.event_busy_outlined, l.tasksMissedTitle),
+        (StationTaskStatus.open, Icons.pending_actions_outlined, l.tasksOpenTitle),
+        (StationTaskStatus.done, Icons.task_alt, l.tasksDoneTitle),
+      ])
+        if (byStatus[status]!.isNotEmpty) ..._section(icon, title, byStatus[status]!),
     ];
   }
 

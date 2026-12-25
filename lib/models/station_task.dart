@@ -75,10 +75,12 @@ class StationTaskEntry {
   /// Stand nach dem Antippen, bevor der Server geantwortet hat.
   StationTaskEntry marked(bool done, {required DateTime taskDay}) {
     final past = date.isBefore(taskDay);
+    // Solange die Frist läuft, ist nichts versäumt.
+    final running = isDoneOnce && !dueDate!.isBefore(taskDay);
     return _withStatus(
       done
           ? StationTaskStatus.done
-          : past
+          : past && !running
               ? StationTaskStatus.missed
               : StationTaskStatus.open,
       isLateEntry: done && past,

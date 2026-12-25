@@ -216,6 +216,23 @@ void main() {
     expect(find.text('Freitag, 25. Dezember'), findsOneWidget);
   });
 
+  testWidgets('Woche: Vergangenes heißt nur nach Auskunft des Servers versäumt', (tester) async {
+    server.items
+      ..add(taskItem(5, '2026-12-22', 'Material bestellen', status: 'missed'))
+      ..add(taskItem(6, '2026-12-22', 'Neu angelegt'))
+      ..add(taskItem(8, '2026-12-22', 'Jacken', repeat: 'once', due: '2026-12-27'));
+    await open(tester);
+    await tester.tap(find.byKey(const Key('tasks-view-week')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tasks-day-2026-12-22')));
+    await tester.pumpAndSettle();
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Nicht erledigt'), lessThan(top('Material bestellen')));
+    expect(top('Material bestellen'), lessThan(top('Offen')));
+    expect(top('Offen'), lessThan(top('Neu angelegt')));
+    expect(top('Offen'), lessThan(top('Jacken')));
+  });
+
   testWidgets('Monat: nach Datum, ohne tägliche Aufgaben', (tester) async {
     server.items.add(
       taskItem(7, '2026-12-28', 'Reifen abholen', repeat: 'once', due: '2026-12-28'),
