@@ -19,13 +19,24 @@ class CryptoSession extends ChangeNotifier {
 
   Map<String, dynamic>? get privateJwk => _privateJwk;
 
-  void unlockWith(Map<String, dynamic> privateJwk) {
+  /// Mit einer Passphrase entsperrt, die die heutigen Regeln nicht erfüllt.
+  bool get weakPassphrase => _weakPassphrase;
+  bool _weakPassphrase = false;
+
+  set weakPassphrase(bool value) {
+    _weakPassphrase = value;
+    notifyListeners();
+  }
+
+  void unlockWith(Map<String, dynamic> privateJwk, {bool weakPassphrase = false}) {
     _privateJwk = Map<String, dynamic>.unmodifiable(privateJwk);
+    _weakPassphrase = weakPassphrase;
     notifyListeners();
   }
 
   void lock() {
     _privateJwk = null;
+    _weakPassphrase = false;
     notifyListeners();
   }
 }

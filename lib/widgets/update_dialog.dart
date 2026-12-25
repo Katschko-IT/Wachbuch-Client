@@ -1,6 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/services/update_service.dart';
+import 'package:wachbuch_mobile/ui/copy_button.dart';
+import '../theme/design_tokens.dart';
+
+/// Öffnet den Download im Browser. Gelingt das nicht, zeigt ein Dialog die
+/// Adresse zum Kopieren, damit der Knopf nie wirkungslos bleibt.
+Future<bool> openUpdateDownload(
+  BuildContext context,
+  UpdateService service,
+  UpdateInfo info,
+) async {
+  final uri = info.downloadUri;
+  if (uri == null) return false;
+  if (await service.openDownloadUrl(info)) return true;
+  if (!context.mounted) return false;
+  final l = AppLocalizations.of(context)!;
+  await showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
+      title: Text(l.updateOpenFailedTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l.updateOpenFailedMessage),
+            const SizedBox(height: 8),
+            SelectableText(uri.toString()),
+          ],
+        ),
+      ),
+      actions: [
+        CopyIconButton(text: uri.toString()),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.updateClose),
+        ),
+      ],
+    ),
+  );
+  return false;
+}
 
 /// Dialog widget for showing update information to users
 class UpdateDialog extends StatelessWidget {
@@ -21,6 +63,7 @@ class UpdateDialog extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final isForced = updateInfo.forceUpdate;
     return AlertDialog(
+      actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
       title: Row(
         children: [
           if (isForced)
@@ -103,18 +146,21 @@ class UpdateDialog extends StatelessWidget {
               updateService.ignoreUpdate(updateInfo.latestVersion);
               Navigator.of(context).pop();
             },
-            child: Text(l.updateLater),
+            child: Text(l.updateSkipVersion),
           ),
+        // „Später erinnern“: Die Prüfung meldet sich nach der Sperrzeit wieder.
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l.updateClose),
+          child: Text(
+            showIgnoreButton && !isForced ? l.updateLater : l.updateClose,
+          ),
         ),
-        if (updateInfo.downloadUrl != null &&
-            updateInfo.downloadUrl!.isNotEmpty)
+        if (updateInfo.downloadUri != null)
           ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              updateService.openDownloadUrl(updateInfo);
+            onPressed: () async {
+              final opened =
+                  await openUpdateDownload(context, updateService, updateInfo);
+              if (opened && context.mounted) Navigator.of(context).pop();
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
@@ -199,11 +245,6 @@ class ForcedUpdateDialog extends StatelessWidget {
     required this.updateService,
   });
 
-  bool get _hasValidDownloadUrl {
-    final uri = Uri.tryParse(updateInfo.downloadUrl ?? '');
-    return uri != null && uri.hasScheme && uri.scheme == 'https';
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -212,10 +253,11 @@ class ForcedUpdateDialog extends StatelessWidget {
     // something to act on. Without a valid HTTPS download URL the dialog would
     // be a dead end (no button, no way to dismiss), so it must remain
     // dismissible. We never invent a fallback URL.
-    final hasAction = _hasValidDownloadUrl;
+    final hasAction = updateInfo.downloadUri != null;
     return PopScope(
       canPop: !hasAction,
       child: AlertDialog(
+        actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
         title: Row(
           children: [
             Icon(
@@ -261,11 +303,10 @@ class ForcedUpdateDialog extends StatelessWidget {
           ),
         ),
         actions: [
-          if (_hasValidDownloadUrl)
+          if (hasAction)
             ElevatedButton(
-              onPressed: () {
-                updateService.openDownloadUrl(updateInfo);
-              },
+              onPressed: () =>
+                  openUpdateDownload(context, updateService, updateInfo),
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
                 foregroundColor: theme.colorScheme.onPrimary,

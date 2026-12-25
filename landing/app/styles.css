@@ -14,8 +14,8 @@
   --line: rgba(244, 247, 248, 0.14);
   --panel: rgba(23, 52, 61, 0.72);
   --panel-solid: #122a32;
-  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-display: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nav-h: 64px;
   --bottom-h: 72px;
@@ -136,7 +136,7 @@ a {
   min-height: 72px;
   padding: 1rem 1.1rem;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 0;
   background: rgba(11, 28, 34, 0.55);
   color: var(--text);
   text-align: left;
@@ -155,7 +155,7 @@ a {
 .service-option .mark {
   width: 10px;
   height: 42px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--opt-accent);
 }
 
@@ -267,7 +267,7 @@ a {
   justify-content: center;
   min-height: 48px;
   padding: 0.65rem 1.1rem;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 1px solid transparent;
   font-weight: 700;
   text-decoration: none;
@@ -318,7 +318,7 @@ a {
   min-height: 48px;
   padding: 0.7rem 0.85rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
   font-weight: 700;
@@ -390,7 +390,7 @@ a {
   position: relative;
   overflow: hidden;
   padding: 1.35rem 1.25rem;
-  border-radius: 16px;
+  border-radius: 0;
   background:
     linear-gradient(120deg, color-mix(in srgb, var(--service-accent) 55%, #0b1c22), var(--brand-deep) 70%);
   margin-bottom: 1.25rem;
@@ -452,7 +452,7 @@ a {
 
 .metric {
   padding: 0.85rem 0.7rem;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: rgba(11, 28, 34, 0.5);
   text-align: center;
@@ -521,7 +521,7 @@ a {
   gap: 0.35rem;
   min-height: 96px;
   padding: 0.85rem 0.9rem;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: rgba(11, 28, 34, 0.55);
   color: var(--text);
@@ -559,7 +559,7 @@ a {
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.15rem 0.45rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: rgba(244, 247, 248, 0.1);
 }
 
@@ -621,7 +621,7 @@ a {
   display: inline-block;
   margin-left: 0.4rem;
   padding: 0.1rem 0.45rem;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.72rem;
   font-weight: 700;
   vertical-align: middle;
@@ -647,7 +647,7 @@ a {
 .attach-preview {
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
   background: rgba(11, 28, 34, 0.55);
 }
@@ -706,7 +706,7 @@ a {
   width: 100%;
   min-height: 88px;
   padding: 1rem;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: rgba(18, 42, 50, 0.85);
   color: var(--text);
@@ -746,7 +746,7 @@ a {
   flex: 1 1 220px;
   min-height: 48px;
   padding: 0.7rem 0.9rem;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: rgba(11, 28, 34, 0.55);
   color: var(--text);
@@ -790,7 +790,7 @@ a {
   width: 100%;
   display: block;
   padding: 1rem 1.05rem;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid var(--line);
   background: rgba(18, 42, 50, 0.9);
   color: var(--text);
@@ -823,7 +823,7 @@ a {
   font-size: 0.72rem;
   font-weight: 700;
   padding: 0.18rem 0.5rem;
-  border-radius: 999px;
+  border-radius: 0;
 }
 
 .chip-urgent {
@@ -867,7 +867,7 @@ a {
 .panel-block {
   padding: 1.1rem;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 0;
   background: rgba(11, 28, 34, 0.5);
   margin-bottom: 0.85rem;
 }
@@ -952,14 +952,14 @@ a {
   overflow: auto;
   background: var(--panel-solid);
   border: 1px solid var(--line);
-  border-radius: 18px 18px 0 0;
+  border-radius: 0;
   padding: 1.25rem 1.2rem 1.5rem;
   animation: rise 320ms var(--ease) both;
 }
 
 @media (min-width: 720px) {
   .dialog {
-    border-radius: 18px;
+    border-radius: 0;
   }
 }
 

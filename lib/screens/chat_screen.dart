@@ -1,51 +1,62 @@
 import 'package:flutter/material.dart';
-import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/api/client.dart';
 import 'package:wachbuch_mobile/crypto/e2ee.dart';
+import 'package:wachbuch_mobile/crypto/passphrase.dart';
+import 'package:wachbuch_mobile/crypto/recipient_check.dart';
 import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/models/chat.dart';
+import 'package:wachbuch_mobile/screens/chat_media_preview_screen.dart';
+import 'package:wachbuch_mobile/screens/key_verification_sheet.dart';
+import 'package:wachbuch_mobile/services/chat_media_device.dart';
+import 'package:wachbuch_mobile/services/chat_media_service.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
+import 'package:wachbuch_mobile/ui/chat_widgets.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
+import 'package:wachbuch_mobile/ui/foreground_polling.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import 'package:wachbuch_mobile/ui/passphrase_field.dart';
 
 enum _ChatPhase { loading, needsSetup, locked, ready, error }
 
-class _DisplayMessage {
-  const _DisplayMessage({
-    required this.authorName,
-    required this.isOwn,
-    required this.text,
-    required this.readable,
-    this.createdAt,
-  });
-
-  final String authorName;
-  final bool isOwn;
-  final String text;
-  final bool readable;
-  final DateTime? createdAt;
-}
-
 /// Station chat (Wachenchat) with end-to-end encryption handled locally.
 class ChatScreen extends StatefulWidget {
-  ChatScreen({super.key, required this.api, CryptoSession? session})
+  ChatScreen({super.key, required this.api, this.mediaDevice, CryptoSession? session})
       : session = session ?? CryptoSession.instance;
 
   final WachbuchApi api;
   final CryptoSession session;
 
+  /// Nur für Tests: Ersatz für Kamera, Mediathek und Video-Kodierer.
+  final ChatMediaDevice? mediaDevice;
+
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen>
+    with WidgetsBindingObserver, ForegroundPolling {
   _ChatPhase _phase = _ChatPhase.loading;
   String? _error;
+
+  /// Letztes Laden fehlgeschlagen; verschwindet mit dem nächsten Erfolg.
+  String? _loadError;
   bool _busy = false;
 
   Map<String, dynamic>? _bundle;
   List<ChatMemberKey> _memberKeys = const [];
-  List<_DisplayMessage> _messages = const [];
+  late final _recipientChecker = RecipientChecker(
+    widget.api,
+    session: widget.session,
+    room: 'station',
+  );
+  late final _media = ChatMediaService(
+    api: widget.api,
+    scope: 'station',
+    device: widget.mediaDevice,
+  );
+  RecipientCheck? _keyCheck;
+  bool _ownKeyChanged = false;
+  List<ChatDisplayMessage> _messages = const [];
 
   final _passphraseController = TextEditingController();
   final _composeController = TextEditingController();
@@ -53,14 +64,31 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    widget.session.addListener(_sessionChanged);
     _load();
   }
 
   @override
   void dispose() {
+    widget.session.removeListener(_sessionChanged);
     _passphraseController.dispose();
     _composeController.dispose();
     super.dispose();
+  }
+
+  /// Gesperrt (z. B. abgemeldet): Entschlüsseltes sofort verwerfen.
+  void _sessionChanged() {
+    if (!mounted || widget.session.isUnlocked) return;
+    if (_phase == _ChatPhase.needsSetup || _phase == _ChatPhase.locked) return;
+    _composeController.clear();
+    setState(() {
+      _messages = const [];
+      _memberKeys = const [];
+      _keyCheck = null;
+      _error = null;
+      _loadError = null;
+      _phase = _ChatPhase.locked;
+    });
   }
 
   Future<void> _load() async {
@@ -70,6 +98,8 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     try {
       final identity = await widget.api.chatIdentity();
+      _ownKeyChanged = await _recipientChecker.ownKeyDiffers(identity);
+      if (!mounted) return;
       if (identity['configured'] != true) {
         setState(() => _phase = _ChatPhase.needsSetup);
         return;
@@ -81,6 +111,7 @@ class _ChatScreenState extends State<ChatScreen> {
         setState(() => _phase = _ChatPhase.locked);
       }
     } on ApiException catch (error) {
+      if (!mounted) return;
       setState(() {
         _phase = _ChatPhase.error;
         _error = error.message.isNotEmpty ? error.message : null;
@@ -88,46 +119,78 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  Future<void> _loadFeed() async {
-    final privateJwk = widget.session.privateJwk!;
-    _memberKeys = await widget.api.chatMemberKeys();
+  Future<void> _loadFeed() => exclusively(_fetchFeed);
+
+  Future<void> _fetchFeed() async {
+    if (!widget.session.isUnlocked) return;
+    final memberKeys = await widget.api.chatMemberKeys();
+    final keyCheck = await _checkKeys(memberKeys);
     final feed = await widget.api.stationChat();
-    _messages = feed.map((item) {
-      if (!item.readable) {
-        return _DisplayMessage(
-          authorName: item.authorName,
-          isOwn: item.isOwn,
-          text: '',
-          readable: false,
-          createdAt: item.createdAt,
-        );
-      }
-      try {
-        final text = E2ee.decryptEnvelope(item.toEnvelope(), privateJwk);
-        return _DisplayMessage(
-          authorName: item.authorName,
-          isOwn: item.isOwn,
-          text: text,
-          readable: true,
-          createdAt: item.createdAt,
-        );
-      } on Object {
-        return _DisplayMessage(
-          authorName: item.authorName,
-          isOwn: item.isOwn,
-          text: '',
-          readable: false,
-          createdAt: item.createdAt,
-        );
-      }
-    }).toList(growable: false);
-    if (mounted) setState(() => _phase = _ChatPhase.ready);
+    // Währenddessen verlassen oder gesperrt: nichts mehr entschlüsseln.
+    final privateJwk = widget.session.privateJwk;
+    if (!mounted || privateJwk == null) return;
+    setState(() {
+      _memberKeys = memberKeys;
+      _keyCheck = keyCheck;
+      _loadError = null;
+      _messages = ChatDisplayMessage.decryptAll(feed, privateJwk, _messages);
+      _phase = _ChatPhase.ready;
+    });
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _error = null);
+    try {
+      await _loadFeed();
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _loadError = error.message);
+    }
+  }
+
+  @override
+  String get conversationPath => '/chat/';
+
+  @override
+  bool get canPoll =>
+      _phase == _ChatPhase.ready && !_busy && widget.session.isUnlocked;
+
+  @override
+  Future<void> poll() => _fetchFeed();
+
+  @override
+  void onPollDenied(ApiException error) =>
+      setState(() => _loadError = error.message);
+
+  /// Prüfstand der Schlüssel für die Hinweise über dem Verlauf. Fehler stören
+  /// das Lesen nicht; vor dem Senden wird immer erneut geprüft.
+  Future<RecipientCheck?> _checkKeys(List<ChatMemberKey> members) async {
+    try {
+      return await _recipientChecker.check(members);
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> _openKeyVerification() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => KeyVerificationSheet(
+        api: widget.api,
+        session: widget.session,
+      ),
+    );
+    if (mounted) await _refresh();
   }
 
   Future<void> _setup() async {
+    if (_busy) return;
     final passphrase = _passphraseController.text;
-    if (passphrase.length < 8) {
-      setState(() => _error = AppLocalizations.of(context)!.chatSetupHint);
+    final names = await _recipientChecker.ownNames();
+    if (!mounted || _busy) return;
+    final problem = passphraseProblemText(_l, passphrase, names);
+    if (problem != null) {
+      setState(() => _error = problem);
       return;
     }
     setState(() {
@@ -135,24 +198,27 @@ class _ChatScreenState extends State<ChatScreen> {
       _error = null;
     });
     try {
-      final identity = E2ee.generateIdentity(passphrase);
+      final identity = await E2ee.generateIdentityInBackground(passphrase);
+      if (!mounted) return;
       await widget.api.registerChatIdentity(
         publicJwk: identity.publicJwk,
         wrappedPrivateJwk: identity.wrappedPrivateJwk,
         kdfSalt: identity.kdfSalt,
         kdfIterations: identity.kdfIterations,
       );
+      if (!mounted) return;
       widget.session.unlockWith(identity.privateJwk);
       _passphraseController.clear();
       await _loadFeed();
     } on ApiException catch (error) {
-      setState(() => _error = error.message);
+      if (mounted) setState(() => _error = error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _unlock() async {
+    if (_busy) return;
     final passphrase = _passphraseController.text;
     if (passphrase.isEmpty) return;
     setState(() {
@@ -160,44 +226,90 @@ class _ChatScreenState extends State<ChatScreen> {
       _error = null;
     });
     try {
-      final bundle = _bundle!;
-      final privateJwk = E2ee.unlockIdentity(
+      // Nach dem Einrichten auf dieser Seite fehlt das Schlüsselpaket noch.
+      final bundle = _bundle ??= await widget.api.chatIdentity();
+      final privateJwk = await E2ee.unlockIdentityInBackground(
         wrappedPrivateJwk: bundle['wrapped_private_jwk'] as String,
         kdfSalt: bundle['kdf_salt'] as String,
         kdfIterations: (bundle['kdf_iterations'] as num).toInt(),
         passphrase: passphrase,
       );
-      widget.session.unlockWith(privateJwk);
+      // Während der Ableitung verlassen oder abgemeldet: nichts entsperren.
+      if (!mounted) return;
+      widget.session.unlockWith(
+        privateJwk,
+        weakPassphrase: passphraseProblem(passphrase) != null,
+      );
       _passphraseController.clear();
       await _loadFeed();
     } on E2eeException {
+      if (!mounted) return;
       setState(() => _error = AppLocalizations.of(context)!.chatWrongPassphrase);
     } on ApiException catch (error) {
-      setState(() => _error = error.message);
+      if (mounted) setState(() => _error = error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _send() async {
-    final text = _composeController.text.trim();
-    if (text.isEmpty || !widget.session.isUnlocked) return;
-    final recipients = _memberKeys
-        .where((key) => key.hasKeys && key.publicJwk != null)
-        .map((key) => key.toRecipient())
-        .toList(growable: false);
-    if (recipients.isEmpty) return;
-    setState(() => _busy = true);
+  Future<void> _send() => _deliver(_composeController.text.trim());
+
+  Future<void> _attach() async {
+    final error = await sendChatMedia(
+      context,
+      service: _media,
+      deliver: (plaintext, mediaIds) async =>
+          await _deliver(plaintext, mediaIds: mediaIds)
+              ? null
+              : _error ?? _l.chatSendFailed,
+    );
+    if (error != null && mounted) setState(() => _error = error);
+  }
+
+  AppLocalizations get _l => AppLocalizations.of(context)!;
+
+  /// Verschlüsselt und sendet; `true`, sobald der Server angenommen hat.
+  Future<bool> _deliver(String text, {List<String> mediaIds = const []}) async {
+    if (_busy || text.isEmpty || !widget.session.isUnlocked) return false;
+    if (!_memberKeys.any((key) => key.hasKeys)) return false;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l = _l;
+    var sent = false;
     try {
-      final payload = E2ee.encryptForRecipients(text, recipients);
-      await widget.api.sendStationChat(payload);
-      _composeController.clear();
-      await _loadFeed();
+      final Map<String, dynamic> payload;
+      try {
+        payload = await _recipientChecker.encrypt(text, _memberKeys);
+      } on ApiException {
+        rethrow;
+      } on RecipientCheckException {
+        // Was zu prüfen ist, steht nach dem Neuladen über dem Verlauf.
+        await _refresh();
+        if (mounted) setState(() => _error = l.chatCheckFirst);
+        return false;
+      } on Object {
+        if (mounted) setState(() => _error = l.chatSendFailed);
+        return false;
+      }
+      if (!mounted || !widget.session.isUnlocked) return false;
+      await widget.api.sendStationChat({
+        ...payload,
+        if (mediaIds.isNotEmpty) 'media_ids': mediaIds,
+      });
+      sent = true;
+      if (!mounted) return true;
+      if (mediaIds.isEmpty) _composeController.clear();
+      await _refresh();
     } on ApiException catch (error) {
-      setState(() => _error = error.message);
+      // Etwa ein neues Mitglied: Der nächste Versuch braucht die neuen Schlüssel.
+      if (mounted && error.statusCode == 422) await _refresh();
+      if (mounted) setState(() => _error = error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+    return sent;
   }
 
   @override
@@ -208,6 +320,14 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.chatTitle),
+        actions: [
+          if (_phase == _ChatPhase.ready)
+            IconButton(
+              onPressed: _openKeyVerification,
+              tooltip: l.keyVerifyTitle,
+              icon: const Icon(Icons.verified_user_outlined),
+            ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(20),
           child: Padding(
@@ -240,21 +360,25 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             ErrorBanner(message: _error ?? l.chatLoadError),
             const SizedBox(height: 12),
-            FilledButton(onPressed: _load, child: Text(l.chatUnlockAction)),
+            FilledButton(onPressed: _load, child: Text(l.commonRetry)),
           ],
         );
       case _ChatPhase.needsSetup:
-        return _passphrasePane(
-          title: l.chatSetupTitle,
-          hint: l.chatSetupHint,
-          action: l.chatSetupAction,
+        return ChatPassphrasePane(
+          setup: true,
+          controller: _passphraseController,
+          busy: _busy,
+          error: _error,
+          ownKeyChanged: _ownKeyChanged,
           onSubmit: _setup,
         );
       case _ChatPhase.locked:
-        return _passphrasePane(
-          title: l.chatUnlockTitle,
-          hint: l.chatUnlockHint,
-          action: l.chatUnlockAction,
+        return ChatPassphrasePane(
+          setup: false,
+          controller: _passphraseController,
+          busy: _busy,
+          error: _error,
+          ownKeyChanged: _ownKeyChanged,
           onSubmit: _unlock,
         );
       case _ChatPhase.ready:
@@ -262,164 +386,33 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  Widget _passphrasePane({
-    required String title,
-    required String hint,
-    required String action,
-    required Future<void> Function() onSubmit,
-  }) {
-    final l = AppLocalizations.of(context)!;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        Text(hint, style: Theme.of(context).textTheme.bodyMedium),
-        const SizedBox(height: 16),
-        if (_error != null) ...[
-          ErrorBanner(message: _error!),
-          const SizedBox(height: 12),
-        ],
-        TextField(
-          controller: _passphraseController,
-          obscureText: true,
-          decoration: InputDecoration(labelText: l.chatPassphrase),
-          onSubmitted: (_) => onSubmit(),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _busy ? null : onSubmit,
-          child: _busy
-              ? const SizedBox(
-                  height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(action),
-        ),
-      ],
-    );
-  }
-
   Widget _chatPane(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Column(
       children: [
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: ErrorBanner(message: _error!),
-          ),
+        ChatNotices(
+          error: _error ?? _loadError,
+          keyCheck: _keyCheck,
+          checker: _recipientChecker,
+          members: _memberKeys,
+          onDecided: _refresh,
+        ),
         Expanded(
-          child: RefreshIndicator(
-            onRefresh: _loadFeed,
-            child: _messages.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 64),
-                        child: Center(child: Text(l.chatEmpty)),
-                      ),
-                    ],
-                  )
-                : ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(12),
-                    itemCount: _messages.length,
-                    itemBuilder: (context, index) => _MessageBubble(
-                      message: _messages[index],
-                      meLabel: l.chatMe,
-                      unreadableLabel: l.chatUnreadable,
-                    ),
-                  ),
+          child: ChatMessageList(
+            messages: _messages,
+            media: _media,
+            onRefresh: _refresh,
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _composeController,
-                    maxLength: 500,
-                    minLines: 1,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText: l.chatComposeHint,
-                      counterText: '',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  onPressed: _busy ? null : _send,
-                  icon: const Icon(Icons.send),
-                  tooltip: l.chatSend,
-                ),
-              ],
-            ),
-          ),
+        ChatRecipientLine(keyCheck: _keyCheck, limit: 5),
+        ChatComposeBar(
+          controller: _composeController,
+          hint: l.chatComposeHint,
+          onSend: _busy ? null : _send,
+          showAttach: widget.api.chatMediaEnabled,
+          onAttach: _busy ? null : _attach,
         ),
       ],
-    );
-  }
-}
-
-class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({
-    required this.message,
-    required this.meLabel,
-    required this.unreadableLabel,
-  });
-
-  final _DisplayMessage message;
-  final String meLabel;
-  final String unreadableLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final align = message.isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start;
-    final bubbleColor = message.isOwn ? scheme.primaryContainer : scheme.surfaceContainerHighest;
-    final onBubble = message.isOwn ? scheme.onPrimaryContainer : scheme.onSurface;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        crossAxisAlignment: align,
-        children: [
-          Text(
-            message.isOwn ? meLabel : message.authorName,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-          const SizedBox(height: 2),
-          Container(
-            constraints: const BoxConstraints(maxWidth: 320),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: bubbleColor,
-              borderRadius: BorderRadius.circular(WachbuchTokens.radiusLg),
-            ),
-            child: message.readable
-                ? Text(message.text, style: TextStyle(color: onBubble))
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.lock_outline, size: 14, color: scheme.onSurfaceVariant),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          unreadableLabel,
-                          style: TextStyle(
-                            color: scheme.onSurfaceVariant,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ],
-      ),
     );
   }
 }

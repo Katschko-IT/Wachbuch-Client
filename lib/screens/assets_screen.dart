@@ -10,6 +10,7 @@ import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/ui/asset_status_board.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import '../ui/pills.dart';
 
 /// Vehicle/device statusboard + Schlüssel/Pool checkout.
 class AssetsScreen extends StatefulWidget {
@@ -127,33 +128,27 @@ class _AssetsScreenState extends State<AssetsScreen> {
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final status in const [
-                          'ready',
-                          'limited',
-                          'disinfection',
-                          'workshop',
-                          'out_of_service',
-                        ])
-                          ChoiceChip(
-                            label: Text(switch (status) {
-                              'ready' => l.assetStatusReady,
-                              'limited' => l.assetStatusLimited,
-                              'disinfection' => l.assetStatusDisinfection,
-                              'workshop' => l.assetStatusWorkshop,
-                              'out_of_service' => l.assetStatusOutOfService,
-                              'oob' => l.assetStatusOob,
-                              _ => l.assetStatusUnknown,
-                            }),
-                            selected: selectedStatus == status ||
-                                (status == 'out_of_service' && selectedStatus == 'oob'),
-                            onSelected: (_) =>
-                                setSheetState(() => selectedStatus = status),
-                          ),
+                    ChoicePills<String>(
+                      values: const [
+                        'ready',
+                        'limited',
+                        'disinfection',
+                        'workshop',
+                        'out_of_service',
                       ],
+                      selected: selectedStatus == 'oob'
+                          ? 'out_of_service'
+                          : selectedStatus,
+                      label: (status) => switch (status) {
+                        'ready' => l.assetStatusReady,
+                        'limited' => l.assetStatusLimited,
+                        'disinfection' => l.assetStatusDisinfection,
+                        'workshop' => l.assetStatusWorkshop,
+                        'out_of_service' => l.assetStatusOutOfService,
+                        _ => l.assetStatusUnknown,
+                      },
+                      onSelected: (status) =>
+                          setSheetState(() => selectedStatus = status),
                     ),
                     const SizedBox(height: 16),
                     TextField(
@@ -398,6 +393,10 @@ class _InventoryCard extends StatelessWidget {
             if (canToggle) ...[
               const SizedBox(width: 8),
               FilledButton.tonal(
+                // In einer Row: nicht die volle Breite aus dem Theme.
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(64, WachbuchTokens.mainTarget),
+                ),
                 onPressed: busy ? null : onToggle,
                 child: busy
                     ? const SizedBox(

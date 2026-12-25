@@ -1,7 +1,7 @@
 name: wachbuch_mobile
 description: AGPL companion app for self-hosted Staffeta (iOS/Android).
 publish_to: "none"
-version: 1.2.0+14
+version: 1.3.0+15
 
 environment:
   sdk: ^3.12.0
@@ -18,7 +18,11 @@ dependencies:
   flutter_secure_storage: ^10.3.4
   geolocator: ^14.1.2
   http: ^1.4.0
+  image: ^4.12.0
   image_picker: ^1.2.4
+  # Nur für den Schalter „Android Photo Picker“ (kein Medienzugriff nötig).
+  image_picker_android: ^0.8.13+25
+  image_picker_platform_interface: ^2.11.2
   intl: ^0.20.3
   mobile_scanner: ^7.4.2
   package_info_plus: ^10.2.2
@@ -28,6 +32,7 @@ dependencies:
   shared_preferences: ^2.5.6
   timezone: ^0.11.2
   url_launcher: ^6.3.3
+  video_player: ^2.11.1
 
 dev_dependencies:
   flutter_test:

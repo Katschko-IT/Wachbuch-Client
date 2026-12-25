@@ -5,21 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
     />
     <meta
       name="description"
-      content="Staffeta Web-Demo – Wachalltag für Rettungsdienst, Feuerwehr, FFW und Polizei."
+      content="Klickmuster der Staffeta-App mit Musterdaten, ohne Server."
     />
     <meta name="theme-color" content="#0b1c22" />
-    <title>Staffeta Demo</title>
+    <title>Staffeta – Klickmuster</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="../fonts.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -28,19 +23,19 @@
     <section id="setup" class="setup" aria-labelledby="setup-title">
       <div class="setup-panel">
         <p class="setup-brand">Staffeta</p>
-        <h1 class="setup-title" id="setup-title">Demo-Modus wählen</h1>
+        <h1 class="setup-title" id="setup-title">Klickmuster ansehen</h1>
         <p class="setup-lede">
-          Lokale Musterdaten ohne Server — Übergaben, Mängel, Statusboard und
-          Gerätepools für Rettungsdienst, Feuerwehr, FFW und Polizei.
+          Ein früher Entwurf mit Musterdaten, ohne Server. Die heutige Oberfläche
+          sieht anders aus.
         </p>
         <div class="service-list" id="service-list"></div>
-        <a class="setup-back" href="../">← Zurück zur Landingpage</a>
+        <a class="setup-back" href="../">← Zurück zur App-Seite</a>
       </div>
     </section>
 
     <div id="shell" class="shell app-hidden">
       <header class="topbar">
-        <a class="brand-lockup" href="../" aria-label="Staffeta Landingpage">
+        <a class="brand-lockup" href="../" aria-label="Staffeta, zur App-Seite">
           <strong>Staffeta</strong>
           <span id="top-station">Demo</span>
         </a>
@@ -48,13 +43,13 @@
           <button type="button" class="btn btn-ghost" id="btn-switch">
             Organisation wechseln
           </button>
-          <a class="btn btn-cta" href="../">Landingpage</a>
+          <a class="btn btn-cta" href="../">App-Seite</a>
         </div>
       </header>
 
       <div class="demo-strip" role="status">
         <span aria-hidden="true">◈</span>
-        <span id="demo-label">Demo-Modus</span>
+        <span id="demo-label">Klickmuster</span>
       </div>
 
       <nav class="rail" aria-label="Hauptnavigation Desktop" id="rail-nav"></nav>

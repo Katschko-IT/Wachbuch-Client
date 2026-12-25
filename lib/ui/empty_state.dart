@@ -37,10 +37,7 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 72,
             height: 72,
-            decoration: BoxDecoration(
-              color: c.surfaceSoft,
-              shape: BoxShape.circle,
-            ),
+            color: c.surfaceSoft,
             child: Icon(icon, size: 36, color: c.muted),
           ),
           const SizedBox(height: WachbuchTokens.space4),

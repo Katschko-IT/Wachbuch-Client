@@ -46,9 +46,11 @@ class SessionStore {
   }
 
   Future<void> clearAll() async {
-    await clearToken();
+    // Adresse zuerst: Scheitert der Schlüsselspeicher, setzt der nächste Start
+    // die alte Sitzung trotzdem nicht fort.
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_urlKey);
+    await clearToken();
   }
 
   /// Returns true when a stored expiry exists and is in the past.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,15 @@ class _DefectsApi extends WachbuchApi {
 
   @override
   Future<Uint8List> downloadAttachment(int id) async => bytes;
+
+  Completer<Defect>? statusRequest;
+  int statusCalls = 0;
+
+  @override
+  Future<Defect> updateDefectStatus(int id, String status) {
+    statusCalls++;
+    return (statusRequest = Completer<Defect>()).future;
+  }
 }
 
 void _usePhone(WidgetTester tester) {
@@ -49,6 +59,48 @@ Future<void> _openFirstAttachment(WidgetTester tester, WachbuchApi api) async {
 }
 
 void main() {
+  testWidgets('fehlgeschlagener Statuswechsel ist im Detailblatt sichtbar',
+      (tester) async {
+    _usePhone(tester);
+    final api = _DefectsApi();
+    await _openFirstAttachment(tester, api);
+    final sheet = find.byType(DraggableScrollableSheet);
+    final waiting = find.byKey(const Key('defect-status-waiting'));
+
+    await tester.tap(waiting);
+    await tester.pump();
+    // Während der Anfrage gesperrt, mit Ladeanzeige.
+    expect(
+      find.descendant(of: sheet, matching: find.byType(LinearProgressIndicator)),
+      findsOneWidget,
+    );
+    expect(tester.widget<FilterChip>(waiting).onSelected, isNull);
+    expect(api.statusCalls, 1);
+
+    api.statusRequest!.completeError(ApiException(0, 'Keine Verbindung zum Server'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: sheet, matching: find.text('Keine Verbindung zum Server')),
+      findsOneWidget,
+    );
+    expect(tester.widget<FilterChip>(waiting).selected, isFalse);
+    expect(tester.widget<FilterChip>(waiting).onSelected, isNotNull);
+
+    // Ein erfolgreicher zweiter Versuch räumt die Meldung ab.
+    await tester.ensureVisible(waiting);
+    await tester.tap(waiting);
+    await tester.pump();
+    api.statusRequest!.complete(
+      const Defect(id: 1, title: 'Trage quietscht', priority: 'normal', status: 'waiting'),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: sheet, matching: find.text('Keine Verbindung zum Server')),
+      findsNothing,
+    );
+    expect(tester.widget<FilterChip>(waiting).selected, isTrue);
+  });
+
   testWidgets('PDF-Anhang zeigt Hinweis statt Bildvorschau', (tester) async {
     _usePhone(tester);
     final api = _DefectsApi(

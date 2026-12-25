@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wachbuch_mobile/auth/session_store.dart';
 import 'package:wachbuch_mobile/demo/demo_profiles.dart';
 import 'package:wachbuch_mobile/main.dart';
@@ -41,7 +42,11 @@ class _MemorySessionStore extends SessionStore {
 
 void main() {
   // Die App liest beim Start gespeicherte Zertifikats-Fingerabdrücke.
-  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    // Ohne Mock hängt das Aufräumen des Offline-Caches beim Start.
+    SharedPreferences.setMockInitialValues({});
+  });
 
   testWidgets('demo picker opens Feuerwehr profile without server login', (
     tester,

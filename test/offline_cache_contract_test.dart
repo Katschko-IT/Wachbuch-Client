@@ -53,11 +53,11 @@ class _MemoryCache implements ApiCache {
 }
 
 /// Antwortformen aus core/api/views.py bzw. core/api/wachalltag.py.
-Map<String, dynamic> _me(String role) => {
+Map<String, dynamic> _me(String role, {int userId = 7, int stationId = 3}) => {
       'ok': true,
       'api_version': 'v1',
       'user': {
-        'id': 7,
+        'id': userId,
         'username': 'michael',
         'first_name': 'Michael',
         'last_name': 'K',
@@ -66,7 +66,7 @@ Map<String, dynamic> _me(String role) => {
         'role': role,
         'role_label': 'Mitglied',
         'station': {
-          'id': 3,
+          'id': stationId,
           'name': 'Wache Nord',
           'slug': 'nord',
           'modules': {'checklists': true, 'coffee': true},
@@ -84,6 +84,8 @@ class _Server {
   _Server();
 
   String role = 'member';
+  int stationId = 3;
+  int userId = 7;
   bool online = true;
 
   /// Übergabeliste mit Folgeseite (`next`), wie ab Server 0.25.
@@ -145,7 +147,7 @@ class _Server {
             'previous': '/api/v1/handovers/',
           };
         } else if (path == '/api/v1/me/') {
-          body = _me(role);
+          body = _me(role, userId: userId, stationId: stationId);
         } else if (path == '/api/v1/handovers/') {
           body = {
             'ok': true,
@@ -457,6 +459,55 @@ void main() {
 
     expect(cache.values.keys.toSet(), {'me'});
     expect(cache.values['me']!['schema_version'], 1);
+  });
+
+  for (final change in ['Wache', 'Benutzer']) {
+    test('$change gewechselt bei gleicher Rolle löscht den Cache', () async {
+      final client = api();
+      await client.me();
+      await client.handovers();
+
+      change == 'Wache' ? server.stationId = 4 : server.userId = 8;
+      await client.me();
+      server.online = false;
+      await expectLater(client.handovers(), throwsA(isA<ApiException>()));
+      expect(cache.values.keys.toSet(), {'me'});
+
+      // Auch nach einem Neustart zählt der gespeicherte Stand.
+      server
+        ..online = true
+        ..stationId = 5;
+      cache.clears = 0;
+      await api().me();
+      expect(cache.clears, 1);
+      await api().me();
+      expect(cache.clears, 1);
+    });
+  }
+
+  test('beendete Sitzung schreibt nicht mehr und meldet nicht mehr ab', () async {
+    var unauthorized = 0;
+    final client = WachbuchApi(
+      baseUrl: 'https://wache.example',
+      token: 'wb_test',
+      client: server.client,
+      cache: cache,
+      onUnauthorized: (_) => unauthorized++,
+    );
+    await client.me();
+    await cache.clear();
+    client.endSession();
+    await client.me();
+    expect(cache.values, isEmpty);
+
+    final revoked = WachbuchApi(
+      baseUrl: 'https://wache.example',
+      token: 'wb_test',
+      client: MockClient((_) async => http.Response('{}', 401)),
+      onUnauthorized: (_) => unauthorized++,
+    )..endSession();
+    await expectLater(revoked.me(), throwsA(isA<ApiException>()));
+    expect(unauthorized, 0);
   });
 
   test('Rollenwechsel löscht den Cache vollständig', () async {

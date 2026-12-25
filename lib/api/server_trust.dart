@@ -52,6 +52,12 @@ class ServerTrust {
     if (_pins.remove(origin) != null) await _save();
   }
 
+  /// Verwirft alle Fingerabdrücke (App ohne eingerichteten Server).
+  static Future<void> clear() async {
+    _pins.clear();
+    await _storage.delete(key: _storageKey);
+  }
+
   static Future<void> _save() async {
     await _storage.write(
       key: _storageKey,

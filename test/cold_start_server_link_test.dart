@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +10,7 @@ import 'package:wachbuch_mobile/api/server_links.dart';
 import 'package:wachbuch_mobile/auth/session_store.dart';
 import 'package:wachbuch_mobile/demo/demo_profiles.dart';
 import 'package:wachbuch_mobile/main.dart';
+import 'package:wachbuch_mobile/services/mobile_push_service.dart';
 
 class _InitialLinkSource implements ServerLinkSource {
   _InitialLinkSource(this.initial);
@@ -27,6 +30,12 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
+    // Build ohne Push: Die native Seite antwortet sofort mit null.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel(MethodChannelPushTokenProvider.channelName),
+      (_) async => null,
+    );
   });
 
   testWidgets('different cold-start server link purges old token cache', (
@@ -50,6 +59,12 @@ void main() {
         linkSource: _InitialLinkSource(Uri.parse(newUrl)),
       ),
     );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // Ohne Bestätigung bleibt die alte Sitzung bestehen.
+    expect(await store.readServerUrl(), oldUrl);
+    expect(await store.readToken(), token);
+    await tester.tap(find.byKey(const Key('link-confirm')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 

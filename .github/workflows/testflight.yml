@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       build_name:
-        description: Semantic version from pubspec.yaml, for example 1.2.0
+        description: Semantic version from pubspec.yaml, for example 1.3.0
         required: true
-        default: 1.2.0
+        default: 1.3.0
       build_number:
         description: Unique and strictly increasing App Store build number
         required: true
-        default: "14"
+        default: "15"
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$GITHUB_REF_NAME" != "main" ]; then
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "Store releases must be built from main, got: $GITHUB_REF_NAME" >&2
             exit 1
           fi
@@ -82,6 +82,16 @@ jobs:
             echo "App Store Connect requires the iOS 26 SDK or later" >&2
             exit 1
           fi
+
+      # Vor dem Signierschlüssel: Tests und Pakete sehen ihn nie.
+      - name: Resolve dependencies and verify source
+        run: |
+          set -euo pipefail
+          flutter pub get
+          git diff --exit-code -- pubspec.lock
+          flutter gen-l10n
+          flutter analyze
+          flutter test
 
       - name: Validate required secrets
         env:
@@ -130,7 +140,13 @@ jobs:
             -S apple-tool:,apple: \
             -k "$KEYCHAIN_PASSWORD" \
             "$KEYCHAIN_PATH"
-          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          # Bisherige Suchliste merken und nur ergänzen; der letzte Schritt stellt sie wieder her.
+          security list-keychains -d user | sed 's/^ *"//; s/" *$//' > "$RUNNER_TEMP/keychains-before.txt"
+          keychains=("$KEYCHAIN_PATH")
+          while IFS= read -r keychain; do
+            [ -n "$keychain" ] && keychains+=("$keychain")
+          done < "$RUNNER_TEMP/keychains-before.txt"
+          security list-keychains -d user -s "${keychains[@]}"
 
           security cms -D -i "$PROFILE_PATH" > "$RUNNER_TEMP/profile.plist"
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/profile.plist")
@@ -145,6 +161,7 @@ jobs:
           esac
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          echo "$PROFILE_UUID" > "$RUNNER_TEMP/profile-uuid.txt"
           echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
 
       - name: Install App Store Connect API key
@@ -157,15 +174,6 @@ jobs:
           echo -n "$ASC_PRIVATE_KEY_BASE64" | base64 -D \
             -o "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
           chmod 600 "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-
-      - name: Resolve dependencies and verify source
-        run: |
-          set -euo pipefail
-          flutter pub get
-          git diff --exit-code -- pubspec.lock
-          flutter gen-l10n
-          flutter analyze
-          flutter test
 
       - name: Create signed archive
         env:
@@ -202,14 +210,15 @@ jobs:
           bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
-          encryption=$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist" | tr '[:upper:]' '[:lower:]')
           test "$bundle_id" = "de.wachbuch.wachbuchMobile"
           test "$version" = "$RELEASE_BUILD_NAME"
           test "$build" = "$RELEASE_BUILD_NUMBER"
-          case "$encryption" in
-            false|no|0) ;;
-            *) echo "Unexpected ITSAppUsesNonExemptEncryption value: $encryption" >&2; exit 1 ;;
-          esac
+          # Der Chat bringt eigene Ende-zu-Ende-Verschlüsselung mit: Die Angabe "false" wäre falsch.
+          # Ohne den Schlüssel fragt App Store Connect bei jedem Upload (docs/IOS-TESTFLIGHT.md).
+          if /usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$APP/Info.plist" >/dev/null 2>&1; then
+            echo "ITSAppUsesNonExemptEncryption must not be set, see docs/IOS-TESTFLIGHT.md" >&2
+            exit 1
+          fi
 
           manifest_count=0
           while IFS= read -r -d '' manifest; do
@@ -268,4 +277,13 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/build_certificate.p12" "$RUNNER_TEMP/build_profile.mobileprovision"
           rm -f "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-          rm -f "$RUNNER_TEMP/app-signing.keychain-db"
+          if [ -s "$RUNNER_TEMP/keychains-before.txt" ]; then
+            keychains=()
+            while IFS= read -r keychain; do keychains+=("$keychain"); done < "$RUNNER_TEMP/keychains-before.txt"
+            security list-keychains -d user -s "${keychains[@]}"
+          fi
+          security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || rm -f "$RUNNER_TEMP/app-signing.keychain-db"
+          if [ -s "$RUNNER_TEMP/profile-uuid.txt" ]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$(cat "$RUNNER_TEMP/profile-uuid.txt").mobileprovision"
+          fi
+          rm -f "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/profile-uuid.txt" "$RUNNER_TEMP/keychains-before.txt"

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Wachbuch Klar 2 – gemeinsame Gestaltungsgrößen von Web-PWA und App.
+/// Staffeta – gemeinsame Gestaltungsgrößen von Webapp und App.
 ///
-/// Die Namen folgen den CSS-Variablen in `core/static/core/app.css` des
+/// Die Namen folgen den CSS-Variablen in `core/static/core/tokens.css` des
 /// Server-Repos (Web `--brand-deep` → `brandDeep`, `--line-strong` →
 /// `lineStrong`). Farben, die sich zwischen Hell und Dunkel unterscheiden,
 /// stehen in [WachbuchColors] (ThemeExtension); hier liegen die
@@ -39,6 +39,12 @@ class WachbuchTokens {
   /// Mindestgröße für Bedienelemente (WCAG 2.5.5, Web --touch).
   static const double touchTarget = 48;
 
+  /// Mindesthöhe der Hauptaktion (gefüllter Knopf).
+  static const double mainTarget = 56;
+
+  /// Mindestabstand zwischen zwei Zielen.
+  static const double targetGap = space2;
+
   /// Mindesthöhe für Eingabefelder.
   static const double inputHeight = 56;
 
@@ -51,10 +57,14 @@ class WachbuchTokens {
   static const double textHeadline = 20;
   static const double textDisplay = 28;
 
-  // Radien (Web --radius-sm / --radius / --radius-lg).
-  static const double radiusSm = 6;
-  static const double radiusMd = 10;
-  static const double radiusLg = 14;
+  /// Rund löst etwas aus (Web --radius-button): Knöpfe, Symbolknöpfe,
+  /// Antworten, Filter. Alles andere ist eckig.
+  static const double radiusButton = 999;
+
+  // Radien für Inhalt und Zustand (Web --radius-sm / --radius / --radius-lg).
+  static const double radiusSm = 0;
+  static const double radiusMd = 0;
+  static const double radiusLg = 0;
 
   static const Duration animFast = Duration(milliseconds: 150);
   static const Duration animNormal = Duration(milliseconds: 300);
@@ -107,7 +117,7 @@ class WachbuchToneColors {
   final Color border;
 }
 
-/// Modusabhängige Farben von Wachbuch Klar 2 als ThemeExtension.
+/// Modusabhängige Farben als ThemeExtension.
 ///
 /// Zugriff: `WachbuchColors.of(context)`.
 @immutable
@@ -126,11 +136,14 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
     required this.onPrimary,
     required this.danger,
     required this.dangerSoft,
+    required this.onDanger,
     required this.warning,
     required this.warningSoft,
     required this.warningAccent,
     required this.success,
     required this.successSoft,
+    required this.info,
+    required this.infoSoft,
     required this.focus,
     required this.stripeRed,
     required this.stripeWhite,
@@ -138,52 +151,58 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
 
   /// Helle Werte (Web `:root`).
   static const light = WachbuchColors(
-    bg: Color(0xFFF5F7F6),
+    bg: Color(0xFFE9EEE8),
     surface: Color(0xFFFFFFFF),
-    surfaceSoft: Color(0xFFEEF2F1),
+    surfaceSoft: Color(0xFFF3F6F2),
     text: Color(0xFF14212B),
-    muted: Color(0xFF4D5B66),
-    line: Color(0xFFD7DDE1),
-    lineStrong: Color(0xFF6F7D88),
-    brand: Color(0xFF0E4AA8),
-    brandDeep: Color(0xFF0A3A85),
-    accentSoft: Color(0xFFE3ECFA),
+    muted: Color(0xFF3B4F5C),
+    line: Color(0xFFC9D2CB),
+    lineStrong: Color(0xFF66766F),
+    brand: Color(0xFF14212B),
+    brandDeep: Color(0xFF0A1218),
+    accentSoft: Color(0xFFE1E8E3),
     onPrimary: Color(0xFFFFFFFF),
-    danger: Color(0xFFB81D18),
-    dangerSoft: Color(0xFFFCEBEA),
-    warning: Color(0xFF8A4B00),
-    warningSoft: Color(0xFFFDF2DF),
-    warningAccent: Color(0xFFF2A900),
-    success: Color(0xFF136B3A),
-    successSoft: Color(0xFFE5F4EA),
-    focus: Color(0xFFF2A900),
-    stripeRed: Color(0xFFE2231A),
+    danger: Color(0xFFA3231B),
+    dangerSoft: Color(0xFFF8E4E0),
+    onDanger: Color(0xFFFFFFFF),
+    warning: Color(0xFF7A4A00),
+    warningSoft: Color(0xFFF8ECCF),
+    warningAccent: Color(0xFFB37400),
+    success: Color(0xFF2A6418),
+    successSoft: Color(0xFFE4F0DC),
+    info: Color(0xFF0B5563),
+    infoSoft: Color(0xFFDCEBEC),
+    focus: Color(0xFF1846D6),
+    stripeRed: Color(0xFFC4281C),
     stripeWhite: Color(0xFFFFFFFF),
   );
 
   /// Dunkle Werte für den Nachtdienst (Web `[data-theme="dark"]`).
   static const dark = WachbuchColors(
-    bg: Color(0xFF0D141A),
-    surface: Color(0xFF151E26),
-    surfaceSoft: Color(0xFF1C2731),
-    text: Color(0xFFE7ECEF),
-    muted: Color(0xFFA6B3BD),
-    line: Color(0xFF2B3843),
-    lineStrong: Color(0xFF6D7C88),
-    brand: Color(0xFF8DB4FF),
-    brandDeep: Color(0xFFB3CCFF),
-    accentSoft: Color(0xFF1B2D4A),
-    onPrimary: Color(0xFF0A1A33),
-    danger: Color(0xFFFF8F86),
-    dangerSoft: Color(0xFF3A1714),
-    warning: Color(0xFFFFC966),
-    warningSoft: Color(0xFF33260C),
-    warningAccent: Color(0xFFF2A900),
-    success: Color(0xFF6FD49A),
-    successSoft: Color(0xFF11301F),
-    focus: Color(0xFFF2A900),
-    stripeRed: Color(0xFFE2231A),
-    stripeWhite: Color(0xFFC9D2D8),
+    bg: Color(0xFF0D151B),
+    surface: Color(0xFF14212B),
+    surfaceSoft: Color(0xFF1B2B37),
+    text: Color(0xFFE9EEE8),
+    muted: Color(0xFFA9B7B4),
+    line: Color(0xFF263642),
+    lineStrong: Color(0xFF7C8E95),
+    brand: Color(0xFFE9EEE8),
+    brandDeep: Color(0xFFFFFFFF),
+    accentSoft: Color(0xFF1B2B37),
+    onPrimary: Color(0xFF14212B),
+    danger: Color(0xFFFF9282),
+    dangerSoft: Color(0xFF3A1712),
+    onDanger: Color(0xFF2A0A06),
+    warning: Color(0xFFF2B84B),
+    warningSoft: Color(0xFF33260A),
+    warningAccent: Color(0xFFF2B84B),
+    success: Color(0xFF9AD07A),
+    successSoft: Color(0xFF1B2E12),
+    info: Color(0xFF7CC6CE),
+    infoSoft: Color(0xFF14302F),
+    focus: Color(0xFFA9C1FF),
+    stripeRed: Color(0xFFC4281C),
+    stripeWhite: Color(0xFFD9D2C2),
   );
 
   /// Hoher Kontrast hell: Schwarz auf Weiß, Zustandsfarben bleiben.
@@ -196,6 +215,7 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
     lineStrong: const Color(0xFF000000),
     brand: const Color(0xFF000000),
     brandDeep: const Color(0xFF000000),
+    info: const Color(0xFF000000),
   );
 
   /// Hoher Kontrast dunkel: Weiß auf Schwarz, Zustandsfarben bleiben.
@@ -210,6 +230,7 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
     brand: const Color(0xFFFFFFFF),
     brandDeep: const Color(0xFFFFFFFF),
     onPrimary: const Color(0xFF000000),
+    info: const Color(0xFFFFFFFF),
   );
 
   final Color bg;
@@ -220,7 +241,8 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
   final Color line;
   final Color lineStrong;
 
-  /// Aktion „Blaulicht“: Bedienung, Auswahl, aktive Navigation.
+  /// Aktion in Tinte: Bedienung, Auswahl, aktive Navigation. Trägt nie eine
+  /// Zustandsbedeutung.
   final Color brand;
   final Color brandDeep;
   final Color accentSoft;
@@ -229,20 +251,26 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
   final Color danger;
   final Color dangerSoft;
 
+  /// Schrift auf gefüllter [danger]-Fläche.
+  final Color onDanger;
+
   /// Warnung als Textfarbe (≥ 4,5:1); Signalfläche ist [warningAccent].
   final Color warning;
   final Color warningSoft;
   final Color warningAccent;
   final Color success;
   final Color successSoft;
+
+  /// Hinweis, offen: Petrol. Nur Zustand, nie Bedienung.
+  final Color info;
+  final Color infoSoft;
+
+  /// Ring um das Element mit Tastaturfokus.
   final Color focus;
 
   /// Warnmarkierung (Markenelement).
   final Color stripeRed;
   final Color stripeWhite;
-
-  Color get info => brand;
-  Color get infoSoft => accentSoft;
 
   /// Farben eines Zustandstons für Etiketten (Text in Lesefarbe, Zustand als
   /// Punkt und Rand).
@@ -310,11 +338,14 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
     Color? onPrimary,
     Color? danger,
     Color? dangerSoft,
+    Color? onDanger,
     Color? warning,
     Color? warningSoft,
     Color? warningAccent,
     Color? success,
     Color? successSoft,
+    Color? info,
+    Color? infoSoft,
     Color? focus,
     Color? stripeRed,
     Color? stripeWhite,
@@ -333,11 +364,14 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
       onPrimary: onPrimary ?? this.onPrimary,
       danger: danger ?? this.danger,
       dangerSoft: dangerSoft ?? this.dangerSoft,
+      onDanger: onDanger ?? this.onDanger,
       warning: warning ?? this.warning,
       warningSoft: warningSoft ?? this.warningSoft,
       warningAccent: warningAccent ?? this.warningAccent,
       success: success ?? this.success,
       successSoft: successSoft ?? this.successSoft,
+      info: info ?? this.info,
+      infoSoft: infoSoft ?? this.infoSoft,
       focus: focus ?? this.focus,
       stripeRed: stripeRed ?? this.stripeRed,
       stripeWhite: stripeWhite ?? this.stripeWhite,
@@ -362,11 +396,14 @@ class WachbuchColors extends ThemeExtension<WachbuchColors> {
       onPrimary: l(onPrimary, other.onPrimary),
       danger: l(danger, other.danger),
       dangerSoft: l(dangerSoft, other.dangerSoft),
+      onDanger: l(onDanger, other.onDanger),
       warning: l(warning, other.warning),
       warningSoft: l(warningSoft, other.warningSoft),
       warningAccent: l(warningAccent, other.warningAccent),
       success: l(success, other.success),
       successSoft: l(successSoft, other.successSoft),
+      info: l(info, other.info),
+      infoSoft: l(infoSoft, other.infoSoft),
       focus: l(focus, other.focus),
       stripeRed: l(stripeRed, other.stripeRed),
       stripeWhite: l(stripeWhite, other.stripeWhite),

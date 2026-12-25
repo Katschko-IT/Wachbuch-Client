@@ -1,37 +1,31 @@
-# Staffeta Landingpage & Webapp
+# Staffeta: App-Seite und Klickmuster
 
-Statische Projekt-Vorstellung plus vollwertige Web-Demo für
-Rettungsdienst, Feuerwehr und Polizei — im selben Design-System.
+- `index.html`, `styles.css`, `fonts.css`: Seite zur App. HTML und CSS, kein
+  JavaScript, Schrift und Bilder lokal, keine Anfrage an fremde Server.
+- `assets/*.webp`: Bilder aus dem Server-Repository
+  (`core/static/core/screens/`). Dort entstehen sie mit
+  `scripts/capture_screens.py`; danach hierher kopieren.
+- `app/`: früher Entwurf der Oberfläche mit Musterdaten, ohne Server. Er dient
+  als Klickmuster und zeigt nicht den heutigen Stand der App.
+
+## Feste Adressen
+
+| Was | Adresse |
+| --- | --- |
+| Webseite, Kontakt, Impressum, Datenschutz | https://staffeta.de |
+| Ausprobieren | https://demo.staffeta.de |
+| App laden | https://app.katschko.de/staffeta/ |
+
+Die Seite enthält keine Betreiberangaben. Kontakt, Impressum und Datenschutz
+stehen auf der Webseite; dort kommen sie aus `betreiber.json`
+(`docs/HERMES-BETREIBERANGABEN.md` im Server-Repository). Vor dem
+Veröffentlichen prüfen, ob die drei Links antworten und ob die
+Datenschutz-Seite auch für den Server gilt, auf dem diese Seite liegt.
 
 ## Lokal ansehen
 
 ```bash
-cd landing
-python3 -m http.server 4173
-# Landing:  http://127.0.0.1:4173/
-# Webapp:   http://127.0.0.1:4173/app/
+python3 -m http.server 4173 --bind 127.0.0.1 --directory landing
+# Seite:        http://127.0.0.1:4173/
+# Klickmuster:  http://127.0.0.1:4173/app/   (?service=rettungsdienst, feuerwehr, ffw, polizei)
 ```
-
-### Landing Deep-Links
-
-- `/?demo=rettungsdienst`
-- `/?demo=feuerwehr`
-- `/?demo=polizei`
-
-### Webapp Deep-Links
-
-- `/app/?service=rettungsdienst`
-- `/app/?service=feuerwehr`
-- `/app/?service=ffw`
-- `/app/?service=polizei`
-
-Die Webapp enthält Übersicht, Übergaben, **Mängel**, **Geräte/Statusboard**,
-Quittierung, Kalender, Kaffeekasse, Checklisten und Konto — offline mit
-Musterdaten (Fahrplan Phase A–D).
-
-Fachlicher Fahrplan: [`docs/FAHRPLAN-BEHOERDEN.md`](../docs/FAHRPLAN-BEHOERDEN.md).
-
-## Mobile App-Demo
-
-In der Mobile-App: Startbildschirm → **Demo-Modus ausprobieren**.
-Dort stehen dieselben drei Organisationsprofile als Offline-Musterdaten bereit.

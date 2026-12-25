@@ -127,7 +127,134 @@ void main() {
     });
   });
 
+  group('Pflicht-Update', () {
+    test('gilt nach einem Neustart weiter, auch ohne Verbindung', () async {
+      final first = UpdateService(
+        baseUrl: 'https://s',
+        client: _updateClient(forceUpdate: true),
+      );
+      expect((await first.checkForUpdates())?.forceUpdate, isTrue);
+
+      final offline = UpdateService(
+        baseUrl: 'https://s',
+        client: MockClient((_) async => throw http.ClientException('offline')),
+      );
+      expect((await offline.checkForUpdates())?.forceUpdate, isTrue);
+    });
+
+    test('hat Vorrang vor einer übersprungenen Version', () async {
+      final svc = UpdateService(
+        baseUrl: 'https://s',
+        client: _updateClient(forceUpdate: true),
+      );
+      await svc.ignoreUpdate('9.9.9');
+      expect((await svc.checkForUpdates())?.forceUpdate, isTrue);
+    });
+
+    test('endet, wenn der Server es zurücknimmt', () async {
+      await UpdateService(
+        baseUrl: 'https://s',
+        client: _updateClient(forceUpdate: true),
+      ).checkForUpdates();
+      final info = await UpdateService(
+        baseUrl: 'https://s',
+        client: _updateClient(),
+      ).checkForUpdates();
+      expect(info?.forceUpdate, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey('forced_update'), isFalse);
+    });
+
+    test('nach einem App-Update wird sofort neu gefragt', () async {
+      await UpdateService(
+        baseUrl: 'https://s',
+        client: _updateClient(forceUpdate: true),
+      ).checkForUpdates();
+      PackageInfo.setMockInitialValues(
+        appName: 'wachbuch',
+        packageName: 'de.wachbuch.mobile',
+        version: '9.9.9',
+        buildNumber: '99',
+        buildSignature: '',
+      );
+      var calls = 0;
+      final offline = UpdateService(
+        baseUrl: 'https://s',
+        client: MockClient((_) async {
+          calls++;
+          throw http.ClientException('offline');
+        }),
+      );
+      expect(await offline.checkForUpdates(), isNull);
+      expect(calls, 1);
+    });
+  });
+
+  test('Sperrzeit gilt nur für den zuletzt geprüften Server', () async {
+    await UpdateService(baseUrl: 'https://s', client: _updateClient())
+        .checkForUpdates();
+    final other =
+        UpdateService(baseUrl: 'https://anderer', client: _updateClient());
+    expect(await other.checkForUpdates(), isNotNull);
+    expect(await other.checkForUpdates(), isNull);
+  });
+
+  testWidgets('„Später erinnern“ überspringt die Version nicht dauerhaft',
+      (tester) async {
+    final svc = UpdateService(baseUrl: 'https://s', client: _updateClient());
+    Future<void> open() async {
+      await tester.pumpWidget(localizedApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => UpdateDialog(
+                updateInfo: UpdateInfo.fromJson(const {
+                  'has_update': true,
+                  'latest_version': '9.9.9',
+                }),
+                updateService: svc,
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await open();
+    await tester.tap(find.text('Später erinnern'));
+    await tester.pumpAndSettle();
+    expect(prefs.getString('ignored_update_version'), isNull);
+
+    await open();
+    await tester.tap(find.text('Version überspringen'));
+    await tester.pumpAndSettle();
+    expect(prefs.getString('ignored_update_version'), '9.9.9');
+  });
+
   group('UpdateService.openDownloadUrl', () {
+    test('öffnet ohne vorherige Browser-Abfrage', () async {
+      final opened = <Uri>[];
+      final svc = UpdateService(
+        baseUrl: 'https://s',
+        openPage: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      );
+      expect(
+        await svc.openDownloadUrl(
+          _forceInfo(downloadUrl: 'https://example.test/app.apk'),
+        ),
+        isTrue,
+      );
+      expect(opened.single.toString(), 'https://example.test/app.apk');
+    });
+
     test('rejects empty and non-https URLs without a fallback', () async {
       final svc = UpdateService(baseUrl: 'https://s', client: _updateClient());
       expect(await svc.openDownloadUrl(_forceInfo(downloadUrl: null)), isFalse);
@@ -157,7 +284,10 @@ void main() {
                   barrierDismissible: false,
                   builder: (_) => ForcedUpdateDialog(
                     updateInfo: info,
-                    updateService: UpdateService(baseUrl: 'https://s'),
+                    updateService: UpdateService(
+                      baseUrl: 'https://s',
+                      openPage: (_) async => false,
+                    ),
                   ),
                 ),
                 child: const Text('open'),
@@ -174,6 +304,17 @@ void main() {
       await pumpDialog(tester, _forceInfo(downloadUrl: 'https://example.test/app.apk'));
       expect(find.text('Jetzt updaten'), findsOneWidget);
       expect(find.text('Schließen'), findsNothing);
+    });
+
+    testWidgets('zeigt die Adresse, wenn kein Browser startet', (tester) async {
+      await pumpDialog(tester, _forceInfo(downloadUrl: 'https://example.test/app.apk'));
+      await tester.tap(find.text('Jetzt updaten'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('https://example.test/app.apk'), findsOneWidget);
+      await tester.tap(find.text('Schließen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ForcedUpdateDialog), findsOneWidget);
     });
 
     testWidgets('missing download URL is not a dead end', (tester) async {

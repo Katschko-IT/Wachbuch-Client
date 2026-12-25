@@ -21,28 +21,30 @@ void main() {
     expect(contrast(Colors.white, Colors.white), closeTo(1, 0.001));
   });
 
-  group('Tokens Wachbuch Klar 2', () {
+  group('Tokens', () {
     test('Hell- und Dunkelwerte entsprechen dem Web', () {
       const l = WachbuchColors.light;
       const d = WachbuchColors.dark;
-      expect(l.bg, const Color(0xFFF5F7F6));
-      expect(d.bg, const Color(0xFF0D141A));
-      expect(l.brand, const Color(0xFF0E4AA8));
-      expect(d.brand, const Color(0xFF8DB4FF));
-      expect(l.brandDeep, const Color(0xFF0A3A85));
-      expect(d.brandDeep, const Color(0xFFB3CCFF));
-      expect(l.lineStrong, const Color(0xFF6F7D88));
-      expect(d.lineStrong, const Color(0xFF6D7C88));
-      expect(l.info, l.brand);
-      expect(d.info, d.brand);
+      expect(l.bg, const Color(0xFFE9EEE8));
+      expect(d.bg, const Color(0xFF0D151B));
+      expect(l.brand, const Color(0xFF14212B));
+      expect(d.brand, const Color(0xFFE9EEE8));
+      expect(l.brandDeep, const Color(0xFF0A1218));
+      expect(d.brandDeep, const Color(0xFFFFFFFF));
+      expect(l.lineStrong, const Color(0xFF66766F));
+      expect(d.lineStrong, const Color(0xFF7C8E95));
+      expect(l.info, const Color(0xFF0B5563));
+      expect(d.info, const Color(0xFF7CC6CE));
       expect(l.stripeWhite, const Color(0xFFFFFFFF));
-      expect(d.stripeWhite, const Color(0xFFC9D2D8));
-      expect(l.focus, const Color(0xFFF2A900));
+      expect(d.stripeWhite, const Color(0xFFD9D2C2));
+      expect(l.focus, const Color(0xFF1846D6));
     });
 
     for (final entry in {
       'hell': WachbuchColors.light,
       'dunkel': WachbuchColors.dark,
+      'Hochkontrast hell': WachbuchColors.highContrastLight,
+      'Hochkontrast dunkel': WachbuchColors.highContrastDark,
     }.entries) {
       final c = entry.value;
       test('${entry.key}: text/surface ≥ 4,5:1', () {
@@ -52,12 +54,30 @@ void main() {
       });
 
       test('${entry.key}: line-strong/surface ≥ 3:1', () {
-        expect(contrast(c.lineStrong, c.surface), greaterThanOrEqualTo(3));
+        for (final ground in [c.surface, c.bg, c.surfaceSoft, c.dangerSoft]) {
+          expect(contrast(c.lineStrong, ground), greaterThanOrEqualTo(3));
+          expect(contrast(c.focus, ground), greaterThanOrEqualTo(3));
+        }
       });
 
       test('${entry.key}: Aktion und Zustandstexte lesbar', () {
         expect(contrast(c.onPrimary, c.brand), greaterThanOrEqualTo(4.5));
-        expect(contrast(c.brand, c.surface), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.onDanger, c.danger), greaterThanOrEqualTo(4.5));
+        for (final ground in [
+          c.surface,
+          c.bg,
+          c.surfaceSoft,
+          c.accentSoft,
+          c.dangerSoft,
+          c.warningSoft,
+        ]) {
+          expect(contrast(c.brand, ground), greaterThanOrEqualTo(4.5));
+          expect(contrast(c.brandDeep, ground), greaterThanOrEqualTo(4.5));
+          expect(contrast(c.text, ground), greaterThanOrEqualTo(4.5));
+        }
+        expect(contrast(c.muted, c.bg), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.danger, c.surface), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.warningAccent, c.surface), greaterThanOrEqualTo(3));
         for (final tone in WachbuchTone.values) {
           final t = c.tone(tone);
           expect(
@@ -70,9 +90,10 @@ void main() {
     }
 
     test('Radien, Abstände und Touch-Ziel', () {
-      expect(WachbuchTokens.radiusSm, 6);
-      expect(WachbuchTokens.radiusMd, 10);
-      expect(WachbuchTokens.radiusLg, 14);
+      expect(WachbuchTokens.radiusButton, 999);
+      expect(WachbuchTokens.radiusSm, 0);
+      expect(WachbuchTokens.radiusMd, 0);
+      expect(WachbuchTokens.radiusLg, 0);
       expect(
         [
           WachbuchTokens.space1,
@@ -86,6 +107,8 @@ void main() {
         [4, 8, 12, 16, 24, 32, 48],
       );
       expect(WachbuchTokens.touchTarget, greaterThanOrEqualTo(48));
+      expect(WachbuchTokens.mainTarget, greaterThanOrEqualTo(56));
+      expect(WachbuchTokens.targetGap, greaterThanOrEqualTo(8));
       expect(WachbuchTokens.textBody, greaterThanOrEqualTo(14));
     });
   });
@@ -114,14 +137,14 @@ void main() {
     });
 
     test('Tonfarben kommen aus dem jeweiligen Modus', () {
-      expect(WachbuchColors.dark.status('open').accent, const Color(0xFF8DB4FF));
-      expect(WachbuchColors.light.status('open').accent, const Color(0xFF0E4AA8));
+      expect(WachbuchColors.dark.status('open').accent, const Color(0xFF7CC6CE));
+      expect(WachbuchColors.light.status('open').accent, const Color(0xFF0B5563));
       expect(WachbuchColors.light.status('in_progress').accent,
-          const Color(0xFFF2A900));
+          const Color(0xFFB37400));
       expect(WachbuchColors.light.status('in_progress').foreground,
-          const Color(0xFF8A4B00));
+          const Color(0xFF7A4A00));
       expect(WachbuchColors.dark.priority('urgent').background,
-          const Color(0xFF3A1714));
+          const Color(0xFF3A1712));
       expect(WachbuchColors.light.status('waiting').accent,
           WachbuchColors.light.muted);
     });

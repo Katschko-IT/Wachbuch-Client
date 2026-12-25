@@ -174,6 +174,10 @@ class _NoticesScreenState extends State<NoticesScreen> {
       l.noticeKindMpgTraining,
       Icons.school_outlined,
     ),
+    CrewNotice.chatSecurity => (
+      l.noticeKindChatSecurity,
+      Icons.gpp_maybe_outlined,
+    ),
     CrewNotice.systemHealth => (l.noticeKindSystemHealth, Icons.dns_outlined),
     _ => (notice.kind, Icons.notifications_outlined),
   };

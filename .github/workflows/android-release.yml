@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       build_name:
-        description: Semantic version from pubspec.yaml, for example 1.2.0
+        description: Semantic version from pubspec.yaml, for example 1.3.0
         required: true
-        default: 1.2.0
+        default: 1.3.0
       build_number:
         description: Unique and strictly increasing Play version code
         required: true
-        default: "14"
+        default: "15"
 
 permissions:
   contents: read
@@ -27,6 +27,11 @@ jobs:
     env:
       RELEASE_BUILD_NAME: ${{ inputs.build_name }}
       RELEASE_BUILD_NUMBER: ${{ inputs.build_number }}
+      # Push (docs/PUSH.md), nicht geheim. Ohne Werte baut die App ohne Push.
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      FIREBASE_APPLICATION_ID: ${{ vars.FIREBASE_APPLICATION_ID }}
+      FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+      FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,7 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$GITHUB_REF_NAME" != "main" ]; then
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "Store releases must be built from main, got: $GITHUB_REF_NAME" >&2
             exit 1
           fi
@@ -73,6 +78,16 @@ jobs:
         with:
           packages: platform-tools
 
+      # Vor dem Signierschlüssel: Tests und Pakete sehen ihn nie.
+      - name: Verify source and locked dependencies
+        run: |
+          set -euo pipefail
+          flutter pub get
+          git diff --exit-code -- pubspec.lock
+          flutter gen-l10n
+          flutter analyze
+          flutter test
+
       - name: Validate protected signing secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
@@ -107,15 +122,6 @@ jobs:
             echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
             echo "REQUIRE_RELEASE_SIGNING=true"
           } >> "$GITHUB_ENV"
-
-      - name: Verify source and locked dependencies
-        run: |
-          set -euo pipefail
-          flutter pub get
-          git diff --exit-code -- pubspec.lock
-          flutter gen-l10n
-          flutter analyze
-          flutter test
 
       - name: Build signed production AAB
         run: >-
@@ -202,6 +208,8 @@ jobs:
           android.permission.INTERNET
           android.permission.POST_NOTIFICATIONS
           android.permission.VIBRATE
+          android.permission.WAKE_LOCK
+          com.google.android.c2dm.permission.RECEIVE
           ${app_id}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
           PERMISSIONS
             sort -u "$RUNNER_TEMP/expected-permissions.txt" -o "$RUNNER_TEMP/expected-permissions.txt"

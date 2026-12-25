@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wachbuch_mobile/api/client.dart';
+import 'package:wachbuch_mobile/services/crew_reminder_service.dart'
+    show reminderIdFor;
 
 /// Ziel einer Push-Benachrichtigung innerhalb der App.
 ///
@@ -20,6 +22,8 @@ enum MobilePushDestination {
   readingObligations,
   pinboard,
   chat,
+  privateChat,
+  groupChat,
   notices,
 }
 
@@ -33,6 +37,12 @@ abstract class PushTokenProvider {
   String? get platform;
 
   Future<String?> getToken();
+
+  /// Verwirft das Token auf dem Gerät und beim Anbieter (Abmelden, Schalter aus).
+  Future<void> deleteToken();
+
+  /// Unterhaltung, die gerade offen ist: für sie keine Meldung anzeigen.
+  Future<void> setOpenConversation(String? path);
 
   Stream<String> get onTokenRefresh;
 
@@ -50,6 +60,10 @@ class MethodChannelPushTokenProvider implements PushTokenProvider {
         _platformOverride = platformOverride;
 
   static const String channelName = 'de.katschko.staffeta/push';
+
+  /// Offline antworten Google und Apple unter Umständen lange nicht. Ein später
+  /// eintreffendes Token kommt über [onTokenRefresh].
+  static const _tokenTimeout = Duration(seconds: 30);
 
   final MethodChannel _channel;
   final String? _platformOverride;
@@ -92,13 +106,33 @@ class MethodChannelPushTokenProvider implements PushTokenProvider {
     if (platform == null) return null;
     _ensureHandler();
     try {
-      final token = await _channel.invokeMethod<String>('getToken');
+      final token = await _channel
+          .invokeMethod<String>('getToken')
+          .timeout(_tokenTimeout, onTimeout: () => null);
       final trimmed = token?.trim();
       return trimmed == null || trimmed.isEmpty ? null : trimmed;
     } on MissingPluginException {
       return null;
     } on PlatformException {
       return null;
+    }
+  }
+
+  @override
+  Future<void> deleteToken() => _send('deleteToken');
+
+  @override
+  Future<void> setOpenConversation(String? path) =>
+      _send('setOpenConversation', path);
+
+  Future<void> _send(String method, [Object? argument]) async {
+    if (platform == null) return;
+    try {
+      await _channel.invokeMethod<void>(method, argument);
+    } on MissingPluginException {
+      // Ohne Push im Build gibt es nichts zu tun.
+    } on PlatformException {
+      // Best effort: Der Server kennt das Token nach dem Abmelden nicht mehr.
     }
   }
 
@@ -151,6 +185,12 @@ class MobilePushStore {
   static const _platformKey = 'staffeta_push_platform';
   static const _tokenKey = 'staffeta_push_token';
   static const _serverKey = 'staffeta_push_server';
+  static const _registeredAtKey = 'staffeta_push_registered_at';
+
+  /// So oft meldet sich ein unverändertes Gerät neu an. Der Server entfernt
+  /// Geräte auch von sich aus (etwa bei gesperrtem Konto); die App erfährt das
+  /// nicht.
+  static const _renewAfter = Duration(days: 1);
 
   SharedPreferences? _prefs;
 
@@ -192,6 +232,20 @@ class MobilePushStore {
     await prefs.setString(_platformKey, registration.platform);
     await prefs.setString(_tokenKey, registration.token);
     await prefs.setString(_serverKey, registration.serverKey);
+    await prefs.setInt(_registeredAtKey, DateTime.now().millisecondsSinceEpoch);
+  }
+
+  Future<bool> registeredRecently() async {
+    final prefs = await _instance();
+    final age = DateTime.now().millisecondsSinceEpoch -
+        (prefs.getInt(_registeredAtKey) ?? 0);
+    return age >= 0 && age < _renewAfter.inMilliseconds;
+  }
+
+  /// Der nächste Abgleich meldet das Gerät neu an, auch nach einem Neustart.
+  Future<void> expireRegistration() async {
+    final prefs = await _instance();
+    await prefs.remove(_registeredAtKey);
   }
 
   Future<void> clearRegistered() async {
@@ -199,12 +253,14 @@ class MobilePushStore {
     await prefs.remove(_platformKey);
     await prefs.remove(_tokenKey);
     await prefs.remove(_serverKey);
+    await prefs.remove(_registeredAtKey);
   }
 }
 
 /// Synchronisiert das native Push-Token mit `/api/v1/push/geraete/`.
 ///
-/// - Keine Übertragung im Demo-Modus oder bei deaktiviertem Schalter.
+/// - Keine Übertragung im Demo-Modus, bei deaktiviertem Schalter oder ohne
+///   Benachrichtigungserlaubnis; erst mit beidem entsteht überhaupt ein Token.
 /// - Token-Wechsel meldet das alte Token best-effort ab.
 /// - 401/403/404/410 verwerfen die lokale Registrierung.
 /// - Abmelden meldet das gespeicherte Token best-effort ab und löscht es lokal.
@@ -213,33 +269,67 @@ class MobilePushService {
     required this.api,
     required this.provider,
     required this.store,
+    this.notificationsAllowed,
   });
 
   final WachbuchApi api;
   final PushTokenProvider provider;
   final MobilePushStore store;
+
+  /// Erlaubt das System Benachrichtigungen? Ohne Angabe gilt „ja“.
+  final Future<bool> Function()? notificationsAllowed;
   bool _syncing = false;
 
   String get _serverKey {
     final root = api.baseUrl.endsWith('/')
         ? api.baseUrl.substring(0, api.baseUrl.length - 1)
         : api.baseUrl;
-    return root;
+    // An das Konto gebunden: Nach einem Kontowechsel auf demselben Server muss
+    // das unveränderte Geräte-Token für das neue Konto registriert werden.
+    return '$root|${reminderIdFor(api.token ?? '')}';
   }
+
+  Future<void>? _running;
 
   Future<void> sync({String appVersion = ''}) async {
     if (_syncing) return;
+    await (_running = _sync(appVersion));
+  }
+
+  /// Nach einem Passwortwechsel: Der Server hat Push auf allen Geräten beendet,
+  /// auch auf diesem. Ohne neue Anmeldung blieben Meldungen still aus.
+  Future<void> registerAgain({String appVersion = ''}) async {
+    try {
+      // Ein laufender Abgleich kann noch vor dem Wechsel angemeldet haben.
+      await _running;
+    } catch (_) {
+      // Darum kümmert sich, wer ihn gestartet hat.
+    }
+    // Scheitert der Abgleich, holt ihn die Rückkehr in die App nach.
+    await store.expireRegistration();
+    await sync(appVersion: appVersion);
+  }
+
+  Future<void> _sync(String appVersion) async {
     _syncing = true;
     try {
       final enabled = await store.readEnabled();
       if (!enabled) return;
       final platform = provider.platform;
       if (platform != 'ios' && platform != 'android') return;
+      if (await notificationsAllowed?.call() == false) {
+        // Erlaubnis entzogen: nichts mehr an Google oder Apple schicken.
+        if (await store.readRegistered() != null) await unregisterOnLogout();
+        return;
+      }
       final token = (await provider.getToken())?.trim();
       if (token == null || token.isEmpty) return;
+      // Währenddessen abgeschaltet oder abgemeldet.
+      if (api.sessionEnded || !await store.readEnabled()) return;
 
       final existing = await store.readRegistered();
       if (existing != null &&
+          await store.registeredRecently() &&
           existing.serverKey == _serverKey &&
           existing.platform == platform &&
           existing.token == token) {
@@ -258,12 +348,24 @@ class MobilePushService {
         }
       }
 
+      // Während der Abfrage abgemeldet: das Gerät nicht mehr anmelden.
+      if (api.sessionEnded) return;
       try {
         await api.registerPushDevice(
           platform: platform!,
           token: token,
           appVersion: appVersion,
         );
+        // Währenddessen abgeschaltet oder abgemeldet: Diese Anmeldung kannte
+        // `unregisterOnLogout` noch nicht.
+        if (api.sessionEnded || !await store.readEnabled()) {
+          try {
+            await api.unregisterPushDevice(platform: platform, token: token);
+          } catch (_) {
+            // Lokal bleibt nichts gespeichert; das Token ist schon gelöscht.
+          }
+          return;
+        }
         await store.writeRegistered(
           PushRegistration(
             platform: platform,
@@ -307,6 +409,22 @@ class MobilePushService {
       }
     }
     await store.clearRegistered();
+    await provider.deleteToken();
+  }
+
+  static final _privateChatPath = RegExp(r'^/chat/privat/(?:(\d{1,15})/?)?$');
+  static final _groupChatPath = RegExp(r'^/chat/gruppe/(?:(\d{1,15})/?)?$');
+
+  /// Nummer der Unterhaltung, wenn [url] auf einen Einzel- oder Gruppenchat zeigt.
+  static int? conversationId(String? url) {
+    final pattern = switch (resolveRoute(url)) {
+      MobilePushDestination.privateChat => _privateChatPath,
+      MobilePushDestination.groupChat => _groupChatPath,
+      _ => null,
+    };
+    if (pattern == null) return null;
+    final path = Uri.parse(url!.trim()).path;
+    return int.tryParse(pattern.firstMatch(path)?.group(1) ?? '');
   }
 
   /// Ordnet einen relativen Server-Pfad sicher einem App-Ziel zu.
@@ -334,7 +452,11 @@ class MobilePushService {
       return MobilePushDestination.readingObligations;
     }
     if (path.startsWith('/pinnwand')) return MobilePushDestination.pinboard;
-    if (path.startsWith('/chat')) return MobilePushDestination.chat;
+    if (_privateChatPath.hasMatch(path)) {
+      return MobilePushDestination.privateChat;
+    }
+    if (_groupChatPath.hasMatch(path)) return MobilePushDestination.groupChat;
+    if (path == '/chat' || path == '/chat/') return MobilePushDestination.chat;
     if (path.startsWith('/benachrichtigungen')) {
       return MobilePushDestination.notices;
     }

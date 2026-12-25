@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'app_theme.dart';
 import 'design_tokens.dart';
 
-/// Hochkontrast-Varianten von Wachbuch Klar 2 (Systemeinstellung
+/// Hochkontrast-Varianten (Systemeinstellung
 /// „Kontrast erhöhen“): Schwarz/Weiß, kräftige Ränder, größere Schrift.
-/// Zustandsfarben (danger/warning/success) bleiben aus den Tokens.
+/// Zustandsfarben (danger/warning/success) bleiben aus den Tokens, Formen und
+/// Maße ebenso.
 class HighContrastTheme {
   HighContrastTheme._();
 
@@ -41,23 +42,9 @@ class HighContrastTheme {
           fontSize: WachbuchTokens.textHeadline + 4,
         ),
       ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size(64, WachbuchTokens.touchTarget),
-          elevation: 0,
-          backgroundColor: c.brand,
-          foregroundColor: c.onPrimary,
-          textStyle: const TextStyle(
-            fontFamily: WachbuchTokens.fontFamily,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(WachbuchTokens.touchTarget),
-          foregroundColor: c.text,
-          side: strongBorder,
+        style: base.outlinedButtonTheme.style?.copyWith(
+          side: wachbuchPillSide(c, strongBorder),
         ),
       ),
       cardTheme: base.cardTheme.copyWith(
@@ -66,13 +53,9 @@ class HighContrastTheme {
           side: BorderSide(color: c.text),
         ),
       ),
+      // Nicht umgekehrt: Der Rand der Symbolknöpfe wäre auf Schwarz unsichtbar.
       appBarTheme: base.appBarTheme.copyWith(
-        backgroundColor: c.text,
-        foregroundColor: c.surface,
-        titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(
-          color: c.surface,
-        ),
-        shape: const Border(),
+        shape: Border(bottom: strongBorder),
       ),
     );
   }

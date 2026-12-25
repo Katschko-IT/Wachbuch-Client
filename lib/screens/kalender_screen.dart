@@ -7,6 +7,7 @@ import 'package:wachbuch_mobile/models/kalender_entry.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/free_text_boundary_hint.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import '../ui/pills.dart';
 
 class KalenderScreen extends StatefulWidget {
   const KalenderScreen({super.key, required this.api, this.canCreate = false});
@@ -85,7 +86,7 @@ class _KalenderScreenState extends State<KalenderScreen> {
               key: const Key('kalender-create'),
               onPressed: _openCreate,
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context)!.kalenderCreate),
+              label: FabLabel(AppLocalizations.of(context)!.kalenderCreate),
             )
           : null,
       body: Align(

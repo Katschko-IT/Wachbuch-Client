@@ -5,15 +5,15 @@ import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/theme/high_contrast_theme.dart';
 
 void main() {
-  test('helles Theme folgt Wachbuch Klar 2', () {
+  test('helles Theme folgt den Web-Tokens', () {
     final theme = buildWachbuchTheme(Brightness.light);
 
     expect(theme.useMaterial3, isTrue);
-    expect(theme.colorScheme.primary, const Color(0xFF0E4AA8));
+    expect(theme.colorScheme.primary, const Color(0xFF14212B));
     expect(theme.colorScheme.onPrimary, const Color(0xFFFFFFFF));
-    expect(theme.colorScheme.primaryContainer, const Color(0xFFE3ECFA));
+    expect(theme.colorScheme.primaryContainer, const Color(0xFFE1E8E3));
     expect(theme.colorScheme.onSurface, const Color(0xFF14212B));
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F7F6));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFFE9EEE8));
     expect(theme.cardTheme.color, const Color(0xFFFFFFFF));
     expect(theme.textTheme.bodySmall?.fontSize, greaterThanOrEqualTo(14));
     expect(theme.textTheme.labelMedium?.fontSize, greaterThanOrEqualTo(14));
@@ -22,10 +22,10 @@ void main() {
   test('dunkles Theme nutzt die Nachtdienst-Werte', () {
     final theme = buildWachbuchTheme(Brightness.dark);
 
-    expect(theme.colorScheme.primary, const Color(0xFF8DB4FF));
-    expect(theme.colorScheme.onPrimary, const Color(0xFF0A1A33));
-    expect(theme.scaffoldBackgroundColor, const Color(0xFF0D141A));
-    expect(theme.cardTheme.color, const Color(0xFF151E26));
+    expect(theme.colorScheme.primary, const Color(0xFFE9EEE8));
+    expect(theme.colorScheme.onPrimary, const Color(0xFF14212B));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFF0D151B));
+    expect(theme.cardTheme.color, const Color(0xFF14212B));
     expect(theme.colorScheme.surface.a, 1.0);
   });
 
@@ -38,7 +38,7 @@ void main() {
       buildWachbuchTheme(Brightness.dark).colorScheme.error,
       WachbuchColors.dark.danger,
     );
-    expect(WachbuchColors.light.danger, const Color(0xFFB81D18));
+    expect(WachbuchColors.light.danger, const Color(0xFFA3231B));
   });
 
   test('ThemeExtension WachbuchColors ist in allen Themes vorhanden', () {
@@ -127,7 +127,7 @@ void main() {
     expect(dark.colorScheme.onSurface, const Color(0xFFFFFFFF));
     expect(
       light.elevatedButtonTheme.style?.minimumSize?.resolve({})?.height,
-      WachbuchTokens.touchTarget,
+      WachbuchTokens.mainTarget,
     );
   });
 }

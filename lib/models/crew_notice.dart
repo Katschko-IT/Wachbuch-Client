@@ -54,11 +54,13 @@ class CrewNotice {
   static const mpgTrainingMissing = 'mpg_training_missing';
   static const deadlineDue = 'deadline_due';
   static const sopDue = 'sop_due';
+  static const chatSecurity = 'chat_security';
 
   /// Arten, die App 1.2 kennt (`UserNotification.Kind` des Servers 0.28):
   /// Fahrzeugfreigabe, Kaffeekasse, technische Hinweise (nur Master-Admins),
   /// fehlende MPG-Einweisung, Fristen-Erinnerungen samt Wochenübersicht und
-  /// Lesefristen von Dienstanweisungen. Die App fragt mit `?kinds=` genau
+  /// Lesefristen von Dienstanweisungen; ab App 1.3 auch ersetzte Chat-Schlüssel
+  /// und neue Gruppenmitglieder. Die App fragt mit `?kinds=` genau
   /// diese ab; nur sie erscheinen als Benachrichtigung und werden einzeln als
   /// gelesen gemeldet. Arten späterer Server bleiben unberührt: kein Text auf
   /// dem Sperrbildschirm, dessen Inhalt die App nicht kennt, und kein
@@ -70,6 +72,7 @@ class CrewNotice {
     mpgTrainingMissing,
     deadlineDue,
     sopDue,
+    chatSecurity,
   };
 
   /// Arten, deren Text eine Person nennen kann (z. B. wer ohne gültige
@@ -77,7 +80,7 @@ class CrewNotice {
   /// auf dem Gerät – also womöglich auf dem Sperrbildschirm – erscheint dafür
   /// nur ein neutraler Text; den vollen Text zeigt der Posteingang
   /// „Hinweise“ in der App.
-  static const personalDetailKinds = {mpgTrainingMissing};
+  static const personalDetailKinds = {mpgTrainingMissing, chatSecurity};
 
   /// Wert für `?kinds=` (kommagetrennt, feste Reihenfolge).
   static String get kindsQuery => shownKinds.join(',');

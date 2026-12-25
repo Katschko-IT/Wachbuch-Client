@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -14,9 +16,19 @@ class FakeScheduler implements ReminderScheduler {
   final channels = <int, ReminderChannel>{};
   final cancelled = <int>[];
   var permissionRequests = 0;
+  var allowed = true;
+  var showSucceeds = true;
+  Future<void> Function()? onPermission;
+  Future<void> Function()? onSchedule;
 
   @override
-  Future<void> requestPermission() async => permissionRequests++;
+  Future<void> requestPermission() async {
+    permissionRequests++;
+    await onPermission?.call();
+  }
+
+  @override
+  Future<bool> notificationsAllowed() async => allowed;
 
   @override
   Future<void> schedule({
@@ -24,19 +36,23 @@ class FakeScheduler implements ReminderScheduler {
     required String title,
     required String body,
     required DateTime at,
-  }) async =>
-      scheduled[id] = at;
+  }) async {
+    scheduled[id] = at;
+    await onSchedule?.call();
+  }
 
   @override
-  Future<void> show({
+  Future<bool> show({
     required int id,
     required String title,
     required String body,
     ReminderChannel channel = ReminderChannel.vehicleRelease,
   }) async {
+    if (!showSucceeds) return false;
     shown[id] = title;
     bodies[id] = body;
     channels[id] = channel;
+    return true;
   }
 
   @override
@@ -194,6 +210,113 @@ void main() {
     expect(scheduler.shown, isEmpty);
   });
 
+  Map<String, dynamic> readyNotice(String key) => {
+        'id': 7,
+        'kind': 'vehicle_ready',
+        'key': key,
+        'title': 'RTW 2',
+        'body': 'x',
+        'read': false,
+      };
+
+  test('ohne Erlaubnis bleibt der Hinweis ungelesen und erscheint später',
+      () async {
+    scheduler.allowed = false;
+    server.notices = [readyNotice('vehicle_ready:2:p')];
+    await service().sync();
+    expect(scheduler.shown, isEmpty);
+    expect(server.readIds, isEmpty);
+
+    scheduler.allowed = true;
+    await service().sync();
+    expect(scheduler.shown, hasLength(1));
+    expect(server.readIds, [7]);
+  });
+
+  test('ohne Erlaubnis gilt eine geplante Erinnerung nicht als gezeigt',
+      () async {
+    await ReminderStore(namespace: 'test').writeScheduled({
+      'vehicle_ready:2:q': now.subtract(const Duration(minutes: 1)),
+    });
+    scheduler.allowed = false;
+    server.locks = [lock('vehicle_ready:3:q', now.add(const Duration(minutes: 5)))];
+    server.notices = [readyNotice('vehicle_ready:2:q')];
+    await service().sync();
+    expect(scheduler.scheduled, isEmpty);
+    expect(server.readIds, isEmpty);
+
+    scheduler.allowed = true;
+    await service().sync();
+    expect(scheduler.scheduled, hasLength(1));
+    expect(scheduler.shown, hasLength(1));
+    expect(server.readIds, [7]);
+  });
+
+  test('fehlgeschlagene Anzeige meldet den Hinweis nicht als gelesen', () async {
+    scheduler.showSucceeds = false;
+    server.notices = [readyNotice('vehicle_ready:2:r')];
+    await service().sync();
+    expect(server.readIds, isEmpty);
+
+    scheduler.showSucceeds = true;
+    await service().sync();
+    expect(server.readIds, [7]);
+  });
+
+  group('LocalNotificationScheduler', () {
+    const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+    for (final enabled in [true, false]) {
+      test('fragt die Android-Erlaubnis ab ($enabled)', () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        AndroidFlutterLocalNotificationsPlugin.registerWith();
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(
+          channel,
+          (call) async => switch (call.method) {
+            'initialize' => true,
+            'areNotificationsEnabled' => enabled,
+            _ => null,
+          },
+        );
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+        expect(
+          await LocalNotificationScheduler().notificationsAllowed(),
+          enabled,
+        );
+      });
+    }
+  });
+
+  test('Abmelden während des Abgleichs lässt keine Erinnerung zurück', () async {
+    server.locks = [lock('vehicle_ready:2:z', now.add(const Duration(minutes: 12)))];
+    server.notices = [
+      {'id': 7, 'kind': 'vehicle_ready', 'key': 'vehicle_ready:3:z', 'title': 'RTW 3', 'body': 'x', 'read': false},
+    ];
+    // Abmelden beendet die Sitzung und räumt auf, bevor die Antwort da ist.
+    final early = service();
+    scheduler.onPermission = () async {
+      early.api.endSession();
+      await early.clear();
+    };
+    await early.sync();
+    expect(scheduler.scheduled, isEmpty);
+
+    // Dasselbe, während gerade geplant wird.
+    final late = service();
+    scheduler.onPermission = null;
+    scheduler.onSchedule = () async {
+      late.api.endSession();
+      await late.clear();
+    };
+    await late.sync();
+    expect(scheduler.scheduled, isEmpty);
+    expect(await late.store.readScheduled(), isEmpty);
+    expect(scheduler.shown, isEmpty);
+    expect(server.readIds, isEmpty);
+  });
+
   test('older servers without the endpoint are handled quietly', () async {
     server.statusForLocks = 404;
     await service().sync();
@@ -257,6 +380,7 @@ void main() {
       'mpg_training_missing',
       'deadline_due',
       'sop_due',
+      'chat_security',
     });
   });
 

@@ -53,6 +53,112 @@ void main() {
     );
   });
 
+  test('only the direct flavor may install updates itself', () async {
+    const permission = 'android.permission.REQUEST_INSTALL_PACKAGES';
+    final src = Directory('android/app/src');
+    final withPermission = [
+      for (final file in src.listSync(recursive: true).whereType<File>())
+        if (file.path.endsWith('AndroidManifest.xml') &&
+            file.readAsStringSync().contains(permission))
+          file.path,
+    ];
+    expect(withPermission, ['android/app/src/direct/AndroidManifest.xml']);
+
+    final gradle = await File('android/app/build.gradle.kts').readAsString();
+    expect(gradle, contains('create("direct")'));
+    final release = await File(
+      '.github/workflows/android-direct-release.yml',
+    ).readAsString();
+    expect(release, contains('environment: android-direct'));
+    expect(release, contains('refs/heads/main'));
+    expect(release, contains('scripts/verify-direct-apk.sh'));
+    expect(release, isNot(contains('pull_request')));
+  });
+
+  test('Push: Firebase nur auf Abruf, ohne Analytics und ohne Werte im Repo', () async {
+    final manifest = await File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsString();
+    final gradle = await File('android/app/build.gradle.kts').readAsString();
+    final settings = await File('android/settings.gradle.kts').readAsString();
+
+    expect(
+      manifest,
+      matches(RegExp(r'FirebaseInitProvider"[^>]*tools:node="remove"')),
+    );
+    expect(
+      manifest,
+      matches(RegExp(r'\.PushMessagingService"\s+android:exported="false"')),
+    );
+    expect(
+      manifest,
+      matches(
+        RegExp(r'firebase_messaging_auto_init_enabled"\s+android:value="false"'),
+      ),
+    );
+    for (final file in [gradle, settings]) {
+      expect(file, isNot(contains('com.google.gms')));
+      expect(file, isNot(contains(':firebase-analytics')));
+    }
+    expect(File('android/app/google-services.json').existsSync(), isFalse);
+
+    // Beide Release-Builds bekommen dieselben vier Werte aus den Variablen.
+    for (final name in [
+      'FIREBASE_PROJECT_ID',
+      'FIREBASE_APPLICATION_ID',
+      'FIREBASE_API_KEY',
+      'FIREBASE_SENDER_ID',
+    ]) {
+      expect(gradle, contains('"$name"'));
+      for (final workflow in ['android-release', 'android-direct-release']) {
+        expect(
+          File('.github/workflows/$workflow.yml').readAsStringSync(),
+          contains('$name: \${{ vars.$name }}'),
+        );
+      }
+    }
+  });
+
+  test('Chat-Medien: Systemauswahl statt Rechten auf die Mediathek', () async {
+    final src = Directory('android/app/src');
+    for (final file in src.listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('AndroidManifest.xml')) continue;
+      final manifest = file.readAsStringSync();
+      for (final permission in ['READ_MEDIA', 'EXTERNAL_STORAGE', 'RECORD_AUDIO']) {
+        expect(manifest, isNot(contains(permission)), reason: file.path);
+      }
+    }
+    // Beide Seiten hören auf denselben Kanal, und Xcode kennt die Datei.
+    const channel = '"de.katschko.staffeta/media"';
+    final kotlin = File(
+      'android/app/src/main/kotlin/de/wachbuch/wachbuch_mobile/ChatMedia.kt',
+    );
+    expect(await kotlin.readAsString(), contains(channel));
+    expect(await File('ios/Runner/ChatMedia.swift').readAsString(), contains(channel));
+    expect(
+      await File('ios/Runner.xcodeproj/project.pbxproj').readAsString(),
+      contains('ChatMedia.swift in Sources */,'),
+    );
+  });
+
+  test('Push: iOS-Berechtigung in allen drei Konfigurationen', () async {
+    final entitlements = await File(
+      'ios/Runner/Runner.entitlements',
+    ).readAsString();
+    final project = await File(
+      'ios/Runner.xcodeproj/project.pbxproj',
+    ).readAsString();
+    expect(entitlements, contains('<key>aps-environment</key>'));
+    expect(
+      'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;'
+          .allMatches(project)
+          .length,
+      3,
+    );
+    expect(File('ios/Podfile').existsSync() &&
+        File('ios/Podfile').readAsStringSync().contains('Firebase'), isFalse);
+  });
+
   test('iOS registers production identity and privacy usage descriptions', () async {
     final plist = await File('ios/Runner/Info.plist').readAsString();
     final project = await File(
@@ -63,13 +169,15 @@ void main() {
     expect(plist, contains('<string>wachbuch</string>'));
     expect(plist, contains('<key>NSCameraUsageDescription</key>'));
     expect(plist, contains('Mängelfotos'));
+    expect(plist, contains('<key>NSMicrophoneUsageDescription</key>'));
     // Seit 1.2: QR-Code an Fahrzeug oder Gerät (Bezug eines Mangels).
     expect(plist, contains('QR-Codes an einem Fahrzeug oder Gerät'));
     expect(plist, contains('<key>NSPhotoLibraryUsageDescription</key>'));
     expect(plist, contains('<key>NSLocalNetworkUsageDescription</key>'));
     expect(plist, contains('<key>NSLocationWhenInUseUsageDescription</key>'));
     expect(plist, contains('Sonnenaufgang und Sonnenuntergang'));
-    expect(plist, contains('<key>ITSAppUsesNonExemptEncryption</key>'));
+    // Eigene Ende-zu-Ende-Verschlüsselung: App Store Connect fragt bei jedem Upload.
+    expect(plist, isNot(contains('ITSAppUsesNonExemptEncryption')));
     expect(
       project,
       contains('PRODUCT_BUNDLE_IDENTIFIER = de.wachbuch.wachbuchMobile;'),
@@ -86,18 +194,26 @@ void main() {
     ).readAsString();
     final iosCi = await File('.github/workflows/ios.yml').readAsString();
 
-    expect(pubspec, contains('version: 1.2.0+14'));
+    expect(pubspec, contains('version: 1.3.0+15'));
     expect(pubspec, contains('sdk: ^3.12.0'));
-    expect(androidRelease, contains('default: 1.2.0'));
-    expect(androidRelease, contains('default: "14"'));
+    expect(androidRelease, contains('default: 1.3.0'));
+    expect(androidRelease, contains('default: "15"'));
     expect(androidRelease, contains('test -f docs/STORE-RELEASE-1.2.md'));
     expect(androidRelease, contains('target_sdk'));
     expect(androidRelease, contains('-ge 36'));
     expect(androidRelease, contains('Store releases must be built from main'));
+    // Ein Tag namens „main“ genügt nicht, und Tests laufen ohne Schlüssel.
+    for (final workflow in [androidRelease, testflight]) {
+      expect(workflow, contains(r'"$GITHUB_REF" != "refs/heads/main"'));
+      expect(
+        workflow.indexOf('flutter test'),
+        lessThan(workflow.indexOf('secrets.')),
+      );
+    }
     expect(androidRelease, contains('git diff --exit-code -- pubspec.lock'));
 
-    expect(testflight, contains('default: 1.2.0'));
-    expect(testflight, contains('default: "14"'));
+    expect(testflight, contains('default: 1.3.0'));
+    expect(testflight, contains('default: "15"'));
     expect(testflight, contains('test -f docs/STORE-RELEASE-1.2.md'));
     expect(testflight, contains('Xcode 26 or later'));
     expect(testflight, contains('iOS 26 SDK or later'));

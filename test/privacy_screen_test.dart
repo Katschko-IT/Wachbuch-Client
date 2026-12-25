@@ -27,12 +27,15 @@ void main() {
     );
     expect(find.textContaining('Gelesen-Status persönlicher Hinweise'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('Bilder und Videos im Chat'), 300);
+    expect(find.textContaining('entfernt Aufnahmeort und Kameradaten'), findsOneWidget);
+
     await tester.scrollUntilVisible(
       find.byKey(const Key('open-privacy-policy')),
       300,
     );
     expect(find.byKey(const Key('open-privacy-policy')), findsOneWidget);
-    expect(find.textContaining('PRIVACY-POLICY.md'), findsOneWidget);
+    expect(find.textContaining('app.katschko.de/staffeta/datenschutz'), findsOneWidget);
   });
 
   testWidgets('privacy policy renders English store copy and public link', (
@@ -59,6 +62,9 @@ void main() {
       300,
     );
     expect(find.textContaining('read status of personal notices'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Photos and videos in chat'), 300);
+    expect(find.textContaining('removes the location and camera data'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.byKey(const Key('open-privacy-policy')),

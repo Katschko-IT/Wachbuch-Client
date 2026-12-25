@@ -9,6 +9,7 @@ import 'package:wachbuch_mobile/ui/date_time_text.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/free_text_boundary_hint.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import '../ui/pills.dart';
 
 /// Checklisten-Lauf mit Ergebnis je Prüfpunkt (Server ab 0.28).
 ///
@@ -95,6 +96,7 @@ class _ChecklistRunScreenState extends State<ChecklistRunScreen> {
       final load = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
           title: Text(l.checklistDraftReloadTitle),
           content: Text(l.checklistDraftReloadMessage),
           actions: [
@@ -273,6 +275,7 @@ class _ChecklistRunScreenState extends State<ChecklistRunScreen> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        actionsOverflowButtonSpacing: WachbuchTokens.targetGap,
         title: Text(l.checklistDiscardTitle),
         content: Text(l.checklistDiscardMessage),
         actions: [
@@ -589,7 +592,10 @@ class _ItemCard extends StatelessWidget {
                 for (final option in ChecklistItemStatus.values)
                   ChoiceChip(
                     key: Key('run-status-$id-$option'),
-                    label: Text(checklistStatusLabel(l, option)),
+                    label: PillLabel(
+                      checklistStatusLabel(l, option),
+                      selected: status == option,
+                    ),
                     selected: status == option,
                     onSelected: enabled ? (_) => onStatus(option) : null,
                   ),

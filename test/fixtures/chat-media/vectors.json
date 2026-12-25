@@ -1,0 +1,45 @@
+{
+  "description": "Prüfwerte zu ADR-0003 (AES-256-GCM, AAD, Tag am Ende), unabhängig erzeugt mit Python 'cryptography'. Klartext-Byte i = (i*31+7) mod 256. Binärwerte base64url ohne Auffüllzeichen.",
+  "aad": "staffeta-chat-media-v1",
+  "files": [
+    {
+      "name": "leer",
+      "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "nonce": "AAAAAAAAAAAAAAAA",
+      "plaintext_length": 0,
+      "plaintext_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ciphertext_sha256": "d0746ea71d0282e84b4f7937b39f2d36e87de063179a5e7015ad441234578c40",
+      "tag": "Xr8XeXohUd9GTwO7OJ_dzQ",
+      "ciphertext": "Xr8XeXohUd9GTwO7OJ_dzQ"
+    },
+    {
+      "name": "ein Block",
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "nonce": "AAECAwQFBgcICQoL",
+      "plaintext_length": 16,
+      "plaintext_sha256": "f087c7ff57988205ab8885ecbfca8a77c96e91b213bdaba91143fbcd62997713",
+      "ciphertext_sha256": "ed55e3eb46ba87b95a5d0acdffe293075d12899949d052aa241737a38a121a2d",
+      "tag": "rKdbzSHB1q5YpF2J2X9KUw",
+      "ciphertext": "QCSTf0ZHA_tyX6rXynPBtaynW80hwdauWKRdidl_SlM"
+    },
+    {
+      "name": "angebrochener Block",
+      "key": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+      "nonce": "ZGVmZ2hpamtsbW5v",
+      "plaintext_length": 1000,
+      "plaintext_sha256": "5097e7d587352f5097062ae679f37bda5802d9f875aba14c8cb4d1a188ada179",
+      "ciphertext_sha256": "9f98c8d6c8af749afddb1ac802b35fbccfc62c087fc5d68b531bf873739351ef",
+      "tag": "arcnmXf_2MWDdz_TIcQmIw"
+    },
+    {
+      "name": "mehrere KiB",
+      "key": "LHDhK3oGRvkiefQnx7OOczTY5Tic_xZ6HcMOc_gmtoM",
+      "nonce": "eDd7UldXtJRCf4kB",
+      "plaintext_length": 4099,
+      "plaintext_sha256": "c8f9533a174e0066d1c828b946fd122d0e3b13d61b011dcf3a29964e3162acc6",
+      "ciphertext_sha256": "10ba59e6034019b1ff72c1c737f2ba53231bede6af4b1e8da72619664b7184af",
+      "tag": "kAvZb_K7BW-olsRc-FFFBA"
+    }
+  ],
+  "message": "{\"staffeta\":1,\"text\":\"Neue Trage – Halterung\",\"media\":[{\"id\":\"3f2b8c1e-5a47-4d0e-9b61-0c7d2e9fa318\",\"kind\":\"image\",\"mime\":\"image/jpeg\",\"size\":183000,\"width\":1280,\"height\":960,\"duration_ms\":null,\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"nonce\":\"AAECAwQFBgcICQoL\",\"sha256\":\"c258a1fc5dc54ab127506aea403f23939357b4bf79879d480720889b09fd3092\"}]}"
+}

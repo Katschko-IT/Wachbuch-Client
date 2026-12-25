@@ -54,7 +54,7 @@ class Checklist {
       completed:
           json['completed'] == true ||
           json['is_completed'] == true ||
-          (!overdue && _completedInCurrentCycle(completedAt, interval)),
+          (!overdue && _completedForNow(completedAt, interval, dueNext)),
       completedAt: completedAt,
       completedBy: (json['last_completed_by'] ?? '').toString().trim(),
       interval: interval,
@@ -466,6 +466,21 @@ List<ChecklistItem> _readItemDetails(List<dynamic> value) {
         : (a.serverId ?? 0).compareTo(b.serverId ?? 0);
   });
   return List.unmodifiable(items);
+}
+
+/// `due_next` des Servers hat Vorrang: Nach einem verspäteten Lauf liegt die
+/// nächste Fälligkeit früher als ein voller Turnus. Nur ohne `due_next` zählt
+/// die Kalenderrechnung.
+bool _completedForNow(
+  DateTime? completedAt,
+  String interval,
+  DateTime? dueNext,
+) {
+  if (dueNext == null) return _completedInCurrentCycle(completedAt, interval);
+  if (completedAt == null) return false;
+  final now = DateTime.now();
+  final dueDay = DateTime(dueNext.year, dueNext.month, dueNext.day);
+  return dueDay.isAfter(DateTime(now.year, now.month, now.day));
 }
 
 /// Erledigt, wenn der letzte Abschluss in den laufenden Turnus fällt

@@ -184,7 +184,7 @@ Erwartete Usage Descriptions:
 - Fotomediathek: ausdrücklich ausgewähltes Mängelfoto
 - Standort When In Use: lokale Sonnenaufgang/-untergang-Berechnung
 
-`ITSAppUsesNonExemptEncryption=false` bleibt gesetzt, solange die App nur reguläre Betriebssystem-/HTTPS-Verschlüsselung im beschriebenen Umfang nutzt und keine eigene exportkontrollpflichtige Kryptofunktion hinzukommt.
+Seit 1.3 überholt, siehe [IOS-TESTFLIGHT.md](IOS-TESTFLIGHT.md#verschlüsselung-exportangabe). Für 1.0 galt: `ITSAppUsesNonExemptEncryption=false` bleibt gesetzt, solange die App nur reguläre Betriebssystem-/HTTPS-Verschlüsselung im beschriebenen Umfang nutzt und keine eigene exportkontrollpflichtige Kryptofunktion hinzukommt.
 
 ## 9. Datenschutz-/Privacy-Manifest-Gate
 

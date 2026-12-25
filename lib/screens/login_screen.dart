@@ -3,9 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:wachbuch_mobile/api/client.dart';
 import 'package:wachbuch_mobile/auth/session_store.dart';
 import 'package:wachbuch_mobile/demo/demo_api.dart';
+import 'package:wachbuch_mobile/demo/demo_profiles.dart';
 import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/ui/error_banner.dart';
 import 'package:wachbuch_mobile/ui/layout.dart';
+import 'package:wachbuch_mobile/ui/server_page.dart';
+import '../theme/design_tokens.dart';
 
 /// Second screen: username + password against the chosen server.
 class LoginScreen extends StatefulWidget {
@@ -17,6 +20,7 @@ class LoginScreen extends StatefulWidget {
     required this.onChangeServer,
     this.notice,
     this.apiFactory = demoAwareApiFactory,
+    this.openPage = openServerPageExternally,
   });
 
   final SessionStore store;
@@ -30,6 +34,7 @@ class LoginScreen extends StatefulWidget {
   onLoggedIn;
   final Future<void> Function() onChangeServer;
   final WachbuchApiFactory apiFactory;
+  final ServerPageOpener openPage;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -98,6 +103,8 @@ class _LoginScreenState extends State<LoginScreen> {
         token = auth.value;
         expiresAt = auth.expiresAt;
       }
+      // Inzwischen hat ein bestätigter Link Server oder Konto gewechselt.
+      if (!mounted) return;
       TextInput.finishAutofillContext(shouldSave: true);
       _passCtrl.clear();
       _tokenCtrl.clear();
@@ -124,6 +131,21 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       api?.close();
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Zurücksetzen geht nur auf der Webseite des Servers; die App selbst nimmt
+  /// keine Einmalpasswörter an.
+  Future<void> _openPasswordReset() async {
+    final l = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final uri = Uri.tryParse(
+      '${widget.serverUrl.replaceFirst(RegExp(r'/+$'), '')}'
+      '/anmelden/passwort-vergessen/',
+    );
+    final opened = uri != null && await widget.openPage(uri);
+    if (!opened) {
+      messenger.showSnackBar(SnackBar(content: Text(l.sopOpenFailed)));
     }
   }
 
@@ -206,14 +228,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           labelText: l.loginPassword,
                           border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            tooltip: _obscure ? l.loginShow : l.loginHide,
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                            icon: Icon(
-                              _obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                          suffixIcon: Padding(
+                            padding: const EdgeInsets.only(right: WachbuchTokens.space1),
+                            child: IconButton(
+                              tooltip: _obscure ? l.loginShow : l.loginHide,
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
                             ),
                           ),
                         ),
@@ -255,6 +280,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         _useTokenPaste ? l.loginUseCredentials : l.loginUseToken,
                       ),
                     ),
+                    if (!DemoService.isDemoUrl(widget.serverUrl)) ...[
+                      const SizedBox(height: WachbuchTokens.targetGap),
+                      TextButton(
+                        onPressed: _busy ? null : _openPasswordReset,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        child: Text(l.loginForgotPassword),
+                      ),
+                    ],
                   ],
                 ),
               ),

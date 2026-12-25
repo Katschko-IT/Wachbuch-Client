@@ -65,6 +65,16 @@ class OfflineCachePolicy {
     return role == null || role.isEmpty ? null : role;
   }
 
+  /// Benutzer und Wache aus einer `/me/`-Antwort, `null` ohne Mitgliedschaft.
+  static String? identityOf(Map<String, dynamic>? me) {
+    final membership = me?['membership'];
+    if (membership is! Map) return null;
+    final user = me?['user'];
+    final station = membership['station'];
+    return '${user is Map ? user['id'] : null}|'
+        '${station is Map ? station['id'] : null}';
+  }
+
   static Map<String, dynamic> wrap(Map<String, dynamic> data, DateTime now) {
     final fetchedAt = now.toUtc();
     return {
@@ -229,11 +239,18 @@ class SecureApiCache implements ApiCache {
     );
   }
 
+  /// Löscht die Snapshots aller Sitzungen, auch Reste früherer Tokens, die
+  /// sich über ihren Namensraum nicht mehr finden lassen.
+  static Future<void> clearAllSessions({FlutterSecureStorage? storage}) =>
+      SecureApiCache(namespace: '', storage: storage)._clearPrefix(_rootPrefix);
+
+  static const _rootPrefix = 'wachbuch_cache_';
+
   final String namespace;
   final FlutterSecureStorage _storage;
   final Set<String> _knownKeys = <String>{};
 
-  String get _prefix => 'wachbuch_cache_${namespace}_';
+  String get _prefix => '$_rootPrefix${namespace}_';
   String _key(String key) => '$_prefix$key';
 
   @override
@@ -315,13 +332,15 @@ class SecureApiCache implements ApiCache {
   Future<DateTime?> oldestOrLatestTimestamp() => lastUpdatedAt();
 
   @override
-  Future<void> clear() async {
+  Future<void> clear() => _clearPrefix(_prefix);
+
+  Future<void> _clearPrefix(String prefix) async {
     // Enumerate secure storage instead of relying only on this process' memory.
     // Snapshot the matching keys before deleting: the secure-storage mock (and
     // some platform implementations) can mutate the backing map on delete.
     final all = await _storage.readAll();
     final persistedKeys = all.keys
-        .where((key) => key.startsWith(_prefix))
+        .where((key) => key.startsWith(prefix))
         .toList(growable: false);
     for (final storageKey in persistedKeys) {
       await _storage.delete(key: storageKey);

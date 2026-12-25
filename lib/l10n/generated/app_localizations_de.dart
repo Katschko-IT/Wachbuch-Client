@@ -47,6 +47,43 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get linkConfirmTitle => 'Mit diesem Server verbinden?';
+
+  @override
+  String get linkConfirmMessage =>
+      'Ein Link möchte Staffeta mit diesem Server verbinden:';
+
+  @override
+  String get linkConfirmLogout => 'Du wirst dabei auf diesem Gerät abgemeldet.';
+
+  @override
+  String get linkConfirmPairing =>
+      'Danach bist du mit dem Konto aus dem Kopplungscode angemeldet.';
+
+  @override
+  String get linkConfirmHint =>
+      'Bestätige nur, wenn der Link oder QR-Code von deiner Wache stammt.';
+
+  @override
+  String get linkConfirmAction => 'Verbinden';
+
+  @override
+  String get linkPinRejectedTitle => 'Link nicht übernommen';
+
+  @override
+  String linkPinRejectedMessage(String server) {
+    return 'Der Link enthält einen anderen Zertifikats-Fingerabdruck für $server als bisher. Aus Sicherheitsgründen ändert Staffeta ihn nicht über einen Link. Wurde das Zertifikat erneuert, richte den Server in der App neu ein und scanne dort den QR-Code deiner Wache.';
+  }
+
+  @override
+  String get pairingFailedTitle => 'Kopplung fehlgeschlagen';
+
+  @override
+  String pairingFailedMessage(String error) {
+    return '$error Bitte am Wachenterminal einen neuen QR-Code erzeugen.';
+  }
+
+  @override
   String get navOverview => 'Übersicht';
 
   @override
@@ -397,6 +434,194 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountPrivacy => 'Datenschutz';
 
   @override
+  String get accountMine => 'Mein Konto';
+
+  @override
+  String get accountMineDemo => 'In der Demo nicht verfügbar.';
+
+  @override
+  String get accountMineOffline => 'Nur mit Verbindung zum Server.';
+
+  @override
+  String get accountMineOfflineBody =>
+      'Ohne Verbindung zum Server lässt sich dein Konto nicht ändern.';
+
+  @override
+  String get accountMineUnsupported =>
+      'Dein Server unterstützt das Ändern des Kontos in der App noch nicht. Im Browser geht es schon jetzt.';
+
+  @override
+  String get accountMineReadOnly =>
+      'Diese Anmeldung darf dein Konto nur anzeigen. Melde dich in der App einmal ab und wieder an, dann kannst du es hier ändern. Gemeinsam genutzte Konten lassen sich nicht ändern.';
+
+  @override
+  String get accountMineLoadFailed => 'Dein Konto konnte nicht geladen werden.';
+
+  @override
+  String get accountMineOpenWeb => 'Konto im Browser öffnen';
+
+  @override
+  String accountMineUsername(String username) {
+    return 'Benutzername: $username';
+  }
+
+  @override
+  String get accountPicture => 'Profilbild';
+
+  @override
+  String get accountPictureHint =>
+      'Dein Bild ist für dein Team sichtbar. Die App verkleinert es vor dem Senden und entfernt Aufnahmeort und Kameradaten.';
+
+  @override
+  String get accountPictureNone => 'Kein Profilbild';
+
+  @override
+  String get accountPictureTake => 'Foto aufnehmen';
+
+  @override
+  String get accountPictureChoose => 'Aus der Mediathek wählen';
+
+  @override
+  String get accountPictureRemove => 'Bild entfernen';
+
+  @override
+  String get accountPictureRemoveConfirm => 'Profilbild wirklich entfernen?';
+
+  @override
+  String get accountPictureSaved => 'Profilbild gespeichert.';
+
+  @override
+  String get accountPictureRemoved => 'Profilbild entfernt.';
+
+  @override
+  String get accountPictureUnsupported =>
+      'Dieses Bildformat lässt sich nicht verwenden.';
+
+  @override
+  String get accountDetails => 'Persönliche Angaben';
+
+  @override
+  String get accountFirstName => 'Vorname';
+
+  @override
+  String get accountLastName => 'Nachname';
+
+  @override
+  String get accountEmail => 'E-Mail';
+
+  @override
+  String get accountEmailHint =>
+      'An diese Adresse geht das Einmalpasswort bei „Passwort vergessen?“.';
+
+  @override
+  String get accountEmailNeedsPassword =>
+      'Eine andere E-Mail-Adresse verlangt dein aktuelles Passwort.';
+
+  @override
+  String get accountSave => 'Speichern';
+
+  @override
+  String get accountSaved => 'Angaben gespeichert.';
+
+  @override
+  String get accountNoConnection =>
+      'Keine Verbindung zum Server. Bitte erneut versuchen.';
+
+  @override
+  String get accountPassword => 'Passwort';
+
+  @override
+  String get accountPasswordHint =>
+      'Nach der Änderung sind alle anderen Geräte und Browser abgemeldet. Diese App bleibt angemeldet.';
+
+  @override
+  String get accountPasswordUnavailable =>
+      'Für dieses Konto ist kein Passwort eingerichtet.';
+
+  @override
+  String get accountPasswordChange => 'Passwort ändern';
+
+  @override
+  String get accountPasswordCurrent => 'Aktuelles Passwort';
+
+  @override
+  String get accountPasswordNew => 'Neues Passwort';
+
+  @override
+  String get accountPasswordRepeat => 'Neues Passwort wiederholen';
+
+  @override
+  String get accountPasswordRules =>
+      'Mindestens 8 Zeichen, nicht nur Ziffern, kein häufig benutztes Passwort und nicht dein Name oder deine E-Mail-Adresse.';
+
+  @override
+  String get accountPasswordNewRequired => 'Bitte ein neues Passwort eingeben.';
+
+  @override
+  String get accountPasswordCurrentRequired =>
+      'Bitte das aktuelle Passwort eingeben.';
+
+  @override
+  String get accountPasswordMismatch =>
+      'Die beiden neuen Passwörter stimmen nicht überein.';
+
+  @override
+  String get accountPasswordChanged =>
+      'Passwort geändert. Alle anderen Geräte sind abgemeldet.';
+
+  @override
+  String get accountPasswordUnclear =>
+      'Keine Antwort vom Server. Es ist unklar, ob das Passwort geändert wurde. Prüfe die Verbindung und versuche es erneut. Wird das aktuelle Passwort dann abgelehnt, gilt schon das neue.';
+
+  @override
+  String get accountPasswordSignInTitle => 'Bitte neu anmelden';
+
+  @override
+  String get accountPasswordSignInBody =>
+      'Dein Passwort ist geändert. Der Server hat dabei auch diese App abgemeldet. Melde dich mit dem neuen Passwort wieder an.';
+
+  @override
+  String get accountPasswordSignIn => 'Zur Anmeldung';
+
+  @override
+  String get accountTwoFactor => 'Zwei-Faktor-Anmeldung';
+
+  @override
+  String get accountTwoFactorOn => 'Eingeschaltet';
+
+  @override
+  String get accountTwoFactorOff => 'Ausgeschaltet';
+
+  @override
+  String get accountTwoFactorUnavailable =>
+      'Auf diesem Server nicht eingeschaltet.';
+
+  @override
+  String get accountTwoFactorApp => 'Authenticator-App';
+
+  @override
+  String accountTwoFactorPasskeys(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Passkeys',
+      one: '$count Passkey',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountTwoFactorRequired =>
+      'Deine Wache verlangt einen zweiten Faktor.';
+
+  @override
+  String get accountTwoFactorWhy =>
+      'Ändern geht nur im Browser, und du meldest dich dort selbst an. So kann niemand mit einem verlorenen Handy deinen zweiten Faktor abschalten.';
+
+  @override
+  String get accountTwoFactorManage => 'Im Browser verwalten';
+
+  @override
   String get offlineCacheTitle => 'Offline-Daten';
 
   @override
@@ -412,6 +637,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offlineCacheCleared => 'Offline-Daten wurden gelöscht.';
+
+  @override
+  String get offlineBannerTitle => 'Keine Verbindung';
+
+  @override
+  String get offlineBannerRetry => 'Erneut';
 
   @override
   String get kalenderTitle => 'Kalender';
@@ -509,6 +740,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get loginPasswordRequired => 'Passwort erforderlich';
+
+  @override
+  String get loginForgotPassword => 'Passwort vergessen?';
 
   @override
   String get loginShow => 'Anzeigen';
@@ -701,7 +935,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chatSetupHint =>
-      'Lege eine Passphrase fest. Sie schützt deinen privaten Schlüssel und wird nie an den Server übertragen.';
+      'Lege eine Passphrase fest. Sie schützt deinen privaten Schlüssel und wird nie an den Server übertragen. Ohne sie sind deine Nachrichten verloren, niemand kann sie zurücksetzen.';
 
   @override
   String get chatSetupAction => 'Schlüssel erstellen';
@@ -743,6 +977,110 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatMe => 'Ich';
 
   @override
+  String get chatSendFailed =>
+      'Die Nachricht konnte nicht verschlüsselt werden und wurde nicht gesendet.';
+
+  @override
+  String chatKeyChanged(String names) {
+    return 'Der bestätigte Schlüssel von $names hat sich geändert. Es wird nichts gesendet, bis du die neue Nummer persönlich oder am Telefon verglichen hast.';
+  }
+
+  @override
+  String chatKeySkipped(String names) {
+    return 'Ungültiger Schlüssel, erhält keine Nachrichten: $names';
+  }
+
+  @override
+  String get chatAttach => 'Bild oder Video senden';
+
+  @override
+  String get chatMediaHintTitle => 'Keine Patienten- oder Einsatzfotos';
+
+  @override
+  String get chatMediaHintBody =>
+      'Sende nur Bilder und Videos aus dem Wachalltag. Patienten, Einsatzstellen, Einsatzunterlagen und fremde Kennzeichen gehören nicht in den Chat.\n\nDie App verkleinert und verschlüsselt die Datei auf deinem Gerät und entfernt den Aufnahmeort. Nach der Frist deiner Wache löscht der Server sie.';
+
+  @override
+  String get chatMediaHintAccept => 'Verstanden';
+
+  @override
+  String get chatMediaTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get chatMediaRecordVideo => 'Video aufnehmen (höchstens 30 Sekunden)';
+
+  @override
+  String get chatMediaLibrary => 'Aus der Mediathek wählen';
+
+  @override
+  String get chatMediaPreviewTitle => 'Vorschau';
+
+  @override
+  String get chatMediaPreparing => 'Datei wird verkleinert …';
+
+  @override
+  String get chatMediaCaption => 'Beschreibung (optional)';
+
+  @override
+  String chatMediaSize(String size) {
+    return 'Größe: $size';
+  }
+
+  @override
+  String get chatMediaShortened =>
+      'Gesendet werden nur die ersten 30 Sekunden.';
+
+  @override
+  String get chatMediaSending => 'Datei wird verschlüsselt und gesendet …';
+
+  @override
+  String get chatMediaImage => 'Bild';
+
+  @override
+  String get chatMediaVideo => 'Video';
+
+  @override
+  String chatMediaPlay(String duration) {
+    return 'Video abspielen ($duration)';
+  }
+
+  @override
+  String get chatMediaPause => 'Video anhalten';
+
+  @override
+  String get chatMediaExpired => 'Datei abgelaufen';
+
+  @override
+  String get chatMediaUnavailable => 'Datei nicht verfügbar';
+
+  @override
+  String get chatMediaInvalid =>
+      'Die Datei hat die Prüfung nicht bestanden und wird nicht angezeigt.';
+
+  @override
+  String get chatMediaLoadFailed =>
+      'Datei konnte nicht geladen werden. Zum Wiederholen tippen.';
+
+  @override
+  String get chatMediaPlayFailed => 'Das Video lässt sich nicht abspielen.';
+
+  @override
+  String get chatMediaErrorUnavailable =>
+      'Kamera oder Mediathek ist nicht verfügbar. Prüfe die Berechtigung in den Einstellungen.';
+
+  @override
+  String get chatMediaErrorUnsupported =>
+      'Dieses Format lässt sich nicht senden.';
+
+  @override
+  String get chatMediaErrorTooLarge =>
+      'Die Datei ist auch verkleinert noch zu groß.';
+
+  @override
+  String get chatMediaErrorFailed =>
+      'Die Datei konnte nicht verkleinert werden.';
+
+  @override
   String get groupsTitle => 'Gruppen';
 
   @override
@@ -769,6 +1107,58 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get groupNoColleagues =>
       'Keine Kolleginnen und Kollegen mit Schlüsseln verfügbar.';
+
+  @override
+  String get privateChatsTitle => 'Einzelchats';
+
+  @override
+  String get privateChatsSubtitle =>
+      'Unter vier Augen, Ende-zu-Ende verschlüsselt';
+
+  @override
+  String get privateChatsEmpty => 'Noch keine Einzelchats.';
+
+  @override
+  String get privateChatsEmptyHint =>
+      'Starte einen neuen Chat mit einer Kollegin oder einem Kollegen.';
+
+  @override
+  String get privateChatNew => 'Neuer Chat';
+
+  @override
+  String privateChatLastActivity(String time) {
+    return 'Zuletzt aktiv: $time';
+  }
+
+  @override
+  String get privateChatPick => 'Mit wem möchtest du schreiben?';
+
+  @override
+  String get privateChatNoColleagues =>
+      'Auf deiner Wache ist sonst niemand für Nachrichten freigeschaltet.';
+
+  @override
+  String get privateChatPickNoKey =>
+      'Hat noch keinen Chat-Schlüssel eingerichtet';
+
+  @override
+  String get privateChatPickInvalidKey => 'Chat-Schlüssel ist ungültig';
+
+  @override
+  String get privateChatComposeHint => 'Nachricht schreiben …';
+
+  @override
+  String privateChatNoKey(String name) {
+    return '$name hat keinen Chat-Schlüssel. Es wird nichts gesendet, bis der Schlüssel eingerichtet ist.';
+  }
+
+  @override
+  String get privateChatOwnKeyMismatch =>
+      'Dein Schlüssel auf dem Server passt nicht zu deinem entsperrten Schlüssel. Es wird nichts gesendet. Hast du ihn selbst ersetzt, melde dich ab und wieder an und entsperre den Chat neu. Sonst ändere dein Passwort und sage deinen Kollegen Bescheid.';
+
+  @override
+  String get privateChatParticipantsInvalid =>
+      'Der Server nennt andere Beteiligte als erwartet. Es wird nichts gesendet.';
 
   @override
   String get pinboardTitle => 'Pinnwand';
@@ -856,6 +1246,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updateLater => 'Später erinnern';
 
   @override
+  String get updateSkipVersion => 'Version überspringen';
+
+  @override
+  String get updateOpenFailedTitle => 'Browser lässt sich nicht öffnen';
+
+  @override
+  String get updateOpenFailedMessage =>
+      'Öffne diese Adresse selbst im Browser:';
+
+  @override
+  String get updateRequiredByServer =>
+      'Der Server deiner Wache verlangt eine neuere Version der App. Installiert wird nur von app.katschko.de.';
+
+  @override
   String get updateClose => 'Schließen';
 
   @override
@@ -870,11 +1274,146 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String chatKeyChangedSeen(String name) {
+    return 'Der Schlüssel von $name hat sich geändert. Vielleicht ein neues Gerät, vielleicht liest jemand anderes mit. Vergleicht die Nummer persönlich oder am Telefon. Bis zu deiner Entscheidung wird nichts gesendet.';
+  }
+
+  @override
+  String get chatKeyCompared => 'Nummer verglichen, bestätigen';
+
+  @override
+  String get chatKeyUseAnyway => 'Ohne Vergleich verwenden';
+
+  @override
+  String chatKeyReplaced(String names) {
+    return 'Ersetzter Schlüssel, noch nicht verglichen: $names';
+  }
+
+  @override
+  String chatNewPeople(String names) {
+    return 'Neu dabei: $names. Neue Nachrichten sind auch für diese Person lesbar.';
+  }
+
+  @override
+  String get chatNewPeopleSeen => 'Gesehen, weiterschreiben';
+
+  @override
+  String get chatCheckFirst =>
+      'Nicht gesendet. Bitte zuerst den Hinweis prüfen.';
+
+  @override
+  String get chatOwnKeyChanged =>
+      'Achtung: Auf dem Server liegt nicht mehr der Schlüssel, den du zuletzt auf diesem Gerät benutzt hast. Hast du ihn nicht selbst ersetzt, ändere dein Passwort, sage deinen Kollegen Bescheid und schreib nichts Vertrauliches.';
+
+  @override
+  String chatRecipients(String names) {
+    return 'Geht an: $names';
+  }
+
+  @override
+  String chatRecipientsMore(String names, int count) {
+    return 'Geht an: $names und $count weitere';
+  }
+
+  @override
+  String chatKeyNotCompared(String names) {
+    return 'Sicherheitsnummer noch nicht verglichen: $names. Erst nach dem Vergleich ist sicher, dass niemand sonst mitliest.';
+  }
+
+  @override
+  String get chatPassphraseWeak =>
+      'Deine Passphrase ist kurz oder leicht zu erraten. Wer die Datenbank hat, könnte sie durchprobieren und deine Nachrichten lesen. Ändere sie oben rechts unter „Schlüssel verifizieren“.';
+
+  @override
+  String get chatRecipientsNone => 'Niemand außer dir kann das lesen.';
+
+  @override
+  String get chatReadableByServer => 'Unverschlüsselt: für den Server lesbar';
+
+  @override
+  String get chatPrivacyTitle => 'Wer kann was lesen?';
+
+  @override
+  String get chatPrivacyContent =>
+      'Der Inhalt deiner Nachrichten und Bilder ist verschlüsselt gespeichert. Wer den Server betreibt oder Admin ist, kann ihn aus der Datenbank und aus Backups nicht lesen, auch nicht mit einem zurückgesetzten Anmelde-Passwort. Das hängt an deiner Passphrase: Sie muss lang sein und darf niemandem bekannt sein.';
+
+  @override
+  String get chatPrivacyVisible =>
+      'Sichtbar bleibt: wer wem wann schreibt, wer in welcher Gruppe ist, wie die Gruppe heißt und wie groß Nachrichten und Dateien sind.';
+
+  @override
+  String get chatPrivacyApp =>
+      'Im Browser kommt auch das Programm selbst vom Server. Wer den Server verändert, könnte dort beim nächsten Laden mitlesen. Für Vertrauliches ist deshalb diese installierte App der stärkere Weg.';
+
+  @override
+  String get chatPrivacyCompare =>
+      'Vergleicht einmal eure Sicherheitsnummern. Nur so fällt auf, wenn der Server einen falschen Schlüssel unterschiebt.';
+
+  @override
+  String get chatPrivacyLost =>
+      'Passphrase vergessen heißt: Alte Nachrichten sind verloren. Niemand kann sie wiederherstellen. Einen neuen Schlüssel erzeugst du im Browser unter Mein Konto → Chat-Schlüssel.';
+
+  @override
+  String get passphraseRules =>
+      'Mindestens 14 Zeichen, kein bekannter Satz und nicht dein Name. Nimm nicht dein Anmelde-Passwort: Das bekommt der Server bei jeder Anmeldung zu sehen, die Passphrase nie. Schreib sie auf und bewahre sie sicher auf.';
+
+  @override
+  String get passphraseSuggest => 'Passphrase vorschlagen';
+
+  @override
+  String get passphraseShow => 'Passphrase anzeigen';
+
+  @override
+  String get passphraseHide => 'Passphrase verbergen';
+
+  @override
+  String get passphraseTooShort =>
+      'Die Passphrase braucht mindestens 14 Zeichen.';
+
+  @override
+  String get passphraseHasName =>
+      'Bitte nicht deinen Namen oder Benutzernamen verwenden.';
+
+  @override
+  String get passphraseCommon =>
+      'Diese Passphrase ist zu leicht zu erraten. Nimm mehrere Wörter ohne Zusammenhang oder einen Vorschlag.';
+
+  @override
+  String get passphraseChange => 'Passphrase ändern';
+
+  @override
+  String get passphraseChangeHint =>
+      'Dein Schlüssel bleibt derselbe, alte Nachrichten bleiben lesbar. Kollegen merken davon nichts.';
+
+  @override
+  String get passphraseOld => 'Bisherige Passphrase';
+
+  @override
+  String get passphraseNew => 'Neue Passphrase';
+
+  @override
+  String get passphraseLoginPassword => 'Anmelde-Passwort';
+
+  @override
+  String get passphraseLoginPasswordHint =>
+      'Damit niemand mit deinem offenen Handy die Passphrase ändert.';
+
+  @override
+  String get passphraseChangeMissing => 'Bitte alle Felder ausfüllen.';
+
+  @override
+  String get passphraseChanging => 'Wird geändert …';
+
+  @override
+  String get passphraseChanged =>
+      'Passphrase geändert. Alte Nachrichten bleiben lesbar.';
+
+  @override
   String get keyVerifyTitle => 'Schlüssel verifizieren';
 
   @override
   String get keyVerifyExplanation =>
-      'Vergleiche den Fingerprint deines Schlüssels mit dem deiner Kolleginnen und Kollegen – persönlich oder per QR-Scan. Stimmen sie überein, ist der Schlüssel echt.';
+      'Vergleiche die Sicherheitsnummern persönlich, am Telefon oder per QR-Scan. Stimmen sie überein, ist der Schlüssel echt. Die Nummer und der QR-Code sind in App und Browser gleich.';
 
   @override
   String get keyVerifyOwnKey => 'Dein Schlüssel';
@@ -889,19 +1428,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get keyVerifyScanAction => 'Per Scan verifizieren';
 
   @override
-  String get keyVerifyScanTitle => 'Fingerprint scannen';
+  String get keyVerifyScanTitle => 'Sicherheitsnummer scannen';
 
   @override
   String keyVerifyMatch(Object name) {
-    return 'Fingerprint stimmt mit $name überein.';
+    return 'Die Sicherheitsnummer stimmt mit $name überein.';
   }
 
   @override
   String get keyVerifyNoMatch =>
-      'Kein Mitglied mit diesem Fingerprint gefunden.';
+      'Kein Mitglied mit dieser Sicherheitsnummer gefunden.';
 
   @override
-  String get keyVerifyCopied => 'Fingerprint kopiert.';
+  String get keyVerifyCopied => 'Sicherheitsnummer kopiert.';
 
   @override
   String get keyVerifyShowQr => 'QR-Code anzeigen';
@@ -937,8 +1476,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count vom Server gemeldete Fingerprints weichen vom Schlüssel ab',
-      one: '$count vom Server gemeldeter Fingerprint weicht vom Schlüssel ab',
+          '$count vom Server gemeldete Sicherheitsnummern weichen vom Schlüssel ab',
+      one:
+          '$count vom Server gemeldete Sicherheitsnummer weicht vom Schlüssel ab',
     );
     return '$_temp0. Mögliche Server-Manipulation – nicht verifizieren.';
   }
@@ -1578,6 +2118,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noticeKindMpgTraining => 'MPG-Einweisung';
 
   @override
+  String get noticeKindChatSecurity => 'Sicherheit im Chat';
+
+  @override
   String get noticeKindSystemHealth => 'Technik';
 
   @override
@@ -1615,9 +2158,103 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accountNotificationsSubtitle =>
-      'Push-Hinweise über das Staffeta-Relay für dieses Konto empfangen (jederzeit abschaltbar).';
+      'Neue Nachrichten und Hinweise auf diesem Gerät melden, ohne Inhalt der Nachricht. Zustellung über Google oder Apple, jederzeit abschaltbar.';
+
+  @override
+  String get pushBlockedTitle => 'Benachrichtigungen sind gesperrt';
+
+  @override
+  String get pushBlockedMessage =>
+      'Dein Gerät lässt für Staffeta keine Benachrichtigungen zu. Erlaube sie in den Einstellungen des Geräts, dann meldet sich Staffeta beim nächsten Öffnen der App dafür an.';
 
   @override
   String get accountNotificationsDemoSubtitle =>
       'In der Demo sind Push-Benachrichtigungen deaktiviert.';
+
+  @override
+  String get appUpdateTitle => 'App-Update';
+
+  @override
+  String appUpdateInstalled(String version) {
+    return 'Installiert: $version';
+  }
+
+  @override
+  String get appUpdateUpToDate => 'Diese Version ist aktuell.';
+
+  @override
+  String appUpdateAvailable(String version) {
+    return 'Version $version ist verfügbar.';
+  }
+
+  @override
+  String get appUpdateNeverChecked => 'Noch nicht nach Updates gesucht.';
+
+  @override
+  String get appUpdateCheckFailed =>
+      'Die Suche nach Updates ist fehlgeschlagen. Bitte später erneut versuchen.';
+
+  @override
+  String get appUpdateCheckNow => 'Nach Updates suchen';
+
+  @override
+  String get appUpdateChecking => 'Suche läuft …';
+
+  @override
+  String get appUpdateAuto => 'Täglich nach Updates suchen';
+
+  @override
+  String get appUpdateAutoHint =>
+      'Fragt app.katschko.de nach der neuesten Version. Installiert wird nur, wenn du es antippst.';
+
+  @override
+  String get appUpdateInstall => 'Aktualisieren';
+
+  @override
+  String get appUpdateLater => 'Später';
+
+  @override
+  String get appUpdateCancel => 'Abbrechen';
+
+  @override
+  String get appUpdateClose => 'Schließen';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'Wird geladen: $percent %';
+  }
+
+  @override
+  String get appUpdateDownloadingUnknown => 'Wird geladen …';
+
+  @override
+  String get appUpdateVerifying => 'Prüfsumme und Signatur werden geprüft …';
+
+  @override
+  String get appUpdateInstalling =>
+      'Bitte die Rückfrage von Android bestätigen.';
+
+  @override
+  String get appUpdatePermission =>
+      'Android muss Staffeta erst erlauben, Apps zu installieren. Schalte „Dieser Quelle vertrauen“ ein, komm zurück und tippe erneut auf „Aktualisieren“.';
+
+  @override
+  String get appUpdateOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get appUpdateBrowser => 'Im Browser herunterladen';
+
+  @override
+  String get appUpdateErrorNetwork =>
+      'Der Download ist fehlgeschlagen. Bitte die Verbindung prüfen.';
+
+  @override
+  String get appUpdateErrorVerify =>
+      'Die Datei hat die Sicherheitsprüfung nicht bestanden und wurde gelöscht.';
+
+  @override
+  String get appUpdateErrorAborted => 'Die Installation wurde abgebrochen.';
+
+  @override
+  String get appUpdateErrorInstall => 'Die Installation ist fehlgeschlagen.';
 }

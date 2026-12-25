@@ -47,6 +47,8 @@ jobs:
           fi
       - run: flutter analyze
       - run: flutter test
+      - name: Test version.json generator
+        run: python3 -m unittest scripts/test_version_json.py
 
   android:
     runs-on: ubuntu-latest
@@ -91,9 +93,21 @@ jobs:
           --obfuscate
           --split-debug-info=build/symbols/production
 
+      - name: Build direct APK without signing credentials
+        run: >-
+          flutter build apk
+          --release
+          --flavor direct
+          --target-platform android-arm,android-arm64
+          --obfuscate
+          --split-debug-info=build/symbols/direct
+
+      - name: Verify direct APK
+        run: bash scripts/verify-direct-apk.sh build/app/outputs/flutter-apk/app-direct-release.apk unsigned
+
       - name: Run Android lint
         working-directory: android
-        run: ./gradlew :app:lintProductionRelease
+        run: ./gradlew :app:lintProductionRelease :app:lintDirectRelease
 
       - name: Verify identities permissions SDKs signatures and size budgets
         run: |
@@ -136,6 +150,8 @@ jobs:
           android.permission.INTERNET
           android.permission.POST_NOTIFICATIONS
           android.permission.VIBRATE
+          android.permission.WAKE_LOCK
+          com.google.android.c2dm.permission.RECEIVE
           ${app_id}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
           PERMISSIONS
             sort -u "$RUNNER_TEMP/expected-permissions.txt" -o "$RUNNER_TEMP/expected-permissions.txt"
@@ -147,6 +163,10 @@ jobs:
           AAB=$(find build/app/outputs/bundle -type f -name '*production*release*.aab' -print -quit)
           test -n "$AAB"
           test "$(stat -c%s "$AAB")" -le 104857600
+          if unzip -p "$AAB" base/manifest/AndroidManifest.xml | grep -aq REQUEST_INSTALL_PACKAGES; then
+            echo "The Play variant must not request REQUEST_INSTALL_PACKAGES" >&2
+            exit 1
+          fi
           if unzip -Z1 "$AAB" | grep -Eiq '^META-INF/.*\.(RSA|DSA|EC)$'; then
             echo "Verification AAB must remain unsigned without release credentials" >&2
             exit 1

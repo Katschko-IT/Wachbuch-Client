@@ -1,6 +1,6 @@
 # Staffeta Client Roadmap
 
-Stand: 9. November 2026
+Stand: 24. Dezember 2026
 
 ## Behörden-Wachalltag (RD · Feuerwehr · FFW · Polizei)
 
@@ -25,10 +25,22 @@ Checks → Schlüssel/Pools → Offline-Cache → Auswertung. Prototyp Phase A�
 - [ ] `flutter_secure_storage` 11: API geprüft und kompatibel. Umstellung erst nach der
   Geräteabnahme des 10.x-Builds (`docs/SECURE-STORAGE-MIGRATION-1.0.md`).
 - [x] ~~Lokale Erinnerung zur Fahrzeugfreigabe nach der Desinfektion für die Fahrzeugbesatzung.~~
-- [ ] Echter Push (APNs/FCM): Apple-Developer-Konto, Firebase-Projekt, Push-Relay
-  betreiben, Token über `POST /api/v1/push/geraete/` registrieren.
+- [x] ~~Echter Push (APNs/FCM) in der App, Registrierung über `POST /api/v1/push/geraete/`.~~
+- [ ] Push in Betrieb nehmen: Firebase-Projekt, Apple-Developer-Konto, Push-Relay
+  ([`docs/PUSH.md`](docs/PUSH.md)).
 
 Bericht: `docs/REVIEW-2026-10-22.md` im Server-Repository.
+
+## App 1.3 (Build 1.3.0+15, Server 0.29)
+
+- [x] ~~Direkte Android-Variante mit Selbst-Update über app.katschko.de.~~
+- [x] ~~Einzelchat, Bilder und Videos im Chat, Push, Passphrase ändern, Warnung bei Schlüsselwechsel.~~
+- [x] ~~Mein Konto: Name, E-Mail, Profilbild, Passwort.~~
+- [x] ~~Befunde des Reviews vom 24. Dezember 2026 (`docs/REVIEW-2026-12-24.md` im Server-Repository).~~
+- [ ] Abnahme auf echten Geräten: Update, Push, Kamera, Video, Chat; iOS-Build in Xcode.
+- [ ] „Offen für die nächste Schicht“ und Rückfragen zu Übergaben (APP-08).
+- [ ] Fehlertexte des API-Clients übersetzen (APP-12), Uhrzeit an Chatnachrichten.
+- [ ] Neue Bedienung nach den ersten Testtagen: Heute, Übergaben, Aufgaben, Chat, Mehr.
 
 ## App 1.2 (Build 1.2.0+14, Server 0.28)
 
