@@ -1,6 +1,6 @@
-# Store-Metadaten – Staffeta 1.3
+# Store-Metadaten – Staffeta 1.4
 
-Stand: 24. Dezember 2026 (Build 1.3.0+15)
+Stand: 24. Dezember 2026 (Build 1.4.0+16)
 
 Diese Datei ist die redaktionelle Quelle für App Store Connect und Google Play Console. Vor Einreichung immer mit dem tatsächlich hochgeladenen Build und der Datenschutzerklärung abgleichen.
 
@@ -36,6 +36,7 @@ Funktionen:
 - optionale Mängelfotos aus Kamera oder Fotomediathek
 - Fahrzeug- und Gerätestatus
 - Schlüssel- und Pool-Inventar mit Ausgabe/Rückgabe
+- Tages-, Wochen- und Monatsaufgaben ansehen und abhaken
 - wiederkehrende Checklisten mit Ergebnis je Prüfpunkt, Messwerten und Zwischenstand
 - Mangel mit Foto in wenigen Tipps, Bezug per Auswahl oder QR-Code, Hinweis „bereits gemeldet“
 - Lesepflicht: Dienstanweisungen lesen und bestätigen
@@ -87,6 +88,7 @@ Features:
 - create, read, filter and acknowledge handovers; shift leads and admins set the status
 - record, edit, prioritise and schedule defects, optionally with photos
 - vehicle and equipment status, keys and pooled inventory
+- view and tick off daily, weekly and monthly tasks
 - recurring checklists with a result per item, measured values and saved progress
 - report a defect with a photo in a few taps, reference by selection or QR code, "already reported" hint
 - reading obligations: read and confirm work instructions
@@ -125,6 +127,20 @@ Produktive Verbindungen verwenden HTTPS. App-Tokens werden über den sicheren Sp
 Staffeta ist kein offizielles Behördenprodukt und kein Notruf-, Alarmierungs-, Einsatzleit-, Patientenakten- oder ePCR-System. Patienten- und Einsatzdaten gehören nicht in Staffeta.
 
 Quelloffen unter AGPL-3.0-or-later.
+
+## Neuerungen in 1.4 / What's new
+
+### Deutsch (Play „Neue Funktionen“, höchstens 500 Zeichen)
+
+> Neu: Aufgaben für heute, Woche und Monat abhaken und nachtragen. Der Chat ist schneller und bequemer: eine Liste für Wache, Gruppen und Einzelchats mit Zahl der ungelesenen Nachrichten. Eigene Nachrichten stehen sofort da und warten bei Funkloch. Mit Zitat antworten, kopieren, löschen, melden und blockieren. Texte bis 2.000 Zeichen. Auf Wunsch entsperrst du den Chat mit Fingerabdruck oder Gesicht. Volle Funktion mit Staffeta-Server 0.30.
+
+### English
+
+> New: tick off tasks for today, the week and the month, or add them later. Chat is faster and easier: one list for station, groups and direct chats with unread counts. Your messages appear at once and wait when you have no signal. Reply with a quote, copy, delete, report and block. Messages up to 2,000 characters. If you like, unlock the chat with your fingerprint or face. Full features with Staffeta server 0.30.
+
+### Hinweis für Support und Release Notes
+
+Mit einem Server vor 0.30 bleibt der Chat wie in 1.3: drei Kacheln, 500 Zeichen, kein Antworten, Löschen, Melden oder Blockieren. Ein Haken heißt gesendet, nicht gelesen. Der Eintrag „Aufgaben“ fehlt dort. Wer schon verbunden ist, meldet sich nach dem Server-Update einmal neu an, um die Aufgaben zu sehen.
 
 ## Neuerungen in 1.2 / What's new
 
@@ -180,7 +196,7 @@ Review-Notes-Vorlage:
 
 ## Datenschutzangaben – konservativer Entwurf
 
-Die endgültigen Formulare in App Store Connect und Play Console müssen den jeweiligen Definitionen der Plattform folgen. Für 1.2 gilt nach aktuellem Code:
+Die endgültigen Formulare in App Store Connect und Play Console müssen den jeweiligen Definitionen der Plattform folgen. Für 1.4 gilt nach aktuellem Code:
 
 - **Kein Tracking / keine Werbung.**
 - **Keine externen Analytics-/Crash-SDKs.**
@@ -199,6 +215,11 @@ Die endgültigen Formulare in App Store Connect und Play Console müssen den jew
 - Lokale Benachrichtigungen werden auf dem Gerät geplant; dafür wird nichts an den App-Entwickler oder Dritte übertragen.
 - **Neu in 1.3:** Push nur mit Erlaubnis und eingeschaltetem Schalter. Das Geräte-Token geht an den ausgewählten Server und über das Relay des Herausgebers an Google bzw. Apple; Meldungen über Chatnachrichten enthalten weder Absender noch Inhalt. Kein Firebase Analytics.
 - **Neu in 1.3:** Bilder und Videos im Chat, wenn der Betreiber sie freigibt und der Nutzer sie ausdrücklich sendet. Sie gehen Ende-zu-Ende verschlüsselt und ohne Aufnahmeort an den ausgewählten Server. Das Mikrofon nimmt nur den Ton selbst aufgenommener Videos auf.
+- **Neu in 1.4:** Wer eine Chatnachricht meldet, sendet ihren Text unverschlüsselt an den ausgewählten Server. Lesen können ihn die Admins der eigenen Wache und, wer den Server betreibt. Die App zeigt das vorher an.
+- **Neu in 1.4:** Der Lesestand je Unterhaltung, Antwortbezüge und Sperren gehen an den ausgewählten Server.
+- **Neu in 1.4:** Häkchen an Aufgaben gehen an den ausgewählten Server; er speichert Person und Zeitpunkt.
+- **Neu in 1.4:** Fingerabdruck oder Gesicht prüft nur das Betriebssystem. Die App erhält und überträgt keine biometrischen Daten; nichts zu deklarieren.
+- **Neu in 1.4:** Argon2id statt PBKDF2 schützt die Chat-Passphrase. Es gehen keine zusätzlichen Daten an den Server; nichts zu deklarieren. Nicht mit „BSI-zertifiziert“ werben; zulässig ist „orientiert sich an BSI TR-02102“.
 - Weiterhin kein Tracking, keine Werbung, keine Weitergabe zu eigenen Zwecken Dritter (Google und Apple stellen Push nur zu).
 
 Konservative Zuordnung ab 1.1 (alle nur **App functionality**, **nicht geteilt**, Übertragung verschlüsselt):
@@ -210,6 +231,9 @@ Konservative Zuordnung ab 1.1 (alle nur **App functionality**, **nicht geteilt**
 | Lesebestätigung Dienstanweisung (1.2) | App activity → App interactions | Usage Data → Product Interaction |
 | Checklisten-Ergebnisse und Zwischenstand (1.2) | App activity → Other user-generated content | User Content → Other User Content |
 | Bilder und Videos im Chat (1.3, optional, Ende-zu-Ende verschlüsselt) | Photos and videos → Photos / Videos | User Content → Photos or Videos |
+| Gemeldete Chatnachricht mit Grund (1.4, optional) | Messages → Other in-app messages | User Content → Emails or Text Messages; Other User Content |
+| Lesestand und Sperren im Chat (1.4) | App activity → App interactions | Usage Data → Product Interaction |
+| Häkchen an Aufgaben (1.4) | App activity → App interactions | Usage Data → Product Interaction |
 | Push-Token (1.3, optional) | Device or other IDs | Identifiers → Device ID |
 
 Für Google Play ist eine eher konservative Deklaration sinnvoll: serverseitig gespeicherte Benutzerkennungen und nutzergenerierte Organisationsinhalte als für **App functionality** verarbeitet angeben; keine Weitergabe zu Werbung/Tracking behaupten. Die Rolle des selbst gehosteten Serverbetreibers in der Datenschutzerklärung erläutern.
@@ -219,7 +243,7 @@ Für Google Play ist eine eher konservative Deklaration sinnvoll: serverseitig g
 - Zielgruppe: berufliche/organisatorische Nutzer, nicht speziell Kinder.
 - Keine Glücksspiel-, Dating-, sexualisierten oder öffentlichen Social-Networking-Funktionen.
 - Organisationsinterne nutzergenerierte Texte/Fotos können vorkommen; dies bei den jeweils aktuellen Altersfreigabe-Fragen wahrheitsgemäß angeben.
-- Kein frei öffentlicher UGC-Feed.
+- Kein frei öffentlicher UGC-Feed. Im Chat gibt es seit 1.4 Melden an die Admins der Wache, Blockieren im Einzelchat und Löschen eigener Nachrichten.
 
 ## Screenshots – benötigter Satz
 

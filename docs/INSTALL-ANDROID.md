@@ -76,7 +76,7 @@ cp android/key.properties.example android/key.properties
 ```
 
 `build-aab.sh` liest Version und Buildnummer standardmäßig direkt aus
-`pubspec.yaml` (derzeit `1.3.0+15`) und bricht ab, wenn man per `BUILD_NAME` oder
+`pubspec.yaml` (derzeit `1.4.0+16`) und bricht ab, wenn man per `BUILD_NAME` oder
 `BUILD_NUMBER` einen davon abweichenden Store-Build anfordert.
 
 Alternativ den geschützten GitHub-Workflow **Android Signed Release** verwenden.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wachbuch_mobile/api/api_cache.dart';
 import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
+import 'package:wachbuch_mobile/state/chat_history_store.dart';
 import 'package:wachbuch_mobile/theme/design_tokens.dart';
 
 /// Karte zur Anzeige des Offline-Cache-Alters und Aktion „Offline-Daten löschen“
@@ -60,6 +61,7 @@ class _OfflineCacheCardState extends State<OfflineCacheCard> {
   Future<void> _clearCache() async {
     setState(() => _clearing = true);
     try {
+      ChatHistoryStore.clearAll();
       await widget.apiCache?.clear();
     } finally {
       if (mounted) {

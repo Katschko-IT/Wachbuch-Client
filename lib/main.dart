@@ -20,7 +20,10 @@ import 'package:wachbuch_mobile/services/mobile_push_service.dart';
 import 'package:wachbuch_mobile/services/app_update_service.dart';
 import 'package:wachbuch_mobile/services/update_service.dart';
 import 'package:wachbuch_mobile/ui/app_update_card.dart';
+import 'package:wachbuch_mobile/security/chat_biometrics.dart';
+import 'package:wachbuch_mobile/state/chat_history_store.dart';
 import 'package:wachbuch_mobile/state/chat_media_store.dart';
+import 'package:wachbuch_mobile/state/chat_outbox.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
 import 'package:wachbuch_mobile/state/open_conversation.dart';
 import 'package:wachbuch_mobile/theme/app_theme.dart';
@@ -487,6 +490,19 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
       // Logout/server changes must still complete if secure-storage cleanup
       // encounters an OS/keychain failure. The token is removed regardless.
     }
+    await _clearChatData();
+  }
+
+  /// Gespeicherter Verlauf, wartende Nachrichten und der Schlüssel hinter der
+  /// Biometrie; jedes für sich, damit ein Fehler die anderen nicht aufhält.
+  Future<void> _clearChatData() async {
+    void failed(Object error) =>
+        debugPrint('Chat-Daten nicht vollständig entfernt: $error');
+    ChatHistoryStore.clearAll();
+    // Nicht warten: Die Reihenfolge hält der Kanal ein, auch vor einem neuen
+    // Einschalten.
+    unawaited(const ChatBiometrics().clear().catchError(failed));
+    await ChatOutbox.clearAll().catchError(failed);
   }
 
   /// Beendet die aktuelle Sitzung vor jedem Konto- oder Serverwechsel.
@@ -799,11 +815,17 @@ class _WachbuchAppState extends State<WachbuchApp> with WidgetsBindingObserver {
     }
   }
 
-  WachbuchApi _createSessionApi(String url, String token) => widget.apiFactory(
-        url,
-        token: token,
-        onUnauthorized: _handleUnauthorized,
-      );
+  WachbuchApi _createSessionApi(String url, String token) {
+    final api = widget.apiFactory(
+      url,
+      token: token,
+      onUnauthorized: _handleUnauthorized,
+    );
+    // Nach einem Wachenwechsel darf der alte Chatverlauf nicht liegen bleiben.
+    return api
+      ..onIdentityChanged =
+          () => ChatHistoryStore.keepOnly(chatStorageNamespace(api));
+  }
 
   /// Zentrale Reaktion auf 401 bzw. 403 „Kein aktiver Wachenzugang“:
   /// Token löschen, Krypto sperren, zurück zur Anmeldung.

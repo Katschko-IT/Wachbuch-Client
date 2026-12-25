@@ -1838,6 +1838,12 @@ abstract class AppLocalizations {
   /// **'Falsche Passphrase oder beschädigter Schlüssel.'**
   String get chatWrongPassphrase;
 
+  /// No description provided for @chatUpdateApp.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte die App aktualisieren. Diese Version kann deinen Chat-Schlüssel nicht öffnen.'**
+  String get chatUpdateApp;
+
   /// No description provided for @chatComposeHint.
   ///
   /// In de, this message translates to:
@@ -2477,13 +2483,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatPrivacyContent.
   ///
   /// In de, this message translates to:
-  /// **'Der Inhalt deiner Nachrichten und Bilder ist verschlüsselt gespeichert. Wer den Server betreibt oder Admin ist, kann ihn aus der Datenbank und aus Backups nicht lesen, auch nicht mit einem zurückgesetzten Anmelde-Passwort. Das hängt an deiner Passphrase: Sie muss lang sein und darf niemandem bekannt sein.'**
+  /// **'Der Inhalt deiner Nachrichten und Bilder ist verschlüsselt gespeichert. Wer den Server betreibt oder Admin ist, kann ihn aus der Datenbank und aus Backups nicht lesen, auch nicht mit einem zurückgesetzten Anmelde-Passwort. Das hängt an deiner Passphrase: Sie muss lang sein und darf niemandem bekannt sein. Ausnahme: Meldet jemand eine Nachricht, bekommen die Admins ihren Text.'**
   String get chatPrivacyContent;
 
   /// No description provided for @chatPrivacyVisible.
   ///
   /// In de, this message translates to:
-  /// **'Sichtbar bleibt: wer wem wann schreibt, wer in welcher Gruppe ist, wie die Gruppe heißt und wie groß Nachrichten und Dateien sind.'**
+  /// **'Sichtbar bleibt: wer wem wann schreibt, wer in welcher Gruppe ist, auf welche Nachricht jemand antwortet, wie die Gruppe heißt und wie groß Nachrichten und Dateien sind.'**
   String get chatPrivacyVisible;
 
   /// No description provided for @chatPrivacyApp.
@@ -2599,6 +2605,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Passphrase geändert. Alte Nachrichten bleiben lesbar.'**
   String get passphraseChanged;
+
+  /// No description provided for @passphraseChangeConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Chat-Schlüssel wurde gerade anderswo geändert. Hier wurde nichts gespeichert. Versuche es noch einmal.'**
+  String get passphraseChangeConflict;
 
   /// No description provided for @keyVerifyTitle.
   ///
@@ -3991,6 +4003,648 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Installation ist fehlgeschlagen.'**
   String get appUpdateErrorInstall;
+
+  /// No description provided for @chatPendingWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet auf Verbindung'**
+  String get chatPendingWaiting;
+
+  /// No description provided for @chatPendingSending.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird gesendet …'**
+  String get chatPendingSending;
+
+  /// No description provided for @chatPendingSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesendet'**
+  String get chatPendingSent;
+
+  /// No description provided for @chatPendingCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gesendet. Prüf zuerst den Hinweis über dem Verlauf und sende dann erneut.'**
+  String get chatPendingCheck;
+
+  /// No description provided for @chatPendingFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gesendet'**
+  String get chatPendingFailed;
+
+  /// No description provided for @chatPendingRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut senden'**
+  String get chatPendingRetry;
+
+  /// No description provided for @chatPendingRetryPlain.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Zitat senden'**
+  String get chatPendingRetryPlain;
+
+  /// No description provided for @chatPendingDiscard.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get chatPendingDiscard;
+
+  /// No description provided for @chatBiometricsInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Fingerabdruck oder Gesicht gilt nicht mehr. Entsperre den Chat mit deiner Passphrase.'**
+  String get chatBiometricsInvalid;
+
+  /// No description provided for @chatBiometricsFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Fingerabdruck oder Gesicht ging nicht. Nimm deine Passphrase.'**
+  String get chatBiometricsFailed;
+
+  /// No description provided for @chatListTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Chat'**
+  String get chatListTitle;
+
+  /// No description provided for @chatListSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wache, Gruppen und Einzelchats'**
+  String get chatListSubtitle;
+
+  /// No description provided for @chatListLocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesperrt. Öffne den Chat und gib deine Passphrase ein.'**
+  String get chatListLocked;
+
+  /// No description provided for @chatListBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Blockiert'**
+  String get chatListBlocked;
+
+  /// No description provided for @chatListUnread.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 ungelesene Nachricht} other{{count} ungelesene Nachrichten}}'**
+  String chatListUnread(int count);
+
+  /// No description provided for @chatListGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Unterhaltung gibt es nicht mehr.'**
+  String get chatListGone;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In de, this message translates to:
+  /// **'Gestern'**
+  String get chatYesterday;
+
+  /// No description provided for @chatOlder.
+  ///
+  /// In de, this message translates to:
+  /// **'Ältere Nachrichten laden'**
+  String get chatOlder;
+
+  /// No description provided for @chatToNewest.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu den neuesten Nachrichten'**
+  String get chatToNewest;
+
+  /// No description provided for @chatReply.
+  ///
+  /// In de, this message translates to:
+  /// **'Antworten'**
+  String get chatReply;
+
+  /// No description provided for @chatReplyTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Antwort an {name}'**
+  String chatReplyTo(String name);
+
+  /// No description provided for @chatReplyToSelf.
+  ///
+  /// In de, this message translates to:
+  /// **'Antwort auf deine Nachricht'**
+  String get chatReplyToSelf;
+
+  /// No description provided for @chatReplyCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht antworten'**
+  String get chatReplyCancel;
+
+  /// No description provided for @chatQuoteOlder.
+  ///
+  /// In de, this message translates to:
+  /// **'Ältere Nachricht. Tippe, um sie zu laden.'**
+  String get chatQuoteOlder;
+
+  /// No description provided for @chatQuoteGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht nicht mehr vorhanden'**
+  String get chatQuoteGone;
+
+  /// No description provided for @chatActions.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht'**
+  String get chatActions;
+
+  /// No description provided for @chatCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Text kopieren'**
+  String get chatCopy;
+
+  /// No description provided for @chatCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Text kopiert'**
+  String get chatCopied;
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get chatDelete;
+
+  /// No description provided for @chatDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht für alle löschen?'**
+  String get chatDeleteTitle;
+
+  /// No description provided for @chatDeleteMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sie verschwindet bei allen, eine Datei auch. Wer sie schon gelesen hat, kennt sie trotzdem.'**
+  String get chatDeleteMessage;
+
+  /// No description provided for @chatReport.
+  ///
+  /// In de, this message translates to:
+  /// **'Melden'**
+  String get chatReport;
+
+  /// No description provided for @chatReportTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht melden'**
+  String get chatReportTitle;
+
+  /// No description provided for @chatReportSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Das wird übermittelt: der Text unten, wer die Nachricht wann geschrieben hat, dein Grund und dein Name. Keine andere Nachricht und keine Datei.'**
+  String get chatReportSent;
+
+  /// No description provided for @chatReportReaders.
+  ///
+  /// In de, this message translates to:
+  /// **'Lesen können das die Admins deiner Wache und wer den Server betreibt. Für sie ist der Text dann nicht mehr verschlüsselt.'**
+  String get chatReportReaders;
+
+  /// No description provided for @chatReportUnproven.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Text gilt als Angabe von dir, nicht als Beweis. Erledigte Meldungen löscht der Server nach 30 Tagen, alle nach 180 Tagen.'**
+  String get chatReportUnproven;
+
+  /// No description provided for @chatReportText.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Text wird übermittelt'**
+  String get chatReportText;
+
+  /// No description provided for @chatReportNoText.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Text. Übermittelt werden nur die übrigen Angaben.'**
+  String get chatReportNoText;
+
+  /// No description provided for @chatReportReason.
+  ///
+  /// In de, this message translates to:
+  /// **'Warum meldest du sie?'**
+  String get chatReportReason;
+
+  /// No description provided for @chatReportPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Patienten-, Einsatz- oder private Daten'**
+  String get chatReportPrivacy;
+
+  /// No description provided for @chatReportHarassment.
+  ///
+  /// In de, this message translates to:
+  /// **'Beleidigung oder Bedrohung'**
+  String get chatReportHarassment;
+
+  /// No description provided for @chatReportInappropriate.
+  ///
+  /// In de, this message translates to:
+  /// **'Unangemessener Inhalt'**
+  String get chatReportInappropriate;
+
+  /// No description provided for @chatReportOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas anderes'**
+  String get chatReportOther;
+
+  /// No description provided for @chatReportAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Meldung absenden'**
+  String get chatReportAction;
+
+  /// No description provided for @chatReported.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeldet. Die Admins deiner Wache sehen die Meldung.'**
+  String get chatReported;
+
+  /// No description provided for @chatSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Chat-Einstellungen'**
+  String get chatSettings;
+
+  /// No description provided for @chatBiometrics.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Fingerabdruck oder Gesicht entsperren'**
+  String get chatBiometrics;
+
+  /// No description provided for @chatBiometricsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Chat-Schlüssel liegt dann im Schlüsselspeicher dieses Geräts. Deine Passphrase gilt weiter. Vergiss sie nicht: Ändern sich die hinterlegten Fingerabdrücke oder das Gesicht, brauchst du sie wieder.'**
+  String get chatBiometricsHint;
+
+  /// No description provided for @chatBiometricsUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Gerät ist keine sichere Biometrie eingerichtet.'**
+  String get chatBiometricsUnavailable;
+
+  /// No description provided for @chatBackground.
+  ///
+  /// In de, this message translates to:
+  /// **'Hintergrund'**
+  String get chatBackground;
+
+  /// No description provided for @chatBackgroundHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt nur auf diesem Gerät.'**
+  String get chatBackgroundHint;
+
+  /// No description provided for @chatBackgroundNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne'**
+  String get chatBackgroundNone;
+
+  /// No description provided for @chatBackgroundNebel.
+  ///
+  /// In de, this message translates to:
+  /// **'Nebel'**
+  String get chatBackgroundNebel;
+
+  /// No description provided for @chatBackgroundPapier.
+  ///
+  /// In de, this message translates to:
+  /// **'Papier'**
+  String get chatBackgroundPapier;
+
+  /// No description provided for @chatBackgroundHoehenlinien.
+  ///
+  /// In de, this message translates to:
+  /// **'Höhenlinien'**
+  String get chatBackgroundHoehenlinien;
+
+  /// No description provided for @chatBackgroundWasser.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser'**
+  String get chatBackgroundWasser;
+
+  /// No description provided for @chatBackgroundBlaetter.
+  ///
+  /// In de, this message translates to:
+  /// **'Blätter'**
+  String get chatBackgroundBlaetter;
+
+  /// No description provided for @chatBackgroundDuenen.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünen'**
+  String get chatBackgroundDuenen;
+
+  /// No description provided for @chatBlock.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} blockieren'**
+  String chatBlock(String name);
+
+  /// No description provided for @chatBlockAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Blockieren'**
+  String get chatBlockAction;
+
+  /// No description provided for @chatBlockTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} blockieren?'**
+  String chatBlockTitle(String name);
+
+  /// No description provided for @chatBlockMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Dann könnt ihr euch im Einzelchat beide nicht mehr schreiben. Bisherige Nachrichten bleiben. {name} bekommt keinen Hinweis, eigene Nachrichten kommen aber nicht mehr an. Im Wachenchat und in Gruppen lest ihr euch weiter.'**
+  String chatBlockMessage(String name);
+
+  /// No description provided for @chatBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast {name} blockiert. Ihr könnt euch hier nicht schreiben.'**
+  String chatBlocked(String name);
+
+  /// No description provided for @chatUnblock.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigeben'**
+  String get chatUnblock;
+
+  /// No description provided for @tasksTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgaben'**
+  String get tasksTitle;
+
+  /// No description provided for @tasksSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute, Woche und Monat abhaken'**
+  String get tasksSubtitle;
+
+  /// No description provided for @tasksViewDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute'**
+  String get tasksViewDay;
+
+  /// No description provided for @tasksViewWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Woche'**
+  String get tasksViewWeek;
+
+  /// No description provided for @tasksViewMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get tasksViewMonth;
+
+  /// No description provided for @tasksDoneOf.
+  ///
+  /// In de, this message translates to:
+  /// **'{done} von {total} erledigt'**
+  String tasksDoneOf(int done, int total);
+
+  /// No description provided for @tasksPreviousOpenCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} vom Vortag nicht erledigt'**
+  String tasksPreviousOpenCount(int count);
+
+  /// No description provided for @tasksNoneToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute keine Aufgaben'**
+  String get tasksNoneToday;
+
+  /// No description provided for @tasksPreviousOpenTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Vortag nicht erledigt'**
+  String get tasksPreviousOpenTitle;
+
+  /// No description provided for @tasksOpenTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get tasksOpenTitle;
+
+  /// No description provided for @tasksMissedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht erledigt'**
+  String get tasksMissedTitle;
+
+  /// No description provided for @tasksDoneTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get tasksDoneTitle;
+
+  /// No description provided for @tasksBeforeStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Es zählt noch der Aufgabentag {day}. Der neue beginnt um {time} Uhr.'**
+  String tasksBeforeStart(String day, String time);
+
+  /// No description provided for @tasksListOf.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste vom {day}'**
+  String tasksListOf(String day);
+
+  /// No description provided for @tasksOutdated.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand vom {day}. Bitte neu laden.'**
+  String tasksOutdated(String day);
+
+  /// No description provided for @taskStatusDone.
+  ///
+  /// In de, this message translates to:
+  /// **'erledigt'**
+  String get taskStatusDone;
+
+  /// No description provided for @taskStatusMissed.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht erledigt'**
+  String get taskStatusMissed;
+
+  /// No description provided for @taskStatusLate.
+  ///
+  /// In de, this message translates to:
+  /// **'nachgetragen'**
+  String get taskStatusLate;
+
+  /// No description provided for @taskDueDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Frist {date}'**
+  String taskDueDate(String date);
+
+  /// No description provided for @tasksWeekNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'KW {week}'**
+  String tasksWeekNumber(int week);
+
+  /// No description provided for @tasksPreviousWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorherige Woche'**
+  String get tasksPreviousWeek;
+
+  /// No description provided for @tasksNextWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Woche'**
+  String get tasksNextWeek;
+
+  /// No description provided for @tasksThisWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Woche'**
+  String get tasksThisWeek;
+
+  /// No description provided for @tasksPreviousMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorheriger Monat'**
+  String get tasksPreviousMonth;
+
+  /// No description provided for @tasksNextMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Monat'**
+  String get tasksNextMonth;
+
+  /// No description provided for @tasksThisMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Monat'**
+  String get tasksThisMonth;
+
+  /// No description provided for @tasksDaySemantics.
+  ///
+  /// In de, this message translates to:
+  /// **'{day}, {done} von {total} erledigt'**
+  String tasksDaySemantics(String day, int done, int total);
+
+  /// No description provided for @tasksEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Aufgaben'**
+  String get tasksEmptyTitle;
+
+  /// No description provided for @tasksEmptyDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Tag ist nichts eingetragen.'**
+  String get tasksEmptyDay;
+
+  /// No description provided for @tasksEmptyMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'In diesem Monat gibt es keine monatlichen oder einmaligen Aufgaben.'**
+  String get tasksEmptyMonth;
+
+  /// No description provided for @tasksMonthHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tägliche und wöchentliche Aufgaben stehen unter „Woche“.'**
+  String get tasksMonthHint;
+
+  /// No description provided for @taskMarkedDone.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ erledigt'**
+  String taskMarkedDone(String title);
+
+  /// No description provided for @taskMarkedOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ wieder offen'**
+  String taskMarkedOpen(String title);
+
+  /// No description provided for @taskUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get taskUndo;
+
+  /// No description provided for @taskSaveOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung: „{title}“ ist nicht gespeichert.'**
+  String taskSaveOffline(String title);
+
+  /// No description provided for @taskSaveFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ ist nicht gespeichert: {message}'**
+  String taskSaveFailed(String title, String message);
+
+  /// No description provided for @taskSaveGone.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ gibt es nicht mehr oder gilt nicht für diesen Tag.'**
+  String taskSaveGone(String title);
+
+  /// No description provided for @taskDoneOtherDay.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ wurde an einem anderen Tag abgehakt und lässt sich nur dort wieder öffnen.'**
+  String taskDoneOtherDay(String title);
+
+  /// No description provided for @taskOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Verbindung kannst du nichts abhaken.'**
+  String get taskOffline;
+
+  /// No description provided for @tasksSignInAgainTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu anmelden'**
+  String get tasksSignInAgainTitle;
+
+  /// No description provided for @tasksSignInAgain.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte melde dich einmal neu an, um die Aufgaben zu sehen.'**
+  String get tasksSignInAgain;
+
+  /// No description provided for @tasksUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade nicht abrufbar'**
+  String get tasksUnavailable;
 }
 
 class _AppLocalizationsDelegate

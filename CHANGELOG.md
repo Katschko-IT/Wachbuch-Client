@@ -2,6 +2,53 @@
 
 Alle wesentlichen Änderungen an Wachwerk Mobile werden hier dokumentiert.
 
+## 1.4.0 – in Arbeit
+
+Der Chat ist schneller und bequemer: eine Liste, Antworten, Löschen, Melden und Blockieren.
+Dazu kommen die Tages-, Wochen- und Monatsaufgaben der Wache.
+
+Build `1.4.0+16`. Die neuen Chat-Funktionen und die Aufgaben brauchen Server
+**0.30.0**. Mit älteren Servern bleiben die drei Kacheln, 500 Zeichen und der
+bisherige Takt; der Eintrag „Aufgaben“ fehlt. Wer schon verbunden ist, meldet
+sich für die Aufgaben einmal neu an.
+
+### Neu
+
+- **Eine Chatliste** für Wache, Gruppen und Einzelchats mit letzter Nachricht und
+  Zahl der ungelesenen. Eine angetippte Push-Meldung öffnet weiter die richtige
+  Unterhaltung.
+- **Schnellerer Chat:** Unterhaltungen erscheinen sofort aus dem verschlüsselt
+  gespeicherten Verlauf und fragen alle 3 Sekunden nach Neuem.
+- **Eigene Nachrichten stehen sofort da:** Uhr heißt unterwegs, Haken gesendet.
+  Eine Lesebestätigung gibt es nicht. Ohne Verbindung Geschriebenes wartet verschlüsselt
+  auf dem Gerät und geht später genau einmal raus. Kommt jemand Neues dazu oder
+  ändert sich ein Schlüssel, wird nichts von selbst gesendet.
+- **Uhrzeit und Tageslinien.** Ältere Nachrichten laden beim Zurückblättern nach,
+  ohne dass der Verlauf springt.
+- **Lange auf eine Nachricht drücken:** mit Zitat antworten, Text kopieren, eigene
+  für alle löschen, fremde melden. Vor einer Meldung steht im Klartext, was
+  übermittelt wird und wer es liest.
+- **Blockieren und Freigeben** im Einzelchat.
+- **Entsperren mit Fingerabdruck oder Gesicht**, wenn du es einschaltest. Die
+  Passphrase gilt weiter.
+- **Hintergrundbild:** sechs ruhige Bilder, je hell und dunkel; ohne Auswahl
+  bleibt der Hintergrund schlicht. Die Wahl gilt nur auf dem Gerät.
+- **Passphrase besser geschützt:** Argon2id statt PBKDF2 erschwert das Durchprobieren
+  gestohlener Datenbanken. Ab Server 0.30 stellt die App beim nächsten Entsperren
+  mit der Passphrase still um; Schlüssel, Passphrase und Nachrichten bleiben. App 1.3
+  kann den Chat danach nicht mehr entsperren: alle Geräte aktualisieren.
+- **Texte bis 2.000 Zeichen.**
+- **Aufgaben für heute, die Woche und den Monat:** abhaken mit einem Tipp und
+  „Rückgängig“. Was vom Vortag offen blieb, steht oben und lässt sich nachtragen.
+  Der Tag wechselt zur Uhrzeit, die die Wache eingestellt hat. Die Startseite
+  zeigt den Stand. Nur mit Verbindung; Anlegen und Bearbeiten bleiben im Web.
+
+### Intern
+
+- Wachen-, Gruppen- und Einzelchat teilen sich Steuerung und Seite.
+- Der Verlauf baut und entschlüsselt nur, was gebraucht wird; der Rest wird neben
+  der Oberfläche entschlüsselt.
+
 ## 1.3.0 – 2026-12-24
 
 Die App heißt jetzt Staffeta, aktualisiert sich selbst und kann verschlüsselte Bilder, Videos und Push im Chat.

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:wachbuch_mobile/api/client.dart';
+import 'package:wachbuch_mobile/crypto/e2ee.dart';
 
 void main() {
   const baseUrl = 'https://wache.example.org';
@@ -15,6 +16,7 @@ void main() {
     test('GET identity returns bundle map', () async {
       final client = MockClient((request) async {
         expect(request.url.path, '/api/v1/chat/identity/');
+        expect(request.url.query, 'kdf=argon2id');
         expect(request.headers['Authorization'], 'Token wb_test');
         return http.Response(
           jsonEncode({'ok': true, 'configured': true, 'kdf_iterations': 600000}),
@@ -38,10 +40,19 @@ void main() {
         publicJwk: const {'kty': 'EC', 'crv': 'P-256', 'x': 'X', 'y': 'Y'},
         wrappedPrivateJwk: 'iv.data',
         kdfSalt: 'salt',
-        kdfIterations: 600000,
+        kdfIterations: 3,
+        kdf: kdfArgon2id,
+        rewrap: true,
+        expectedSalt: 'alt',
+        currentPassword: 'anmeldung',
       );
       expect(sent!['wrapped_private_jwk'], 'iv.data');
-      expect(sent!['kdf_iterations'], 600000);
+      expect(sent!['kdf_iterations'], 3);
+      expect(sent!['kdf'], 'argon2id-m65536-t3-p4');
+      expect(sent!['expected_salt'], 'alt');
+      expect(sent!['current_password'], 'anmeldung');
+      expect(sent!['replace'], isTrue);
+      expect(sent!['rewrap'], isTrue);
     });
 
     test('GET member keys parses directory', () async {
@@ -84,7 +95,7 @@ void main() {
           200,
         );
       });
-      final feed = await api(client).stationChat();
+      final feed = (await api(client).stationChat()).messages;
       expect(feed.single.isEncrypted, isTrue);
       expect(feed.single.readable, isTrue);
       expect(feed.single.toEnvelope()['ciphertext'], 'CT');

@@ -33,6 +33,7 @@ import UserNotifications
     }
     pushChannel = channel
     ChatMedia.register(with: engineBridge.applicationRegistrar.messenger())
+    ChatBiometrics.register(with: engineBridge.applicationRegistrar.messenger())
   }
 
   private func handlePush(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

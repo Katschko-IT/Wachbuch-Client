@@ -9,8 +9,10 @@ import 'package:wachbuch_mobile/l10n/generated/app_localizations.dart';
 import 'package:wachbuch_mobile/models/handover_ack.dart';
 import 'package:wachbuch_mobile/models/reading_obligation.dart';
 import 'package:wachbuch_mobile/models/station_asset.dart';
+import 'package:wachbuch_mobile/models/station_task.dart';
 import 'package:wachbuch_mobile/screens/account_screen.dart';
 import 'package:wachbuch_mobile/screens/assets_screen.dart';
+import 'package:wachbuch_mobile/screens/chat_list_screen.dart';
 import 'package:wachbuch_mobile/screens/chat_screen.dart';
 import 'package:wachbuch_mobile/screens/checklisten_screen.dart';
 import 'package:wachbuch_mobile/screens/defects_screen.dart';
@@ -23,6 +25,7 @@ import 'package:wachbuch_mobile/screens/privacy_screen.dart';
 import 'package:wachbuch_mobile/screens/private_chats_screen.dart';
 import 'package:wachbuch_mobile/screens/reading_obligations_screen.dart';
 import 'package:wachbuch_mobile/screens/reports_screen.dart';
+import 'package:wachbuch_mobile/screens/tasks_screen.dart';
 import 'package:wachbuch_mobile/services/connectivity_service.dart';
 import 'package:wachbuch_mobile/services/mobile_push_service.dart';
 import 'package:wachbuch_mobile/state/account_state.dart';
@@ -45,6 +48,7 @@ import 'package:wachbuch_mobile/ui/offline_cache_card.dart';
 import 'package:wachbuch_mobile/ui/priority_badge.dart';
 import 'package:wachbuch_mobile/ui/section_title.dart';
 import 'package:wachbuch_mobile/ui/status_chip.dart';
+import 'package:wachbuch_mobile/ui/task_day_refresh.dart';
 import 'package:wachbuch_mobile/ui/warn_stripe.dart';
 import '../ui/info_stamp.dart';
 import '../ui/pills.dart';
@@ -91,6 +95,9 @@ class _HomeShellState extends State<HomeShell> {
   bool _wasOffline = false;
   late final Future<void> _firstLoad;
 
+  /// Konto und Module; Übergaben braucht ein Chat nicht.
+  Future<void>? _firstProfile;
+
   @override
   void initState() {
     super.initState();
@@ -126,8 +133,9 @@ class _HomeShellState extends State<HomeShell> {
         true,
       _ => false,
     };
-    // Andere Seiten brauchen Rolle und Name aus dem Profil.
-    if (!isChat) await _firstLoad;
+    // Andere Seiten brauchen Rolle und Name aus dem Profil, der Chat nur die
+    // Auskunft, ob der Server die Übersicht kennt.
+    await (isChat ? _firstProfile : _firstLoad);
     if (!mounted) return;
     final tab = switch (destination) {
       MobilePushDestination.overview => 0,
@@ -139,7 +147,18 @@ class _HomeShellState extends State<HomeShell> {
       setState(() => _tab = tab);
       return;
     }
-    final screen = switch (destination) {
+    final screen = isChat && widget.api.chatPlusEnabled
+        ? ChatListScreen(
+            api: widget.api,
+            openScope: switch (destination) {
+              MobilePushDestination.chat => 'station',
+              // Ohne Nummer genügt die Liste.
+              _ when conversationId == null => null,
+              MobilePushDestination.privateChat => 'private:$conversationId',
+              _ => 'group:$conversationId',
+            },
+          )
+        : switch (destination) {
       MobilePushDestination.privateChat => PrivateChatsScreen(
           api: widget.api,
           openConversationId: conversationId,
@@ -194,8 +213,10 @@ class _HomeShellState extends State<HomeShell> {
   Future<void> _reload() async {
     final generation = ++_reloadGeneration;
     if (_tab == 2) _loadAccount();
+    final profile = _authState.reload();
+    _firstProfile ??= profile;
     await Future.wait([
-      _authState.reload(),
+      profile,
       _handoverState.reload(),
     ]);
     if (!mounted || generation != _reloadGeneration) {
@@ -489,6 +510,8 @@ class _OverviewTab extends StatelessWidget {
               _StationHero(stationName: stationName, roleLabel: roleLabel),
               const SizedBox(height: 16),
               _ReadingObligationsEntry(api: api, refreshToken: refreshToken),
+              if (_ModuleTiles.showsTasks(modules, role))
+                _TasksEntry(api: api, refreshToken: refreshToken),
               if (error != null) ...[
                 ErrorBanner(message: error!),
                 const SizedBox(height: 16),
@@ -727,6 +750,122 @@ class _ReadingObligationsEntryState extends State<_ReadingObligationsEntry> {
   }
 }
 
+/// Startseite: Stand der heutigen Aufgaben, führt zur Aufgabenseite.
+class _TasksEntry extends StatefulWidget {
+  const _TasksEntry({required this.api, required this.refreshToken});
+
+  final WachbuchApi api;
+  final int refreshToken;
+
+  @override
+  State<_TasksEntry> createState() => _TasksEntryState();
+}
+
+class _TasksEntryState extends State<_TasksEntry>
+    with WidgetsBindingObserver, TaskDayRefresh {
+  StationTaskBoard? _board;
+  ApiException? _error;
+  int _generation = 0;
+
+  @override
+  WachbuchApi tasksApiOf(_TasksEntry widget) => widget.api;
+
+  @override
+  StationTaskBoard? get latestTasks => _board;
+
+  @override
+  ApiException? get tasksError => _error;
+
+  @override
+  void didUpdateWidget(covariant _TasksEntry oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) unawaited(refreshNow());
+  }
+
+  @override
+  Future<void> refreshTasks() async {
+    final generation = ++_generation;
+    StationTaskBoard? board;
+    ApiException? failure;
+    try {
+      board = await widget.api.stationTasks();
+    } on ApiException catch (error) {
+      failure = error;
+    }
+    if (!mounted || generation != _generation) return;
+    setState(() {
+      _board = board;
+      _error = failure;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final c = WachbuchColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final board = _board;
+    final items = board?.itemsOf(board.taskDay) ?? const [];
+    final done = items.where((entry) => entry.isDone).length;
+    final previous = board?.previousOpen.length ?? 0;
+    final lines = [
+      if (board != null && board.isBeforeDayStart(now()))
+        l.tasksListOf(formatTaskDay(context, board.taskDay)),
+      if (board != null)
+        items.isEmpty ? l.tasksNoneToday : l.tasksDoneOf(done, items.length),
+      if (previous > 0) l.tasksPreviousOpenCount(previous),
+      if (_error case final error?)
+        error.isMissingScope ? l.tasksSignInAgain : l.tasksUnavailable,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Card(
+        key: const Key('overview-tasks'),
+        clipBehavior: Clip.antiAlias,
+        child: MergeSemantics(
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TasksScreen(api: widget.api),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(WachbuchTokens.space4),
+                child: Row(
+                  children: [
+                    Icon(Icons.task_alt, color: c.brand, size: 28),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.tasksTitle,
+                            style: text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          for (final line in lines) ...[
+                            const SizedBox(height: 2),
+                            Text(line, style: TextStyle(color: c.text)),
+                          ],
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: c.text),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _StationHero extends StatelessWidget {
   const _StationHero({required this.stationName, required this.roleLabel});
 
@@ -857,26 +996,35 @@ class _ModuleTiles extends StatelessWidget {
   final String? username;
 
   /// Module key -> list of tiles to render when the module is enabled.
-  /// `chat` renders three tiles (chat, direct messages, groups); `assets` also matches `inventory`.
+  /// `chat` renders three tiles (chat, direct messages, groups), with `chat_plus`
+  /// (server 0.30) a single list; `assets` also matches `inventory`.
   static const _moduleTiles = <_ModuleTileSpec>[
+    _ModuleTileSpec(['task_board'], 'module-tile-tasks', Icons.task_alt),
     _ModuleTileSpec(['calendar'], 'module-tile-calendar', Icons.event_outlined),
     _ModuleTileSpec(['coffee'], 'module-tile-coffee', Icons.coffee_outlined),
     _ModuleTileSpec(['checklists'], 'module-tile-checklists', Icons.checklist_outlined),
     _ModuleTileSpec(['defects'], 'module-tile-defects', Icons.report_problem_outlined),
     _ModuleTileSpec(['assets', 'inventory'], 'module-tile-assets', Icons.directions_car_outlined),
     _ModuleTileSpec(['reports'], 'module-tile-reports', Icons.insights_outlined),
+    _ModuleTileSpec(['chat_plus'], 'module-tile-chats', Icons.forum_outlined),
     _ModuleTileSpec(['chat'], 'module-tile-chat', Icons.forum_outlined),
     _ModuleTileSpec(['chat'], 'module-tile-private', Icons.chat_bubble_outline),
     _ModuleTileSpec(['chat'], 'module-tile-groups', Icons.groups_outlined),
     _ModuleTileSpec(['pinboard'], 'module-tile-pinboard', Icons.push_pin_outlined),
   ];
 
+  /// Server ab 0.30 mit eingeschaltetem Modul und eine Rolle mit Zugriff.
+  static bool showsTasks(Map<String, dynamic> modules, String? role) =>
+      modules['task_board'] == true && StationRoles.canSeeTasks(role);
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final destinations = [
       for (final spec in _moduleTiles)
-        if (spec.keys.any((key) => modules[key] == true))
+        if (spec.keys.any((key) => modules[key] == true) &&
+            (spec.tileKey != 'module-tile-tasks' || showsTasks(modules, role)) &&
+            !(modules['chat_plus'] == true && spec.keys.contains('chat')))
           _ModuleDestination(
             key: spec.tileKey,
             icon: spec.icon,
@@ -920,12 +1068,14 @@ class _ModuleTiles extends StatelessWidget {
 
   static String _tileTitle(String key, AppLocalizations l) {
     return switch (key) {
+      'module-tile-tasks' => l.tasksTitle,
       'module-tile-calendar' => l.moduleCalendarTitle,
       'module-tile-coffee' => l.moduleCoffeeTitle,
       'module-tile-checklists' => l.moduleChecklistsTitle,
       'module-tile-defects' => l.moduleDefectsTitle,
       'module-tile-assets' => l.moduleAssetsTitle,
       'module-tile-reports' => l.moduleReportsTitle,
+      'module-tile-chats' => l.chatListTitle,
       'module-tile-chat' => l.chatTitle,
       'module-tile-private' => l.privateChatsTitle,
       'module-tile-groups' => l.groupsTitle,
@@ -936,12 +1086,14 @@ class _ModuleTiles extends StatelessWidget {
 
   static String _tileSubtitle(String key, AppLocalizations l) {
     return switch (key) {
+      'module-tile-tasks' => l.tasksSubtitle,
       'module-tile-calendar' => l.moduleCalendarSubtitle,
       'module-tile-coffee' => l.moduleCoffeeSubtitle,
       'module-tile-checklists' => l.moduleChecklistsSubtitle,
       'module-tile-defects' => l.moduleDefectsSubtitle,
       'module-tile-assets' => l.moduleAssetsSubtitle,
       'module-tile-reports' => l.moduleReportsSubtitle,
+      'module-tile-chats' => l.chatListSubtitle,
       'module-tile-chat' => l.chatSubtitle,
       'module-tile-private' => l.privateChatsSubtitle,
       'module-tile-groups' => l.groupsSubtitle,
@@ -965,6 +1117,8 @@ class _ModuleTiles extends StatelessWidget {
   }) {
     final Widget screen;
     switch (tileKey) {
+      case 'module-tile-tasks':
+        screen = TasksScreen(api: api);
       case 'module-tile-calendar':
         screen = KalenderScreen(
           api: api,
@@ -980,6 +1134,8 @@ class _ModuleTiles extends StatelessWidget {
         screen = AssetsScreen(api: api, role: role, username: username);
       case 'module-tile-reports':
         screen = ReportsScreen(api: api);
+      case 'module-tile-chats':
+        screen = ChatListScreen(api: api);
       case 'module-tile-chat':
         screen = ChatScreen(api: api);
       case 'module-tile-private':

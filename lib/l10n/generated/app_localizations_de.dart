@@ -958,6 +958,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Falsche Passphrase oder beschädigter Schlüssel.';
 
   @override
+  String get chatUpdateApp =>
+      'Bitte die App aktualisieren. Diese Version kann deinen Chat-Schlüssel nicht öffnen.';
+
+  @override
   String get chatComposeHint => 'Kurze Nachricht an die Wache …';
 
   @override
@@ -1335,11 +1339,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chatPrivacyContent =>
-      'Der Inhalt deiner Nachrichten und Bilder ist verschlüsselt gespeichert. Wer den Server betreibt oder Admin ist, kann ihn aus der Datenbank und aus Backups nicht lesen, auch nicht mit einem zurückgesetzten Anmelde-Passwort. Das hängt an deiner Passphrase: Sie muss lang sein und darf niemandem bekannt sein.';
+      'Der Inhalt deiner Nachrichten und Bilder ist verschlüsselt gespeichert. Wer den Server betreibt oder Admin ist, kann ihn aus der Datenbank und aus Backups nicht lesen, auch nicht mit einem zurückgesetzten Anmelde-Passwort. Das hängt an deiner Passphrase: Sie muss lang sein und darf niemandem bekannt sein. Ausnahme: Meldet jemand eine Nachricht, bekommen die Admins ihren Text.';
 
   @override
   String get chatPrivacyVisible =>
-      'Sichtbar bleibt: wer wem wann schreibt, wer in welcher Gruppe ist, wie die Gruppe heißt und wie groß Nachrichten und Dateien sind.';
+      'Sichtbar bleibt: wer wem wann schreibt, wer in welcher Gruppe ist, auf welche Nachricht jemand antwortet, wie die Gruppe heißt und wie groß Nachrichten und Dateien sind.';
 
   @override
   String get chatPrivacyApp =>
@@ -1407,6 +1411,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get passphraseChanged =>
       'Passphrase geändert. Alte Nachrichten bleiben lesbar.';
+
+  @override
+  String get passphraseChangeConflict =>
+      'Dein Chat-Schlüssel wurde gerade anderswo geändert. Hier wurde nichts gespeichert. Versuche es noch einmal.';
 
   @override
   String get keyVerifyTitle => 'Schlüssel verifizieren';
@@ -2257,4 +2265,386 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appUpdateErrorInstall => 'Die Installation ist fehlgeschlagen.';
+
+  @override
+  String get chatPendingWaiting => 'Wartet auf Verbindung';
+
+  @override
+  String get chatPendingSending => 'Wird gesendet …';
+
+  @override
+  String get chatPendingSent => 'Gesendet';
+
+  @override
+  String get chatPendingCheck =>
+      'Nicht gesendet. Prüf zuerst den Hinweis über dem Verlauf und sende dann erneut.';
+
+  @override
+  String get chatPendingFailed => 'Nicht gesendet';
+
+  @override
+  String get chatPendingRetry => 'Erneut senden';
+
+  @override
+  String get chatPendingRetryPlain => 'Ohne Zitat senden';
+
+  @override
+  String get chatPendingDiscard => 'Verwerfen';
+
+  @override
+  String get chatBiometricsInvalid =>
+      'Fingerabdruck oder Gesicht gilt nicht mehr. Entsperre den Chat mit deiner Passphrase.';
+
+  @override
+  String get chatBiometricsFailed =>
+      'Fingerabdruck oder Gesicht ging nicht. Nimm deine Passphrase.';
+
+  @override
+  String get chatListTitle => 'Chat';
+
+  @override
+  String get chatListSubtitle => 'Wache, Gruppen und Einzelchats';
+
+  @override
+  String get chatListLocked =>
+      'Gesperrt. Öffne den Chat und gib deine Passphrase ein.';
+
+  @override
+  String get chatListBlocked => 'Blockiert';
+
+  @override
+  String chatListUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ungelesene Nachrichten',
+      one: '1 ungelesene Nachricht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatListGone => 'Diese Unterhaltung gibt es nicht mehr.';
+
+  @override
+  String get chatToday => 'Heute';
+
+  @override
+  String get chatYesterday => 'Gestern';
+
+  @override
+  String get chatOlder => 'Ältere Nachrichten laden';
+
+  @override
+  String get chatToNewest => 'Zu den neuesten Nachrichten';
+
+  @override
+  String get chatReply => 'Antworten';
+
+  @override
+  String chatReplyTo(String name) {
+    return 'Antwort an $name';
+  }
+
+  @override
+  String get chatReplyToSelf => 'Antwort auf deine Nachricht';
+
+  @override
+  String get chatReplyCancel => 'Nicht antworten';
+
+  @override
+  String get chatQuoteOlder => 'Ältere Nachricht. Tippe, um sie zu laden.';
+
+  @override
+  String get chatQuoteGone => 'Nachricht nicht mehr vorhanden';
+
+  @override
+  String get chatActions => 'Nachricht';
+
+  @override
+  String get chatCopy => 'Text kopieren';
+
+  @override
+  String get chatCopied => 'Text kopiert';
+
+  @override
+  String get chatDelete => 'Löschen';
+
+  @override
+  String get chatDeleteTitle => 'Nachricht für alle löschen?';
+
+  @override
+  String get chatDeleteMessage =>
+      'Sie verschwindet bei allen, eine Datei auch. Wer sie schon gelesen hat, kennt sie trotzdem.';
+
+  @override
+  String get chatReport => 'Melden';
+
+  @override
+  String get chatReportTitle => 'Nachricht melden';
+
+  @override
+  String get chatReportSent =>
+      'Das wird übermittelt: der Text unten, wer die Nachricht wann geschrieben hat, dein Grund und dein Name. Keine andere Nachricht und keine Datei.';
+
+  @override
+  String get chatReportReaders =>
+      'Lesen können das die Admins deiner Wache und wer den Server betreibt. Für sie ist der Text dann nicht mehr verschlüsselt.';
+
+  @override
+  String get chatReportUnproven =>
+      'Der Text gilt als Angabe von dir, nicht als Beweis. Erledigte Meldungen löscht der Server nach 30 Tagen, alle nach 180 Tagen.';
+
+  @override
+  String get chatReportText => 'Dieser Text wird übermittelt';
+
+  @override
+  String get chatReportNoText =>
+      'Kein Text. Übermittelt werden nur die übrigen Angaben.';
+
+  @override
+  String get chatReportReason => 'Warum meldest du sie?';
+
+  @override
+  String get chatReportPrivacy => 'Patienten-, Einsatz- oder private Daten';
+
+  @override
+  String get chatReportHarassment => 'Beleidigung oder Bedrohung';
+
+  @override
+  String get chatReportInappropriate => 'Unangemessener Inhalt';
+
+  @override
+  String get chatReportOther => 'Etwas anderes';
+
+  @override
+  String get chatReportAction => 'Meldung absenden';
+
+  @override
+  String get chatReported =>
+      'Gemeldet. Die Admins deiner Wache sehen die Meldung.';
+
+  @override
+  String get chatSettings => 'Chat-Einstellungen';
+
+  @override
+  String get chatBiometrics => 'Mit Fingerabdruck oder Gesicht entsperren';
+
+  @override
+  String get chatBiometricsHint =>
+      'Dein Chat-Schlüssel liegt dann im Schlüsselspeicher dieses Geräts. Deine Passphrase gilt weiter. Vergiss sie nicht: Ändern sich die hinterlegten Fingerabdrücke oder das Gesicht, brauchst du sie wieder.';
+
+  @override
+  String get chatBiometricsUnavailable =>
+      'Auf diesem Gerät ist keine sichere Biometrie eingerichtet.';
+
+  @override
+  String get chatBackground => 'Hintergrund';
+
+  @override
+  String get chatBackgroundHint => 'Gilt nur auf diesem Gerät.';
+
+  @override
+  String get chatBackgroundNone => 'Ohne';
+
+  @override
+  String get chatBackgroundNebel => 'Nebel';
+
+  @override
+  String get chatBackgroundPapier => 'Papier';
+
+  @override
+  String get chatBackgroundHoehenlinien => 'Höhenlinien';
+
+  @override
+  String get chatBackgroundWasser => 'Wasser';
+
+  @override
+  String get chatBackgroundBlaetter => 'Blätter';
+
+  @override
+  String get chatBackgroundDuenen => 'Dünen';
+
+  @override
+  String chatBlock(String name) {
+    return '$name blockieren';
+  }
+
+  @override
+  String get chatBlockAction => 'Blockieren';
+
+  @override
+  String chatBlockTitle(String name) {
+    return '$name blockieren?';
+  }
+
+  @override
+  String chatBlockMessage(String name) {
+    return 'Dann könnt ihr euch im Einzelchat beide nicht mehr schreiben. Bisherige Nachrichten bleiben. $name bekommt keinen Hinweis, eigene Nachrichten kommen aber nicht mehr an. Im Wachenchat und in Gruppen lest ihr euch weiter.';
+  }
+
+  @override
+  String chatBlocked(String name) {
+    return 'Du hast $name blockiert. Ihr könnt euch hier nicht schreiben.';
+  }
+
+  @override
+  String get chatUnblock => 'Freigeben';
+
+  @override
+  String get tasksTitle => 'Aufgaben';
+
+  @override
+  String get tasksSubtitle => 'Heute, Woche und Monat abhaken';
+
+  @override
+  String get tasksViewDay => 'Heute';
+
+  @override
+  String get tasksViewWeek => 'Woche';
+
+  @override
+  String get tasksViewMonth => 'Monat';
+
+  @override
+  String tasksDoneOf(int done, int total) {
+    return '$done von $total erledigt';
+  }
+
+  @override
+  String tasksPreviousOpenCount(int count) {
+    return '$count vom Vortag nicht erledigt';
+  }
+
+  @override
+  String get tasksNoneToday => 'Heute keine Aufgaben';
+
+  @override
+  String get tasksPreviousOpenTitle => 'Vom Vortag nicht erledigt';
+
+  @override
+  String get tasksOpenTitle => 'Offen';
+
+  @override
+  String get tasksMissedTitle => 'Nicht erledigt';
+
+  @override
+  String get tasksDoneTitle => 'Erledigt';
+
+  @override
+  String tasksBeforeStart(String day, String time) {
+    return 'Es zählt noch der Aufgabentag $day. Der neue beginnt um $time Uhr.';
+  }
+
+  @override
+  String tasksListOf(String day) {
+    return 'Liste vom $day';
+  }
+
+  @override
+  String tasksOutdated(String day) {
+    return 'Stand vom $day. Bitte neu laden.';
+  }
+
+  @override
+  String get taskStatusDone => 'erledigt';
+
+  @override
+  String get taskStatusMissed => 'nicht erledigt';
+
+  @override
+  String get taskStatusLate => 'nachgetragen';
+
+  @override
+  String taskDueDate(String date) {
+    return 'Frist $date';
+  }
+
+  @override
+  String tasksWeekNumber(int week) {
+    return 'KW $week';
+  }
+
+  @override
+  String get tasksPreviousWeek => 'Vorherige Woche';
+
+  @override
+  String get tasksNextWeek => 'Nächste Woche';
+
+  @override
+  String get tasksThisWeek => 'Diese Woche';
+
+  @override
+  String get tasksPreviousMonth => 'Vorheriger Monat';
+
+  @override
+  String get tasksNextMonth => 'Nächster Monat';
+
+  @override
+  String get tasksThisMonth => 'Dieser Monat';
+
+  @override
+  String tasksDaySemantics(String day, int done, int total) {
+    return '$day, $done von $total erledigt';
+  }
+
+  @override
+  String get tasksEmptyTitle => 'Keine Aufgaben';
+
+  @override
+  String get tasksEmptyDay => 'Für diesen Tag ist nichts eingetragen.';
+
+  @override
+  String get tasksEmptyMonth =>
+      'In diesem Monat gibt es keine monatlichen oder einmaligen Aufgaben.';
+
+  @override
+  String get tasksMonthHint =>
+      'Tägliche und wöchentliche Aufgaben stehen unter „Woche“.';
+
+  @override
+  String taskMarkedDone(String title) {
+    return '„$title“ erledigt';
+  }
+
+  @override
+  String taskMarkedOpen(String title) {
+    return '„$title“ wieder offen';
+  }
+
+  @override
+  String get taskUndo => 'Rückgängig';
+
+  @override
+  String taskSaveOffline(String title) {
+    return 'Keine Verbindung: „$title“ ist nicht gespeichert.';
+  }
+
+  @override
+  String taskSaveFailed(String title, String message) {
+    return '„$title“ ist nicht gespeichert: $message';
+  }
+
+  @override
+  String taskSaveGone(String title) {
+    return '„$title“ gibt es nicht mehr oder gilt nicht für diesen Tag.';
+  }
+
+  @override
+  String taskDoneOtherDay(String title) {
+    return '„$title“ wurde an einem anderen Tag abgehakt und lässt sich nur dort wieder öffnen.';
+  }
+
+  @override
+  String get taskOffline => 'Ohne Verbindung kannst du nichts abhaken.';
+
+  @override
+  String get tasksSignInAgainTitle => 'Neu anmelden';
+
+  @override
+  String get tasksSignInAgain =>
+      'Bitte melde dich einmal neu an, um die Aufgaben zu sehen.';
+
+  @override
+  String get tasksUnavailable => 'Gerade nicht abrufbar';
 }

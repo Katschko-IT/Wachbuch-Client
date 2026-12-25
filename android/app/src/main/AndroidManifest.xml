@@ -5,6 +5,8 @@
          (Erinnerung „Einwirkzeit abgelaufen“ für die Besatzung), WAKE_LOCK und
          com.google.android.c2dm.permission.RECEIVE Firebase Messaging (docs/PUSH.md). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Optional: Chat mit Fingerabdruck oder Gesicht entsperren (ChatBiometrics.kt). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Optional foreground location, used locally for sunrise/sunset only. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 

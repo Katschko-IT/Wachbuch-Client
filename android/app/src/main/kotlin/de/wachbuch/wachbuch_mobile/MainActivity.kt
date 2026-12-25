@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
         AppUpdates.register(this, flutterEngine.dartExecutor.binaryMessenger)
         Push.register(this, flutterEngine.dartExecutor.binaryMessenger)
         ChatMedia.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        ChatBiometrics.register(this, flutterEngine.dartExecutor.binaryMessenger)
         Push.onIntent(intent)
     }
 

@@ -41,6 +41,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Staffeta nutzt die Kamera zum Scannen der Server-Adresse, zum Lesen des QR-Codes an einem Fahrzeug oder Gerät, um einen Mangel zuzuordnen, und, nur wenn Sie es auswählen, zum Fotografieren eines Mangels auf der Wache, für Ihr Profilbild sowie für Fotos und kurze Videos im Chat. QR-Codes werden nur auf dem Gerät gelesen; Mängelfotos, Ihr Profilbild und Ende-zu-Ende verschlüsselte Chat-Dateien werden ausschließlich an Ihren eingerichteten Staffeta-Server übertragen.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Staffeta nutzt Face ID nur, wenn Sie es einschalten, um Ihre verschlüsselten Nachrichten ohne Passphrase zu entsperren. Ihre Gesichtsdaten bleiben im Gerät, Staffeta erhält sie nicht.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Staffeta nimmt nur dann Ton auf, wenn Sie selbst ein kurzes Video für den Chat aufnehmen. Das Video wird Ende-zu-Ende verschlüsselt und ausschließlich an Ihren eingerichteten Staffeta-Server übertragen.</string>
 	<key>NSLocalNetworkUsageDescription</key>
