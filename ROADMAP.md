@@ -31,6 +31,12 @@ Checks → Schlüssel/Pools → Offline-Cache → Auswertung. Prototyp Phase A�
 
 Bericht: `docs/REVIEW-2026-10-22.md` im Server-Repository.
 
+## App 1.4 (Build 1.4.0+16, Server 0.30)
+
+- [x] ~~Chatliste, wartende Nachrichten, Antworten, Löschen, Melden, Blockieren, Biometrie.~~
+- [ ] Hintergrundbilder für den Chat beilegen (`lib/ui/chat_background.dart`).
+- [ ] Abnahme auf echten Geräten: Biometrie, langer Verlauf, Push in die Chatliste.
+
 ## App 1.3 (Build 1.3.0+15, Server 0.29)
 
 - [x] ~~Direkte Android-Variante mit Selbst-Update über app.katschko.de.~~

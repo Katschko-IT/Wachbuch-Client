@@ -23,6 +23,7 @@ import 'package:wachbuch_mobile/models/pinboard_note.dart';
 import 'package:wachbuch_mobile/models/reading_obligation.dart';
 import 'package:wachbuch_mobile/models/report_stats.dart';
 import 'package:wachbuch_mobile/models/station_asset.dart';
+import 'package:wachbuch_mobile/models/station_task.dart';
 
 typedef WachbuchApiFactory = WachbuchApi Function(String baseUrl);
 
@@ -94,6 +95,13 @@ class ApiException implements Exception {
   /// Sitzung ist serverseitig nicht (mehr) gültig.
   bool get isSessionInvalid => statusCode == 401 || isNoActiveMembership;
 
+  /// Das App-Token stammt aus der Zeit vor dieser Funktion („Scope … fehlt.“);
+  /// neue Rechte bekommt es erst mit einer neuen Anmeldung.
+  bool get isMissingScope =>
+      statusCode == 403 &&
+      !isNoActiveMembership &&
+      message.toLowerCase().contains('scope');
+
   bool get isMfaRequired =>
       statusCode == 403 &&
       (code == 'mfa_required' ||
@@ -155,12 +163,20 @@ class WachbuchApi {
   bool get chatMediaEnabled => _chatMediaEnabled;
   bool _chatMediaEnabled = false;
 
+  /// Der Server kennt die Chat-Funktionen aus ADR-0005 (ab 0.30).
+  bool get chatPlusEnabled => _chatPlusEnabled;
+  bool _chatPlusEnabled = false;
+
   /// Der Offline-Cache darf nur gelesen werden, nachdem diese Sitzung online
   /// bestätigt wurde (CLIENT-OFFLINE-CONTRACT §3.5/§5).
   bool _sessionConfirmed = false;
 
   /// Benutzer und Wache aus der letzten `/me/`-Antwort dieser Sitzung.
   String? _identity;
+  String? get accountIdentity => _identity;
+
+  /// Läuft, sobald der Server [accountIdentity] erstmals oder anders nennt.
+  void Function()? onIdentityChanged;
 
   bool _sessionEnded = false;
   bool get sessionEnded => _sessionEnded;
@@ -345,6 +361,7 @@ class WachbuchApi {
     final station = membership is Map ? membership['station'] : null;
     final modules = station is Map ? station['modules'] : null;
     _chatMediaEnabled = modules is Map && modules['chat_media'] == true;
+    _chatPlusEnabled = modules is Map && modules['chat_plus'] == true;
     final cache = _cache;
     try {
       final previous = _role ?? await _storedRole(ignoreAge: true);
@@ -368,7 +385,9 @@ class WachbuchApi {
       // Cache-Fehler dürfen eine erfolgreiche Anfrage nicht scheitern lassen.
     } finally {
       _role = role;
+      final changed = _identity != identity;
       _identity = identity;
+      if (changed && !_sessionEnded) onIdentityChanged?.call();
     }
   }
 
@@ -899,6 +918,75 @@ class WachbuchApi {
       );
       return KalenderEntry.fromJson(_decode(_requireModule(response, 'Kalender')));
     }, maxAttempts: 1);
+  }
+
+  /// Laufendes Abhaken. Lesen wartet darauf, sonst zeigte zum Beispiel die
+  /// Startseite nach schnellem Zurückgehen noch den alten Stand.
+  Future<void> _taskWrites = Future.value();
+
+  /// Meldet nach jedem Abhaken, wer es ausgelöst hat: Andere offene Anzeigen
+  /// laden dann neu.
+  final taskChanges = StreamController<Object>.broadcast();
+
+  /// GET /api/v1/aufgaben/ (Server ab 0.30, nur mit `task_board`). Ohne [date]
+  /// der laufende Zeitraum. Nie im Offline-Cache. [language] bestimmt die
+  /// Sprache von `repeat_label`.
+  Future<StationTaskBoard> stationTasks({
+    StationTaskView view = StationTaskView.day,
+    DateTime? date,
+    String? language,
+  }) async {
+    await _taskWrites;
+    final path = Uri(
+      path: '/api/v1/aufgaben/',
+      queryParameters: {
+        'view': view.name,
+        'date': ?(date == null ? null : taskDateText(date)),
+      },
+    ).toString();
+    final body = await _withRetry(() async {
+      final response = await _send(
+        _client.get(_uri(path), headers: _accountHeaders(language)),
+      );
+      return _decode(_requireModule(response, 'Aufgaben'));
+    });
+    if (token != null && token!.isNotEmpty) _sessionConfirmed = true;
+    return StationTaskBoard.fromJson(body) ??
+        (throw ApiException(
+          200,
+          'Der Server hat eine ungültige Antwort gesendet.',
+        ));
+  }
+
+  /// POST /api/v1/aufgaben/{id}/status/ – für den Aufgabentag [date] abhaken
+  /// oder wieder öffnen. Einmal senden wie alle Schreibaufrufe.
+  Future<StationTaskEntry> setStationTaskDone(
+    int id,
+    DateTime date, {
+    required bool done,
+    String? language,
+  }) async {
+    final request = _send(
+      _client.post(
+        _uri('/api/v1/aufgaben/$id/status/'),
+        headers: _accountHeaders(language),
+        body: jsonEncode({'date': taskDateText(date), 'done': done}),
+      ),
+    );
+    final before = _taskWrites;
+    _taskWrites = request.then<void>((_) {}, onError: (_) {}).then((_) => before);
+    final response = await request;
+    final item = _decode(response)['item'];
+    final entry = item is Map
+        ? StationTaskEntry.fromJson(Map<String, dynamic>.from(item))
+        : null;
+    if (entry == null) {
+      throw ApiException(
+        response.statusCode,
+        'Der Server hat eine ungültige Antwort gesendet.',
+      );
+    }
+    return entry;
   }
 
   /// GET /api/v1/kaffeekasse/
@@ -1450,20 +1538,25 @@ class WachbuchApi {
   // decryption happen locally in `crypto/e2ee`.
 
   /// GET /api/v1/chat/identity/ — own key bundle (or `configured: false`).
+  /// Der Zusatz sagt dem Server, dass diese App Argon2id kann (ADR-0006).
   Future<Map<String, dynamic>> chatIdentity() =>
-      _getJson('/api/v1/chat/identity/');
+      _getJson('/api/v1/chat/identity/?kdf=argon2id');
 
   /// POST /api/v1/chat/identity/ — register or replace the E2EE identity.
   ///
   /// [rewrap]: nur die Passphrase ist neu, der Schlüssel bleibt. Der Server
-  /// verlangt dafür [currentPassword], das Anmelde-Passwort.
+  /// verlangt dafür [currentPassword], das Anmelde-Passwort. [expectedSalt]:
+  /// Salt des geöffneten Umschlags; liegt inzwischen ein anderer dort, ändert
+  /// der Server nichts und antwortet mit 409.
   Future<void> registerChatIdentity({
     required Map<String, dynamic> publicJwk,
     required String wrappedPrivateJwk,
     required String kdfSalt,
     required int kdfIterations,
+    required String kdf,
     bool replace = false,
     bool rewrap = false,
+    String? expectedSalt,
     String? currentPassword,
   }) async {
     await _withRetry(() async {
@@ -1476,8 +1569,10 @@ class WachbuchApi {
             'wrapped_private_jwk': wrappedPrivateJwk,
             'kdf_salt': kdfSalt,
             'kdf_iterations': kdfIterations,
+            'kdf': kdf,
             if (replace || rewrap) 'replace': true,
             if (rewrap) 'rewrap': true,
+            'expected_salt': ?expectedSalt,
             'current_password': ?currentPassword,
           }),
         ),
@@ -1498,10 +1593,19 @@ class WachbuchApi {
   }
 
   /// GET /api/v1/chat/ — station chat feed (oldest first), ciphertext envelopes.
-  Future<List<ChatFeedItem>> stationChat() async {
-    final body = await _getJson('/api/v1/chat/', moduleLabel: 'Nachrichten');
-    return _readList(body).map(ChatFeedItem.fromJson).toList(growable: false);
+  /// [before]: bis zu 80 Nachrichten vor dieser ID (Server ab 0.30).
+  Future<ChatPage> stationChat({int? before}) async {
+    final body = await _getJson(
+      '/api/v1/chat/${_before(before)}',
+      moduleLabel: 'Nachrichten',
+    );
+    return ChatPage(messages: _readFeed(body), hasMore: body['has_more'] == true);
   }
+
+  String _before(int? id) => id == null ? '' : '?before=$id';
+
+  List<ChatFeedItem> _readFeed(Map<String, dynamic> body) =>
+      _readList(body).map(ChatFeedItem.fromJson).toList(growable: false);
 
   /// POST /api/v1/chat/ — send a pre-encrypted station chat envelope.
   Future<void> sendStationChat(Map<String, dynamic> payload) =>
@@ -1537,8 +1641,11 @@ class WachbuchApi {
   }
 
   /// GET /api/v1/chat/private/{id}/ — thread with peer keys and messages.
-  Future<PrivateThreadData> privateThread(int id) async {
-    final body = await _getJson('/api/v1/chat/private/$id/', moduleLabel: 'Nachrichten');
+  Future<PrivateThreadData> privateThread(int id, {int? before}) async {
+    final body = await _getJson(
+      '/api/v1/chat/private/$id/${_before(before)}',
+      moduleLabel: 'Nachrichten',
+    );
     final other = body['other'] is Map ? Map<String, dynamic>.from(body['other']) : const {};
     final peerKeys = (body['peer_keys'] as List? ?? const [])
         .whereType<Map>()
@@ -1548,7 +1655,8 @@ class WachbuchApi {
       otherId: _readIntValue(other['id']),
       otherName: (other['name'] ?? '').toString(),
       peerKeys: peerKeys,
-      messages: _readList(body).map(ChatFeedItem.fromJson).toList(growable: false),
+      messages: _readFeed(body),
+      hasMore: body['has_more'] == true,
     );
   }
 
@@ -1628,8 +1736,11 @@ class WachbuchApi {
   }
 
   /// GET /api/v1/chat/groups/{id}/ — members (with keys) and messages.
-  Future<GroupThreadData> groupThread(int id) async {
-    final body = await _getJson('/api/v1/chat/groups/$id/', moduleLabel: 'Nachrichten');
+  Future<GroupThreadData> groupThread(int id, {int? before}) async {
+    final body = await _getJson(
+      '/api/v1/chat/groups/$id/${_before(before)}',
+      moduleLabel: 'Nachrichten',
+    );
     final members = (body['members'] as List? ?? const [])
         .whereType<Map>()
         .map((m) => ChatMemberKey.fromJson(Map<String, dynamic>.from(m)))
@@ -1639,7 +1750,8 @@ class WachbuchApi {
       name: (body['name'] ?? '').toString(),
       isManager: body['is_manager'] == true,
       members: members,
-      messages: _readList(body).map(ChatFeedItem.fromJson).toList(growable: false),
+      messages: _readFeed(body),
+      hasMore: body['has_more'] == true,
     );
   }
 
@@ -1677,6 +1789,65 @@ class WachbuchApi {
       _decode(_requireModule(response, 'Nachrichten'));
     }, maxAttempts: 1);
   }
+
+  // --- Chat ab Server 0.30 (ADR-0005); nur bei [chatPlusEnabled] aufrufen ---
+  // `scope`: `station`, `private:<id>` oder `group:<id>`.
+
+  /// GET /api/v1/chat/state/ — undurchsichtiger Stand der Unterhaltung. Ohne
+  /// Wiederholung: Der nächste Takt fragt ohnehin wieder.
+  Future<String> chatState(String scope) async {
+    final response = await _send(
+      _client.get(
+        _uri('/api/v1/chat/state/?scope=${Uri.encodeQueryComponent(scope)}'),
+        headers: _headers(),
+      ),
+    );
+    final cursor = _decode(_requireModule(response, 'Nachrichten'))['cursor'];
+    if (cursor is! String || cursor.isEmpty) {
+      throw ApiException(
+        response.statusCode,
+        'Der Server hat eine ungültige Antwort gesendet.',
+      );
+    }
+    return cursor;
+  }
+
+  /// GET /api/v1/chat/overview/ — alle Unterhaltungen mit Zahl der ungelesenen.
+  Future<List<ChatOverviewItem>> chatOverview() async {
+    final body = await _getJson('/api/v1/chat/overview/', moduleLabel: 'Nachrichten');
+    return _readList(body).map(ChatOverviewItem.fromJson).toList(growable: false);
+  }
+
+  /// POST /api/v1/chat/read/ — eigenen Lesestand vorrücken.
+  Future<void> markChatRead(String scope, int messageId) => _postEnvelope(
+        '/api/v1/chat/read/',
+        {'scope': scope, 'message_id': messageId},
+      );
+
+  /// POST /api/v1/chat/delete/ — eigene Nachricht für alle löschen.
+  Future<void> deleteChatMessage(String scope, int messageId) => _postEnvelope(
+        '/api/v1/chat/delete/',
+        {'scope': scope, 'message_id': messageId},
+      );
+
+  /// POST /api/v1/chat/report/ — Nachricht der Verwaltung melden. [text] ist
+  /// der entschlüsselte Wortlaut: nur nach ausdrücklicher Zustimmung senden.
+  Future<void> reportChatMessage(
+    String scope,
+    int messageId, {
+    required String reason,
+    required String text,
+  }) =>
+      _postEnvelope('/api/v1/chat/report/', {
+        'scope': scope,
+        'message_id': messageId,
+        'reason': reason,
+        'text': text,
+      });
+
+  /// POST /api/v1/chat/block/ — Einzelchat mit [userId] sperren oder freigeben.
+  Future<void> setChatBlocked(int userId, {required bool blocked}) =>
+      _postEnvelope('/api/v1/chat/block/', {'user_id': userId, 'blocked': blocked});
 
   /// Zeitlimit für eine Datei im Chat (bis 8 MiB, auch im Mobilfunk).
   static const Duration chatMediaTimeout = Duration(minutes: 3);
@@ -1941,10 +2112,12 @@ String moduleLabel(String key, {String languageCode = 'de'}) {
     'messaging': 'Nachrichten',
     'chat': 'Wachenchat',
     'chat_media': 'Bilder und Videos im Chat',
+    'chat_plus': 'Erweiterter Chat',
     'pinboard': 'Pinnwand',
     'holidays': 'Feiertage',
     'weather': 'Wetter',
     'tasks': 'Aufgaben',
+    'task_board': 'Aufgaben in der App',
     'defects': 'Mängel',
     'assets': 'Geräte',
     'inventory': 'Schlüssel & Pools',
@@ -1960,10 +2133,12 @@ String moduleLabel(String key, {String languageCode = 'de'}) {
     'messaging': 'Messages',
     'chat': 'Station chat',
     'chat_media': 'Photos and videos in chat',
+    'chat_plus': 'Extended chat',
     'pinboard': 'Pinboard',
     'holidays': 'Public holidays',
     'weather': 'Weather',
     'tasks': 'Tasks',
+    'task_board': 'Tasks in the app',
     'defects': 'Defects',
     'assets': 'Assets',
     'inventory': 'Keys & pools',

@@ -70,16 +70,18 @@ class _FakeChatApi extends WachbuchApi {
       ];
 
   @override
-  Future<List<ChatFeedItem>> stationChat() async => [
-        const ChatFeedItem(
-          id: 1,
-          authorId: 2,
-          authorName: 'Alex',
-          isOwn: false,
-          isEncrypted: false,
-          legacyBody: 'Hallo Team',
-        ),
-      ];
+  Future<ChatPage> stationChat({int? before}) async => const ChatPage(
+        messages: [
+          ChatFeedItem(
+            id: 1,
+            authorId: 2,
+            authorName: 'Alex',
+            isOwn: false,
+            isEncrypted: false,
+            legacyBody: 'Hallo Team',
+          ),
+        ],
+      );
 
   @override
   Future<void> sendStationChat(Map<String, dynamic> payload) async {

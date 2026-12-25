@@ -72,10 +72,10 @@ Die geheimen Dateien niemals committen.
 
 ## Was der Workflow vor dem Upload erzwingt
 
-Standardmäßig werden `1.3.0` und Build `15` vorgeschlagen (Freigabeplan: [`STORE-RELEASE-1.2.md`](STORE-RELEASE-1.2.md)). Der Workflow:
+Standardmäßig werden `1.4.0` und Build `16` vorgeschlagen (Freigabeplan: [`STORE-RELEASE-1.2.md`](STORE-RELEASE-1.2.md)). Der Workflow:
 
 1. läuft nur von `main`,
-2. verlangt exakte Übereinstimmung mit `version: 1.3.0+15` in `pubspec.yaml`,
+2. verlangt exakte Übereinstimmung mit `version: 1.4.0+16` in `pubspec.yaml`,
 3. prüft Xcode/iOS-SDK,
 4. validiert alle benötigten Secrets,
 5. prüft, dass das Provisioning Profile zu `de.wachbuch.wachbuchMobile` gehört,
@@ -142,6 +142,8 @@ Diese Texte müssen bei einer Funktionsänderung ebenfalls aktualisiert werden.
 Der Chat verschlüsselt mit Standardverfahren aus einer mitgelieferten Bibliothek,
 also nicht nur mit dem, was iOS mitbringt. Bis 1.2 stand in `Info.plist` „keine
 meldepflichtige Verschlüsselung“; das stimmt nicht mehr und ist seit 1.3 entfernt.
+Genutzt werden AES-256-GCM, ECDH mit P-256, HKDF und SHA-256; für die Passphrase seit
+1.4 Argon2id (RFC 9106), bei älteren Servern PBKDF2. An den Antworten ändert das nichts.
 App Store Connect fragt deshalb bei jedem Upload:
 
 - Art der Verschlüsselung: **Standardverfahren, die nicht (nur) von Apples

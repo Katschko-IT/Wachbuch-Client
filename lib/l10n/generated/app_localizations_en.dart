@@ -955,6 +955,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatWrongPassphrase => 'Wrong passphrase or damaged key.';
 
   @override
+  String get chatUpdateApp =>
+      'Please update the app. This version cannot open your chat key.';
+
+  @override
   String get chatComposeHint => 'Short message to the station …';
 
   @override
@@ -1323,11 +1327,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatPrivacyContent =>
-      'The content of your messages and pictures is stored encrypted. Whoever runs the server or is an admin cannot read it from the database or backups, not even with a reset login password. This depends on your passphrase: it must be long and known to nobody else.';
+      'The content of your messages and pictures is stored encrypted. Whoever runs the server or is an admin cannot read it from the database or backups, not even with a reset login password. This depends on your passphrase: it must be long and known to nobody else. Exception: if someone reports a message, the admins receive its text.';
 
   @override
   String get chatPrivacyVisible =>
-      'Still visible: who writes to whom and when, who is in which group, the group name, and the size of messages and files.';
+      'Still visible: who writes to whom and when, who is in which group, which message someone replies to, the group name, and the size of messages and files.';
 
   @override
   String get chatPrivacyApp =>
@@ -1394,6 +1398,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passphraseChanged =>
       'Passphrase changed. Old messages remain readable.';
+
+  @override
+  String get passphraseChangeConflict =>
+      'Your chat key was just changed elsewhere. Nothing was saved from here. Please try again.';
 
   @override
   String get keyVerifyTitle => 'Verify keys';
@@ -2237,4 +2245,384 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appUpdateErrorInstall => 'The installation failed.';
+
+  @override
+  String get chatPendingWaiting => 'Waiting for connection';
+
+  @override
+  String get chatPendingSending => 'Sending …';
+
+  @override
+  String get chatPendingSent => 'Sent';
+
+  @override
+  String get chatPendingCheck =>
+      'Not sent. Check the notice above the messages first, then send again.';
+
+  @override
+  String get chatPendingFailed => 'Not sent';
+
+  @override
+  String get chatPendingRetry => 'Send again';
+
+  @override
+  String get chatPendingRetryPlain => 'Send without quote';
+
+  @override
+  String get chatPendingDiscard => 'Discard';
+
+  @override
+  String get chatBiometricsInvalid =>
+      'Your fingerprint or face is no longer valid here. Unlock the chat with your passphrase.';
+
+  @override
+  String get chatBiometricsFailed =>
+      'Fingerprint or face did not work. Use your passphrase.';
+
+  @override
+  String get chatListTitle => 'Chats';
+
+  @override
+  String get chatListSubtitle => 'Station, groups and direct chats';
+
+  @override
+  String get chatListLocked =>
+      'Locked. Open the chat and enter your passphrase.';
+
+  @override
+  String get chatListBlocked => 'Blocked';
+
+  @override
+  String chatListUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '1 unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatListGone => 'This conversation no longer exists.';
+
+  @override
+  String get chatToday => 'Today';
+
+  @override
+  String get chatYesterday => 'Yesterday';
+
+  @override
+  String get chatOlder => 'Load older messages';
+
+  @override
+  String get chatToNewest => 'Go to the newest messages';
+
+  @override
+  String get chatReply => 'Reply';
+
+  @override
+  String chatReplyTo(String name) {
+    return 'Reply to $name';
+  }
+
+  @override
+  String get chatReplyToSelf => 'Reply to your message';
+
+  @override
+  String get chatReplyCancel => 'Cancel reply';
+
+  @override
+  String get chatQuoteOlder => 'Older message. Tap to load it.';
+
+  @override
+  String get chatQuoteGone => 'Message no longer available';
+
+  @override
+  String get chatActions => 'Message';
+
+  @override
+  String get chatCopy => 'Copy text';
+
+  @override
+  String get chatCopied => 'Text copied';
+
+  @override
+  String get chatDelete => 'Delete';
+
+  @override
+  String get chatDeleteTitle => 'Delete message for everyone?';
+
+  @override
+  String get chatDeleteMessage =>
+      'It disappears for everyone, including any file. People who have read it will still know what it said.';
+
+  @override
+  String get chatReport => 'Report';
+
+  @override
+  String get chatReportTitle => 'Report message';
+
+  @override
+  String get chatReportSent =>
+      'This will be submitted: the text below, who wrote the message and when, your reason and your name. No other message and no file.';
+
+  @override
+  String get chatReportReaders =>
+      'The admins of your station and whoever runs the server can read it. For them the text is then no longer encrypted.';
+
+  @override
+  String get chatReportUnproven =>
+      'The text counts as your statement, not as proof. The server deletes closed reports after 30 days and all reports after 180 days.';
+
+  @override
+  String get chatReportText => 'This text will be submitted';
+
+  @override
+  String get chatReportNoText =>
+      'No text. Only the other details will be submitted.';
+
+  @override
+  String get chatReportReason => 'Why are you reporting it?';
+
+  @override
+  String get chatReportPrivacy => 'Patient, incident or private data';
+
+  @override
+  String get chatReportHarassment => 'Insult or threat';
+
+  @override
+  String get chatReportInappropriate => 'Inappropriate content';
+
+  @override
+  String get chatReportOther => 'Something else';
+
+  @override
+  String get chatReportAction => 'Submit report';
+
+  @override
+  String get chatReported =>
+      'Reported. The admins of your station can see the report.';
+
+  @override
+  String get chatSettings => 'Chat settings';
+
+  @override
+  String get chatBiometrics => 'Unlock with fingerprint or face';
+
+  @override
+  String get chatBiometricsHint =>
+      'Your chat key is then kept in the key store of this device. Your passphrase stays valid. Remember it: if the enrolled fingerprints or face change, you will need it again.';
+
+  @override
+  String get chatBiometricsUnavailable =>
+      'No secure biometrics are set up on this device.';
+
+  @override
+  String get chatBackground => 'Background';
+
+  @override
+  String get chatBackgroundHint => 'Applies to this device only.';
+
+  @override
+  String get chatBackgroundNone => 'None';
+
+  @override
+  String get chatBackgroundNebel => 'Mist';
+
+  @override
+  String get chatBackgroundPapier => 'Paper';
+
+  @override
+  String get chatBackgroundHoehenlinien => 'Contour lines';
+
+  @override
+  String get chatBackgroundWasser => 'Water';
+
+  @override
+  String get chatBackgroundBlaetter => 'Leaves';
+
+  @override
+  String get chatBackgroundDuenen => 'Dunes';
+
+  @override
+  String chatBlock(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String get chatBlockAction => 'Block';
+
+  @override
+  String chatBlockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String chatBlockMessage(String name) {
+    return 'Neither of you can then write in this direct chat. Existing messages stay. $name is not notified, but their messages will no longer be delivered. You still see each other in the station chat and in groups.';
+  }
+
+  @override
+  String chatBlocked(String name) {
+    return 'You have blocked $name. You cannot write to each other here.';
+  }
+
+  @override
+  String get chatUnblock => 'Unblock';
+
+  @override
+  String get tasksTitle => 'Tasks';
+
+  @override
+  String get tasksSubtitle => 'Tick off today, week and month';
+
+  @override
+  String get tasksViewDay => 'Today';
+
+  @override
+  String get tasksViewWeek => 'Week';
+
+  @override
+  String get tasksViewMonth => 'Month';
+
+  @override
+  String tasksDoneOf(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String tasksPreviousOpenCount(int count) {
+    return '$count not done from the day before';
+  }
+
+  @override
+  String get tasksNoneToday => 'No tasks today';
+
+  @override
+  String get tasksPreviousOpenTitle => 'Not done from the day before';
+
+  @override
+  String get tasksOpenTitle => 'Open';
+
+  @override
+  String get tasksMissedTitle => 'Not done';
+
+  @override
+  String get tasksDoneTitle => 'Done';
+
+  @override
+  String tasksBeforeStart(String day, String time) {
+    return 'This is still the task day $day. The new one starts at $time.';
+  }
+
+  @override
+  String tasksListOf(String day) {
+    return 'List for $day';
+  }
+
+  @override
+  String tasksOutdated(String day) {
+    return 'As of $day. Please reload.';
+  }
+
+  @override
+  String get taskStatusDone => 'done';
+
+  @override
+  String get taskStatusMissed => 'not done';
+
+  @override
+  String get taskStatusLate => 'added later';
+
+  @override
+  String taskDueDate(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String tasksWeekNumber(int week) {
+    return 'Week $week';
+  }
+
+  @override
+  String get tasksPreviousWeek => 'Previous week';
+
+  @override
+  String get tasksNextWeek => 'Next week';
+
+  @override
+  String get tasksThisWeek => 'This week';
+
+  @override
+  String get tasksPreviousMonth => 'Previous month';
+
+  @override
+  String get tasksNextMonth => 'Next month';
+
+  @override
+  String get tasksThisMonth => 'This month';
+
+  @override
+  String tasksDaySemantics(String day, int done, int total) {
+    return '$day, $done of $total done';
+  }
+
+  @override
+  String get tasksEmptyTitle => 'No tasks';
+
+  @override
+  String get tasksEmptyDay => 'Nothing is planned for this day.';
+
+  @override
+  String get tasksEmptyMonth =>
+      'There are no monthly or one-off tasks this month.';
+
+  @override
+  String get tasksMonthHint => 'Daily and weekly tasks are under “Week”.';
+
+  @override
+  String taskMarkedDone(String title) {
+    return '“$title” done';
+  }
+
+  @override
+  String taskMarkedOpen(String title) {
+    return '“$title” reopened';
+  }
+
+  @override
+  String get taskUndo => 'Undo';
+
+  @override
+  String taskSaveOffline(String title) {
+    return 'No connection: “$title” was not saved.';
+  }
+
+  @override
+  String taskSaveFailed(String title, String message) {
+    return '“$title” was not saved: $message';
+  }
+
+  @override
+  String taskSaveGone(String title) {
+    return '“$title” no longer exists or does not apply to this day.';
+  }
+
+  @override
+  String taskDoneOtherDay(String title) {
+    return '“$title” was ticked on another day and can only be reopened there.';
+  }
+
+  @override
+  String get taskOffline => 'You cannot tick tasks without a connection.';
+
+  @override
+  String get tasksSignInAgainTitle => 'Sign in again';
+
+  @override
+  String get tasksSignInAgain => 'Please sign in once again to see the tasks.';
+
+  @override
+  String get tasksUnavailable => 'Not available right now';
 }

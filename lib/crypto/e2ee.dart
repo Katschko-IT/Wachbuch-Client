@@ -7,8 +7,9 @@
 /// * per-recipient key wrap: ephemeral ECDH P-256 -> raw shared secret (X
 ///   coordinate) -> HKDF-SHA256(salt = 32x 0x00, info = "wachbuch-e2ee-v1",
 ///   len = 32) -> AES-256-GCM(12-byte IV) of the CEK
-/// * private-key wrap: PBKDF2-SHA256 (>= 600k) -> AES-256-GCM(12-byte IV) of the
-///   JSON-encoded private JWK
+/// * private-key wrap: Argon2id (64 MiB, t=3, p=4) or, for older envelopes and
+///   servers, PBKDF2-SHA256 (600k) -> AES-256-GCM(12-byte IV) of the JSON-encoded
+///   private JWK (server ADR-0006)
 ///
 /// All binary values are base64url without padding. Implemented with the
 /// pure-Dart `pointycastle` so it runs on device and under `flutter test`.
@@ -25,6 +26,16 @@ import 'package:pointycastle/export.dart';
 const String _hkdfInfo = 'wachbuch-e2ee-v1';
 const int defaultKdfIterations = 600000;
 
+/// Ableitung des Umschlagschlüssels aus der Passphrase (ADR-0006 des Servers).
+/// Feste Namen statt freier Werte: Ein veränderter Server kann kein Gerät mit
+/// riesigen Vorgaben lahmlegen.
+const String kdfPbkdf2 = 'pbkdf2-sha256';
+const String kdfArgon2id = 'argon2id-m65536-t3-p4';
+const int _argon2Passes = 3;
+
+/// Obergrenze des Servers für PBKDF2-Runden.
+const int _maxPbkdf2Iterations = 1000000;
+
 final ECDomainParameters _p256 = ECCurve_secp256r1();
 
 /// A freshly generated E2EE identity ready to register with the server.
@@ -35,6 +46,7 @@ class E2eeIdentity {
     required this.wrappedPrivateJwk,
     required this.kdfSalt,
     required this.kdfIterations,
+    this.kdf = kdfPbkdf2,
   });
 
   final Map<String, dynamic> publicJwk;
@@ -42,6 +54,7 @@ class E2eeIdentity {
   final String wrappedPrivateJwk;
   final String kdfSalt;
   final int kdfIterations;
+  final String kdf;
 }
 
 class E2eeException implements Exception {
@@ -49,6 +62,11 @@ class E2eeException implements Exception {
   final String message;
   @override
   String toString() => 'E2eeException: $message';
+}
+
+/// Der Umschlag nutzt ein Verfahren, das diese App-Version nicht kennt.
+class E2eeUnsupportedKdfException extends E2eeException {
+  const E2eeUnsupportedKdfException() : super('Bitte die App aktualisieren.');
 }
 
 // --- base64url helpers ------------------------------------------------------
@@ -150,6 +168,20 @@ Uint8List _pbkdf2Sha256(String passphrase, Uint8List salt, int iterations) {
   return derivator.process(Uint8List.fromList(utf8.encode(passphrase)));
 }
 
+Uint8List _argon2id(String passphrase, Uint8List salt) {
+  final derivator = Argon2BytesGenerator()
+    ..init(Argon2Parameters(
+      Argon2Parameters.ARGON2_id,
+      salt,
+      desiredKeyLength: 32,
+      iterations: _argon2Passes,
+      memory: 65536,
+      lanes: 4,
+      version: Argon2Parameters.ARGON2_VERSION_13,
+    ));
+  return derivator.process(Uint8List.fromList(utf8.encode(passphrase)));
+}
+
 Uint8List _gcmEncrypt(Uint8List key, Uint8List iv, Uint8List plaintext) {
   final cipher = GCMBlockCipher(AESEngine())
     ..init(true, AEADParameters(KeyParameter(key), 128, iv, Uint8List(0)));
@@ -167,8 +199,43 @@ Uint8List _gcmDecrypt(Uint8List key, Uint8List iv, Uint8List ciphertext) {
 class E2ee {
   const E2ee._();
 
+  /// Schlüssel für den Umschlag aus [passphrase]. Gerechnet wird nur mit
+  /// bekannten Verfahren; ohne Namen (Server bis 0.29) gilt PBKDF2.
+  static Uint8List deriveKek({
+    required String? kdf,
+    required int iterations,
+    required String passphrase,
+    required Uint8List salt,
+  }) {
+    if (!knowsKdf(kdf)) throw const E2eeUnsupportedKdfException();
+    final argon2 = kdf == kdfArgon2id;
+    if (argon2
+        ? iterations != _argon2Passes
+        : iterations < 1 || iterations > _maxPbkdf2Iterations) {
+      throw const E2eeException('Gespeicherter Schluesselumschlag ist beschaedigt.');
+    }
+    return argon2
+        ? _argon2id(passphrase, salt)
+        : _pbkdf2Sha256(passphrase, salt, iterations);
+  }
+
+  static bool knowsKdf(Object? kdf) =>
+      kdf == null || kdf == kdfPbkdf2 || kdf == kdfArgon2id;
+
+  /// Verfahren für neue Umschläge: Argon2id, sobald der Server `kdf_new` nennt.
+  /// Ein Argon2id-Umschlag wird nie durch PBKDF2 ersetzt.
+  static String newKdf(Map<String, dynamic> bundle) =>
+      bundle['kdf_new'] != null || bundle['kdf'] == kdfArgon2id
+          ? kdfArgon2id
+          : kdfPbkdf2;
+
+  /// Der Umschlag in [bundle] ist noch PBKDF2, der Server kann aber Argon2id.
+  static bool needsKdfUpgrade(Map<String, dynamic> bundle) =>
+      newKdf(bundle) == kdfArgon2id &&
+      (bundle['kdf'] == null || bundle['kdf'] == kdfPbkdf2);
+
   /// Generate a P-256 identity and wrap its private key with [passphrase].
-  static E2eeIdentity generateIdentity(String passphrase) {
+  static E2eeIdentity generateIdentity(String passphrase, {String kdf = kdfPbkdf2}) {
     final pair = _generateEcKeyPair();
     final publicKey = pair.publicKey as ECPublicKey;
     final privateKey = pair.privateKey as ECPrivateKey;
@@ -177,17 +244,25 @@ class E2ee {
       ...publicJwk,
       'd': _b64u(_bigIntTo32(privateKey.d!)),
     };
-    return wrapIdentity(privateJwk, passphrase);
+    return wrapIdentity(privateJwk, passphrase, kdf: kdf);
   }
 
   /// Umschließt einen vorhandenen privaten Schlüssel mit [passphrase]. So
   /// ändert sich die Passphrase, ohne dass alte Nachrichten verloren gehen.
   static E2eeIdentity wrapIdentity(
     Map<String, dynamic> privateJwk,
-    String passphrase,
-  ) {
-    final salt = _randomBytes(16);
-    final kek = _pbkdf2Sha256(passphrase, salt, defaultKdfIterations);
+    String passphrase, {
+    String kdf = kdfPbkdf2,
+    Uint8List? salt,
+  }) {
+    salt ??= _randomBytes(16);
+    final iterations = kdf == kdfArgon2id ? _argon2Passes : defaultKdfIterations;
+    final kek = deriveKek(
+      kdf: kdf,
+      iterations: iterations,
+      passphrase: passphrase,
+      salt: salt,
+    );
     final iv = _randomBytes(12);
     final wrapped = _gcmEncrypt(kek, iv, Uint8List.fromList(utf8.encode(jsonEncode(privateJwk))));
     return E2eeIdentity(
@@ -195,7 +270,8 @@ class E2ee {
       privateJwk: privateJwk,
       wrappedPrivateJwk: '${_b64u(iv)}.${_b64u(wrapped)}',
       kdfSalt: _b64u(salt),
-      kdfIterations: defaultKdfIterations,
+      kdfIterations: iterations,
+      kdf: kdf,
     );
   }
 
@@ -205,12 +281,18 @@ class E2ee {
     required String kdfSalt,
     required int kdfIterations,
     required String passphrase,
+    String? kdf,
   }) {
     final parts = wrappedPrivateJwk.split('.');
     if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) {
       throw const E2eeException('Gespeicherter Schluesselumschlag ist beschaedigt.');
     }
-    final kek = _pbkdf2Sha256(passphrase, _b64uDecode(kdfSalt), kdfIterations);
+    final kek = deriveKek(
+      kdf: kdf,
+      iterations: kdfIterations,
+      passphrase: passphrase,
+      salt: _b64uDecode(kdfSalt),
+    );
     final Uint8List plain;
     try {
       plain = _gcmDecrypt(kek, _b64uDecode(parts[0]), _b64uDecode(parts[1]));
@@ -220,10 +302,13 @@ class E2ee {
     return jsonDecode(utf8.decode(plain)) as Map<String, dynamic>;
   }
 
-  /// [generateIdentity] in a background isolate: PBKDF2 takes seconds in pure
+  /// [generateIdentity] in a background isolate: the KDF takes seconds in pure
   /// Dart and would otherwise freeze the UI.
-  static Future<E2eeIdentity> generateIdentityInBackground(String passphrase) =>
-      Isolate.run(() => generateIdentity(passphrase));
+  static Future<E2eeIdentity> generateIdentityInBackground(
+    String passphrase, {
+    String kdf = kdfPbkdf2,
+  }) =>
+      Isolate.run(() => generateIdentity(passphrase, kdf: kdf));
 
   /// [unlockIdentity] in a background isolate, see
   /// [generateIdentityInBackground].
@@ -232,6 +317,7 @@ class E2ee {
     required String kdfSalt,
     required int kdfIterations,
     required String passphrase,
+    String? kdf,
   }) =>
       Isolate.run(
         () => unlockIdentity(
@@ -239,6 +325,7 @@ class E2ee {
           kdfSalt: kdfSalt,
           kdfIterations: kdfIterations,
           passphrase: passphrase,
+          kdf: kdf,
         ),
       );
 
@@ -255,8 +342,41 @@ class E2ee {
           kdfSalt: bundle['kdf_salt'] as String,
           kdfIterations: (bundle['kdf_iterations'] as num).toInt(),
           passphrase: oldPassphrase,
+          kdf: bundle['kdf']?.toString(),
         );
-        return wrapIdentity(privateJwk, newPassphrase);
+        return wrapIdentity(privateJwk, newPassphrase, kdf: newKdf(bundle));
+      });
+
+  /// Argon2id-Umschlag um denselben Schlüssel mit derselben [passphrase], zur
+  /// Probe wieder geöffnet. Wirft, wenn die Probe scheitert.
+  ///
+  /// Das zufällige Salt des alten Umschlags bleibt: Es wechselt damit weiterhin
+  /// genau dann, wenn sich die Passphrase ändert. Zwei verschiedene Verfahren
+  /// mit demselben Salt ergeben unabhängige Schlüssel.
+  static Future<E2eeIdentity> upgradeKdfInBackground({
+    required Map<String, dynamic> bundle,
+    required Map<String, dynamic> privateJwk,
+    required String passphrase,
+  }) =>
+      Isolate.run(() {
+        final salt = _b64uDecode(bundle['kdf_salt'] as String);
+        final wrapped = wrapIdentity(
+          privateJwk,
+          passphrase,
+          kdf: kdfArgon2id,
+          salt: salt.length == 16 ? salt : null,
+        );
+        final opened = unlockIdentity(
+          wrappedPrivateJwk: wrapped.wrappedPrivateJwk,
+          kdfSalt: wrapped.kdfSalt,
+          kdfIterations: wrapped.kdfIterations,
+          passphrase: passphrase,
+          kdf: wrapped.kdf,
+        );
+        if (jsonEncode(opened) != jsonEncode(privateJwk)) {
+          throw const E2eeException('Neuer Umschlag laesst sich nicht oeffnen.');
+        }
+        return wrapped;
       });
 
   /// Encrypt [plaintext] for a list of `{user_id, public_jwk}` recipients.

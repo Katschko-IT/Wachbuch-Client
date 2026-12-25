@@ -15,8 +15,10 @@ const _oldPassphrase = 'alt';
 const _newPassphrase = 'gelber Bagger fährt nachts';
 
 class _Api extends WachbuchApi {
-  _Api(this.identity) : super(baseUrl: 'https://wache.example.org', token: 'wb_test');
+  _Api(this.identity, {this.extra = const {}, this.refuse}) : super(baseUrl: 'https://wache.example.org', token: 'wb_test');
   final E2eeIdentity identity;
+  final Map<String, dynamic> extra;
+  final int? refuse;
   Map<String, dynamic>? sent;
 
   @override
@@ -30,6 +32,7 @@ class _Api extends WachbuchApi {
         'wrapped_private_jwk': identity.wrappedPrivateJwk,
         'kdf_salt': identity.kdfSalt,
         'kdf_iterations': identity.kdfIterations,
+        ...extra,
       };
 
   @override
@@ -38,8 +41,10 @@ class _Api extends WachbuchApi {
     required String wrappedPrivateJwk,
     required String kdfSalt,
     required int kdfIterations,
+    required String kdf,
     bool replace = false,
     bool rewrap = false,
+    String? expectedSalt,
     String? currentPassword,
   }) async {
     sent = {
@@ -48,7 +53,11 @@ class _Api extends WachbuchApi {
       'salt': kdfSalt,
       'rewrap': rewrap,
       'password': currentPassword,
+      'kdf': kdf,
+      'iterations': kdfIterations,
+      'expected': expectedSalt,
     };
+    if (refuse != null) throw ApiException(refuse!, 'Vom Server');
   }
 }
 
@@ -91,6 +100,8 @@ void main() {
     expect(api.sent!['jwk'], me.publicJwk);
     expect(api.sent!['rewrap'], isTrue);
     expect(api.sent!['password'], 'anmeldung');
+    expect(api.sent!['kdf'], kdfPbkdf2);
+    expect(api.sent!['expected'], me.kdfSalt);
     expect(
       E2ee.unlockIdentity(
         wrappedPrivateJwk: api.sent!['wrapped'] as String,
@@ -102,6 +113,45 @@ void main() {
     );
     expect('${api.sent}', isNot(contains(_newPassphrase)));
   });
+
+  for (final (name, extra, refuse, text) in [
+    ('409 heißt: nichts gespeichert', {'kdf_new': kdfPbkdf2}, 409, 'gerade anderswo geändert'),
+    ('403 bei falschem Anmelde-Passwort', {'kdf_new': kdfPbkdf2}, 403, 'Vom Server'),
+    ('unbekanntes Verfahren', {'kdf': 'argon3-neu'}, null, 'App aktualisieren'),
+  ]) {
+    testWidgets('Passphrase ändern: $name', (tester) async {
+      tester.view.physicalSize = const Size(1000, 2400);
+      addTearDown(tester.view.reset);
+      final api = _Api(me, extra: extra, refuse: refuse);
+      await tester.pumpWidget(localizedApp(
+        home: Scaffold(body: ChatPassphraseSheet(api: api, session: CryptoSession())),
+      ));
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), _oldPassphrase);
+      await tester.enterText(fields.at(1), _newPassphrase);
+      await tester.enterText(fields.at(2), 'anmeldung');
+      final button = find.widgetWithText(FilledButton, 'Passphrase ändern');
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      final message = find.textContaining(text);
+      for (var i = 0; i < 600 && message.evaluate().isEmpty; i++) {
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      }
+      expect(message, findsOneWidget);
+      expect(find.textContaining('Passphrase geändert'), findsNothing);
+      if (refuse == null) {
+        expect(api.sent, isNull);
+      } else {
+        // Argon2id, sobald der Server `kdf_new` überhaupt nennt.
+        expect(api.sent!['kdf'], kdfArgon2id);
+        expect(api.sent!['iterations'], 3);
+        // Daran erkennt der Server das bewusste Ändern: Er prüft das Passwort.
+        expect(api.sent!['password'], 'anmeldung');
+      }
+    });
+  }
 
   testWidgets('Hinweise: neue Person, geänderter Schlüssel und Empfänger',
       (tester) async {

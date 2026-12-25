@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pointycastle/export.dart' show Argon2BytesGenerator, Argon2Parameters;
 import 'package:wachbuch_mobile/crypto/e2ee.dart';
 
 /// Interop vector produced by the reference implementation of the web/server
@@ -87,6 +89,83 @@ void main() {
         ),
         throwsA(isA<E2eeException>()),
       );
+    });
+  });
+
+  group('Argon2id (ADR-0006)', () {
+    String hex(Uint8List bytes) =>
+        [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
+
+    test('RFC 9106, Abschnitt 5.3', () {
+      Uint8List fill(int length, int value) =>
+          Uint8List(length)..fillRange(0, length, value);
+      final argon2 = Argon2BytesGenerator()
+        ..init(Argon2Parameters(
+          Argon2Parameters.ARGON2_id,
+          fill(16, 2),
+          desiredKeyLength: 32,
+          secret: fill(8, 3),
+          additional: fill(12, 4),
+          iterations: 3,
+          memory: 32,
+          lanes: 4,
+          version: Argon2Parameters.ARGON2_VERSION_13,
+        ));
+      expect(
+        hex(argon2.process(fill(32, 1))),
+        '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659',
+      );
+    });
+
+    // Derselbe Prüfwert steht im Server-Repo; übereinstimmend aus
+    // @noble/hashes 2.5.1, pointycastle 4.0.0 und der C-Referenz (argon2-cffi).
+    test('gemeinsamer Prüfwert mit Web und Server', () {
+      expect(
+        hex(E2ee.deriveKek(
+          kdf: 'argon2id-m65536-t3-p4',
+          iterations: 3,
+          passphrase: 'korrekt pferd batterie',
+          salt: Uint8List(16)..fillRange(0, 16, 7),
+        )),
+        '385de689510bf26ea78b1af495726ea2513031efacb9083ce11614ff86138a27',
+      );
+    });
+
+    test('unbekannte Namen und fremde Werte: keine Berechnung', () {
+      Uint8List derive(String? kdf, int iterations) => E2ee.deriveKek(
+            kdf: kdf,
+            iterations: iterations,
+            passphrase: 'x',
+            salt: Uint8List(16),
+          );
+      final watch = Stopwatch()..start();
+      for (final kdf in ['', 'argon2id', 'argon2id-m4194304-t3-p4', 'scrypt']) {
+        expect(() => derive(kdf, 3), throwsA(isA<E2eeUnsupportedKdfException>()));
+      }
+      for (final (kdf, iterations) in [
+        (kdfArgon2id, 4),
+        (kdfArgon2id, 600000),
+        (kdfPbkdf2, 0),
+        (null, 1 << 40),
+      ]) {
+        expect(
+          () => derive(kdf, iterations),
+          throwsA(allOf(isA<E2eeException>(), isNot(isA<E2eeUnsupportedKdfException>()))),
+        );
+      }
+      expect(watch.elapsedMilliseconds, lessThan(500));
+    });
+
+    test('Verfahren für neue Umschläge', () {
+      expect(E2ee.newKdf({}), kdfPbkdf2);
+      expect(E2ee.newKdf({'kdf_new': kdfPbkdf2}), kdfArgon2id);
+      expect(E2ee.newKdf({'kdf_new': kdfArgon2id}), kdfArgon2id);
+      expect(E2ee.newKdf({'kdf': kdfArgon2id}), kdfArgon2id);
+      expect(E2ee.needsKdfUpgrade({}), isFalse);
+      expect(E2ee.needsKdfUpgrade({'kdf_new': kdfArgon2id}), isTrue);
+      expect(E2ee.needsKdfUpgrade({'kdf': kdfPbkdf2, 'kdf_new': kdfPbkdf2}), isTrue);
+      expect(E2ee.needsKdfUpgrade({'kdf': kdfArgon2id, 'kdf_new': kdfArgon2id}), isFalse);
+      expect(E2ee.needsKdfUpgrade({'kdf': 'neu', 'kdf_new': 'neu'}), isFalse);
     });
   });
 

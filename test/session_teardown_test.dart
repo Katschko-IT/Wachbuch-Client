@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,8 +14,11 @@ import 'package:wachbuch_mobile/demo/demo_profiles.dart';
 import 'package:wachbuch_mobile/main.dart';
 import 'package:wachbuch_mobile/screens/login_screen.dart';
 import 'package:wachbuch_mobile/screens/server_setup_screen.dart';
+import 'package:wachbuch_mobile/security/chat_biometrics.dart';
+import 'package:wachbuch_mobile/security/secure_storage.dart';
 import 'package:wachbuch_mobile/services/crew_reminder_service.dart';
 import 'package:wachbuch_mobile/services/mobile_push_service.dart';
+import 'package:wachbuch_mobile/state/chat_history_store.dart';
 import 'package:wachbuch_mobile/state/chat_media_store.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
 
@@ -134,6 +139,95 @@ void main() {
     expect(media.image('bild'), isNull);
     expect(media.epoch, isNot(epoch));
     expect(await media.hintSeen(), isFalse);
+  });
+
+  testWidgets('App-Start ohne Anmeldung und Abmelden löschen alle Chat-Daten',
+      (tester) async {
+    _usePhone(tester);
+    var biometricsCleared = 0;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(ChatBiometrics.channel, (call) async {
+      if (call.method == 'clear') biometricsCleared++;
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(ChatBiometrics.channel, null),
+    );
+    final root = Directory.systemTemp.createTempSync('abmelden-test');
+    ChatHistoryStore.root = root;
+    addTearDown(ChatHistoryStore.clearAll);
+    final storage = createWachbuchSecureStorage();
+    const waiting = 'wachbuch_chat_outbox_abc';
+    Future<void> leaveBehind() async {
+      root.createSync(recursive: true);
+      File('${root.path}/station.json').writeAsStringSync('{}');
+      await storage.write(key: waiting, value: '[]');
+    }
+
+    await leaveBehind();
+    await tester.pumpWidget(WachbuchApp(
+      key: UniqueKey(),
+      store: _MemorySessionStore(url: 'https://wache.example.org'),
+    ));
+    await tester.pumpAndSettle();
+    expect(root.existsSync(), isFalse);
+    expect(await storage.read(key: waiting), isNull);
+    expect(biometricsCleared, 1);
+
+    // Mit gültiger Anmeldung bleibt beim Start alles liegen.
+    await leaveBehind();
+    final demo = DemoService.rettungsdienst;
+    await tester.pumpWidget(WachbuchApp(
+      key: UniqueKey(),
+      store: _MemorySessionStore(
+        url: demo.serverUrl,
+        token: 'wb_demo_${demo.id}',
+      ),
+    ));
+    await tester.binding.setLocale('de', '');
+    await tester.pumpAndSettle();
+    expect(root.existsSync(), isTrue);
+    expect(await storage.read(key: waiting), isNotNull);
+    expect(biometricsCleared, 1);
+
+    await tester.tap(find.text('Konto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abmelden'));
+    await tester.pumpAndSettle();
+    expect(root.existsSync(), isFalse);
+    expect(await storage.read(key: waiting), isNull);
+    expect(biometricsCleared, 2);
+  });
+
+  testWidgets('andere Wache: Der alte Chatverlauf verschwindet beim Start',
+      (tester) async {
+    _usePhone(tester);
+    ChatHistoryStore.root = Directory.systemTemp.createTempSync('wache-test');
+    addTearDown(ChatHistoryStore.clearAll);
+    final old = File('${ChatHistoryStore.root.path}/alte-wache/station.json')
+      ..createSync(recursive: true);
+    final client = MockClient((request) async => request.url.path == '/api/v1/me/'
+        ? http.Response(
+            jsonEncode(<String, dynamic>{
+              'ok': true,
+              'user': {'id': 1, 'username': 'ich'},
+              'membership': {
+                'role': 'member',
+                'station': {'id': 8, 'name': 'Neu', 'modules': <String, bool>{}},
+              },
+            }),
+            200,
+          )
+        : http.Response('{}', 404));
+    await tester.pumpWidget(WachbuchApp(
+      store: _MemorySessionStore(url: 'https://wache.example.org', token: 'wb_x'),
+      apiFactory: (baseUrl, {token, onUnauthorized}) =>
+          WachbuchApi(baseUrl: baseUrl, token: token, client: client),
+      reminderSchedulerFactory: () => _NoopScheduler(),
+    ));
+    await tester.binding.setLocale('de', '');
+    await tester.pumpAndSettle();
+    expect(old.existsSync(), isFalse);
   });
 
   testWidgets('Serverwechsel sperrt die entschlüsselte Chat-Identität', (tester) async {

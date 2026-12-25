@@ -16,3 +16,10 @@ String formatDateTimeShort(BuildContext context, DateTime value) {
 String formatDateShort(BuildContext context, DateTime value) {
   return MaterialLocalizations.of(context).formatShortDate(value.toLocal());
 }
+
+/// Nur die Uhrzeit (24-Stunden-Format), z. B. „14:05“.
+String formatTimeShort(BuildContext context, DateTime value) =>
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay.fromDateTime(value.toLocal()),
+      alwaysUse24HourFormat: true,
+    );

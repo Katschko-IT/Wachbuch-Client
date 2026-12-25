@@ -1,6 +1,6 @@
 # Datenschutzerklärung / Privacy Policy – Staffeta
 
-**Stand / Last updated:** 24. Dezember 2026 (App 1.3)  
+**Stand / Last updated:** 24. Dezember 2026 (App 1.4)  
 **App:** Staffeta für iOS und Android  
 **Quellcode:** https://github.com/Katschko-IT/Wachbuch-Client
 
@@ -28,7 +28,7 @@ App-Tokens und der Offline-Cache werden über die sicheren Speichermechanismen d
 
 **Umfang des Offline-Lesecaches** (nach dem Offline-Vertrag des Servers, `docs/CLIENT-OFFLINE-CONTRACT.md`):
 
-- nur die eigene Mitgliedschaft, Checklisten (Prüfpunkte mit Kennung, Pflicht, Einheit und Grenzwerten; **ohne** den gemeinsamen Zwischenstand der Wache mit Begründungen, Notiz und Namen) und die Übergabeliste ohne Freitext (keine Kaffeekasse, keine Übergabe-Details, keine Mängel, keine Termine, keine Anhänge, keine Dienstanweisungen, keine Hinweise),
+- nur die eigene Mitgliedschaft, Checklisten (Prüfpunkte mit Kennung, Pflicht, Einheit und Grenzwerten; **ohne** den gemeinsamen Zwischenstand der Wache mit Begründungen, Notiz und Namen) und die Übergabeliste ohne Freitext (keine Kaffeekasse, keine Übergabe-Details, keine Mängel, keine Termine, keine Anhänge, keine Dienstanweisungen, keine Hinweise, keine Aufgaben),
 - höchstens **24 Stunden** alt; ältere Einträge werden verworfen,
 - **kein** Offline-Cache für die Rollen Master-Admin, Kassenwart und Auditor; ein Wechsel von Rolle, Benutzer oder Wache löscht den Cache,
 - gelesen wird er erst, nachdem die Sitzung online bestätigt wurde; ein Kaltstart ohne Netz zeigt keine Wachendaten.
@@ -44,6 +44,7 @@ Für die App-Funktion werden Daten über HTTPS an den vom Nutzer eingerichteten 
 - die Selbstmeldung „Ich habe bezahlt“ der Kaffeekasse (Betrag, Zahlungsweg, optionale Notiz),
 - Ergebnisse von Checklisten-Läufen je Prüfpunkt (Status, Messwerte, Begründungen, Notiz) und der gemeinsame Zwischenstand einer Checkliste (seit 1.2),
 - Lesebestätigungen für Dienstanweisungen; der Server speichert dazu Person, Version und Zeitpunkt, keine IP-Adresse und keinen Browser (seit 1.2),
+- Häkchen an Tages-, Wochen- und Monatsaufgaben; der Server speichert dazu Person und Zeitpunkt und zeigt der Wache, wer abgehakt hat (seit 1.4),
 - der Gelesen-Status persönlicher Hinweise, sobald die App einen Hinweis angezeigt hat,
 - ausdrücklich vom Nutzer ausgewählte oder aufgenommene Mängelfotos,
 - eigene Kontodaten, wenn der Nutzer sie unter „Mein Konto“ ändert: Vorname, Nachname, E-Mail-Adresse, Profilbild und Passwort; die App speichert davon weder Passwort noch E-Mail-Adresse oder Bild dauerhaft (seit 1.3),
@@ -68,9 +69,16 @@ Die Kamera wird für fünf getrennte Funktionen verwendet:
 ### Nachrichten und Chat-Schlüssel
 
 - **Nicht lesbar für Betreiber und Admins:** Der Server speichert Nachrichten nur verschlüsselt. Aus Datenbank und Backups ist der Inhalt nicht lesbar, solange die Passphrase stark und geheim ist.
-- **Sichtbar für den Betreiber:** wer wem wann schreibt, Gruppennamen und Mitglieder sowie die Größe von Nachrichten und Dateien.
+- **Sichtbar für den Betreiber:** wer wem wann schreibt, Gruppennamen und Mitglieder sowie die Größe von Nachrichten und Dateien. Seit 1.4 außerdem, auf welche Nachricht jemand antwortet, bis zu welcher Nachricht jemand eine Unterhaltung geöffnet hat und wen jemand blockiert. Andere Mitglieder sehen weder den Lesestand noch eine Sperre.
+- **Melden (seit 1.4):** Wer eine Nachricht meldet, übermittelt ihren Text unverschlüsselt an den Server, dazu wer sie wann geschrieben hat, den Grund und den eigenen Namen. Andere Nachrichten und Dateien gehen nicht mit. Die App zeigt den Text vorher an. Lesen können ihn die Admins der eigenen Wache und, wer den Server betreibt. Der Server löscht erledigte Meldungen nach 30 Tagen, alle nach 180 Tagen.
+- **Löschen (seit 1.4):** Von einer gelöschten eigenen Nachricht entfernt der Server Inhalt und Datei für alle. In Backups des Betreibers bleibt beides verschlüsselt erhalten, bis diese ablaufen.
 - **Auf dem Gerät (seit 1.3):** Die App merkt sich je Konto und Server die Konto-IDs und Sicherheitsnummern der Kollegen und wer in einer Unterhaltung mitliest, um geänderte Schlüssel zu erkennen. Namen, Texte und Schlüssel stehen dort nicht. Diese Angaben bleiben beim Abmelden erhalten.
+- **Gespeicherter Verlauf (seit 1.4):** Damit Unterhaltungen sofort erscheinen, liegen je Unterhaltung höchstens die neuesten 80 Nachrichten so verschlüsselt im privaten Cache der App, wie der Server sie liefert, dazu Name, Zeitpunkt und Größe. Lesbar werden sie erst nach dem Entsperren des Chats. Kontoseite („Offline-Daten löschen“), Abmelden und Wachenwechsel löschen sie.
+- **Wartende Nachrichten (seit 1.4):** Ohne Verbindung geschriebene Nachrichten liegen mit dem eigenen Chat-Schlüssel verschlüsselt im sicheren Speicher des Betriebssystems, bis sie gesendet oder verworfen sind. Abmelden löscht sie.
+- **Fingerabdruck oder Gesicht (seit 1.4, freiwillig):** Eingeschaltet liegt der private Chat-Schlüssel im Schlüsselspeicher des Geräts. Er wird nur nach erfolgreicher Biometrie freigegeben und ist verloren, wenn sich die hinterlegten Fingerabdrücke oder das Gesicht ändern. Die App erhält keine biometrischen Daten. Abmelden löscht ihn.
+- **Hintergrundbild (seit 1.4):** Die Auswahl bleibt auf dem Gerät. Eigene Bilder lassen sich nicht verwenden.
 - **Verlust:** Ohne die Passphrase sind alte Nachrichten verloren. Niemand kann sie wiederherstellen.
+- **Schutz der Passphrase (seit 1.4):** Der private Chat-Schlüssel liegt auf dem Server, verschlüsselt mit einem Schlüssel, den die App mit Argon2id aus der Passphrase berechnet. Ältere Umschläge mit PBKDF2 ersetzt die App beim nächsten Entsperren mit der Passphrase, wenn der Server es unterstützt; in Backups des Betreibers bleiben sie, bis diese ablaufen. Die Passphrase verlässt das Gerät nicht.
 
 ### Bilder und Videos im Chat (seit 1.3)
 
@@ -108,7 +116,7 @@ Die App kann technische Fehler des verbundenen Servers anzeigen, sendet aber nic
 
 Die mobile App erstellt selbst keine zentralen Entwicklerkonten. Benutzerkonten werden auf dem jeweils eingerichteten Staffeta-Server verwaltet. Anfragen auf Auskunft, Berichtigung oder Löschung serverseitiger Daten sind daher an den Betreiber des betreffenden Servers zu richten.
 
-Beim Abmelden oder Wechsel des Servers entfernt die App das lokale App-Token sowie den zugehörigen Offline-Cache und die entschlüsselten Dateien aus dem Chat und sperrt die entschlüsselte Schlüsselidentität für Nachrichten. Erkennt der Server die Sitzung nicht mehr an (HTTP 401 oder 403 „Kein aktiver Wachenzugang“), meldet die App ebenso zentral ab. Eine Deinstallation entfernt die App-Daten entsprechend den Mechanismen des Betriebssystems.
+Beim Abmelden oder Wechsel des Servers entfernt die App das lokale App-Token sowie den zugehörigen Offline-Cache, den gespeicherten Chat-Verlauf, wartende Nachrichten, den Chat-Schlüssel hinter der Biometrie und die entschlüsselten Dateien aus dem Chat und sperrt die entschlüsselte Schlüsselidentität für Nachrichten. Erkennt der Server die Sitzung nicht mehr an (HTTP 401 oder 403 „Kein aktiver Wachenzugang“), meldet die App ebenso zentral ab. Eine Deinstallation entfernt die App-Daten entsprechend den Mechanismen des Betriebssystems.
 
 ## 8. Transport- und Zugriffsschutz
 
@@ -146,7 +154,7 @@ Staffeta is an open-source client for self-hosted Staffeta servers. It does not 
 
 The app stores the selected server address locally and protects app tokens and the token/server-scoped offline read cache using operating-system secure storage. The offline read cache holds only the user's own membership, checklists (items with id, required flag, unit and limits, but never the station's shared saved progress) and the handover list without free text, for at most 24 hours; there is no offline cache for the master admin, treasurer and auditor roles, and it is read only after the session has been confirmed online. Signing out or changing servers removes the token, cache and decrypted chat files and locks the decrypted messaging identity; HTTP 401 or 403 "no active station access" signs the app out centrally.
 
-It sends authentication and operational station data only to the server explicitly configured by the user. Since 1.1 this includes newly created handovers and calendar entries, defect edits, the coffee fund "I have paid" self-report (amount, payment method, optional note) and the read status of personal notices. Since 1.2 it also includes checklist results per item and saved progress (status, measured values, reasons, note) and read confirmations for work instructions (the server stores person, version and time). A password used for token exchange is not persistently stored by the app. Local notifications (for example when a vehicle can be released after disinfection) are scheduled on the device.
+It sends authentication and operational station data only to the server explicitly configured by the user. Since 1.1 this includes newly created handovers and calendar entries, defect edits, the coffee fund "I have paid" self-report (amount, payment method, optional note) and the read status of personal notices. Since 1.2 it also includes checklist results per item and saved progress (status, measured values, reasons, note) and read confirmations for work instructions (the server stores person, version and time). Since 1.4 it also includes ticks on station tasks (the server stores person and time and shows the name to the station). A password used for token exchange is not persistently stored by the app. Local notifications (for example when a vehicle can be released after disinfection) are scheduled on the device.
 
 Push messages (since 1.3) are used only if the switch in the account section is on, permission is granted and the operator has set up push. The app then obtains a device token from Google (Firebase Cloud Messaging, Android) or Apple (APNs, iOS) and registers it with the user's Staffeta server. Messages travel through a relay run by the app publisher to Google or Apple, which process the token, the title and text, the in-app address and the time. Notifications about chat messages name neither sender nor content. Signing out or turning the switch off deletes the token. Firebase Analytics is not included.
 
@@ -154,7 +162,9 @@ Only the Android app downloaded from app.katschko.de asks that site for a new ve
 
 Camera frames used for QR setup or for the QR code on a vehicle or device are processed for scanning and are not uploaded as photos. A defect photo is transmitted only when the user explicitly captures or selects one. The same applies to the profile picture (since 1.3), which the app shrinks and strips of location and camera data first; colleagues at the station can see it and the user can remove it. Name, e-mail address and password changed under "My account" (since 1.3) are sent only to the user's server; the app does not store the password, e-mail address or picture permanently.
 
-The server stores chat messages only in encrypted form. Operators and admins cannot read their content from the database or backups as long as the passphrase is strong and secret; they can still see who writes to whom and when, group names and members, and sizes. Since 1.3 the app remembers, per account and server, the account IDs and safety numbers of colleagues on the device to detect changed keys. Without the passphrase, old messages are lost.
+The server stores chat messages only in encrypted form. Operators and admins cannot read their content from the database or backups as long as the passphrase is strong and secret; they can still see who writes to whom and when, group names and members, and sizes. Since 1.3 the app remembers, per account and server, the account IDs and safety numbers of colleagues on the device to detect changed keys. Without the passphrase, old messages are lost. The private chat key is stored on the server, encrypted with a key the app derives from the passphrase using Argon2id (since 1.4; PBKDF2 before that and with older servers). The passphrase never leaves the device.
+
+Since 1.4 the server also knows which message someone replies to, how far someone has opened a conversation and whom someone has blocked; other members see neither. Reporting a message sends its text unencrypted to the server, together with its author and time, the reason and the reporter's name, but no other message and no file. The app shows the text beforehand. The admins of the user's own station, and whoever runs the server, can read it. The server deletes closed reports after 30 days and all reports after 180 days. Deleting an own message removes its content and file for everyone; encrypted copies stay in the operator's backups until those expire. The choice of a chat background stays on the device.
 
 Photos and videos in chat (since 1.3) are available only if the operator enables them for the station, and are sent only when the user explicitly captures or selects them. The microphone is used only for the sound of a video the user records. The app shrinks each file on the device, removes the location and camera data, and encrypts it with its own key (AES-256-GCM), which only the end-to-end encrypted message contains. The server cannot read the content but knows the sender, conversation, time and file size. It deletes the files after the period set by the operator (30 days by default); encrypted copies stay in the operator's backups until those expire. Decrypted images are kept in memory only. A video exists as a file in the app's private cache only while it is being watched and is deleted on closing, on signing out and at the next app start. Nothing is written to the offline cache or the photo library.
 

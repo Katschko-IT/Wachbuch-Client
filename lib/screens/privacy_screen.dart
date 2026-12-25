@@ -231,7 +231,11 @@ const _de = _PolicyCopy(
           'ist, wie die Gruppe heißt und wie groß Nachrichten sind. Die App '
           'merkt sich auf dem Gerät je Konto und Server die Konto-IDs und '
           'Sicherheitsnummern deiner Kollegen, um geänderte Schlüssel zu '
-          'erkennen. Vergisst du die Passphrase, sind alte Nachrichten '
+          'erkennen. Die neuesten Nachrichten und noch nicht gesendete liegen '
+          'verschlüsselt auf dem Gerät. Schaltest du Fingerabdruck oder '
+          'Gesicht ein, liegt auch dein Chat-Schlüssel dort, geschützt durch '
+          'die Biometrie des Geräts. Abmelden löscht das alles. '
+          'Vergisst du die Passphrase, sind alte Nachrichten '
           'verloren.',
     ),
     _PolicySection(
@@ -346,7 +350,11 @@ const _en = _PolicyCopy(
           'secret. Still visible: who writes to whom and when, who is in which '
           'group, the group name and the size of messages. For each account '
           'and server, the app remembers the account IDs and safety numbers of '
-          'your colleagues on the device to detect changed keys. If you forget '
+          'your colleagues on the device to detect changed keys. The newest '
+          'messages and those not sent yet are stored encrypted on the device. '
+          'If you turn on fingerprint or face unlock, your chat key is stored '
+          "there too, protected by the device's biometrics. Signing out deletes "
+          'all of this. If you forget '
           'the passphrase, old messages are lost.',
     ),
     _PolicySection(

@@ -26,6 +26,10 @@ class StationRoles {
   /// (`core/api/views.py`, `calendar_api`).
   static bool canCreateCalendarEntry(String? role) => hasWriteRole(role);
 
+  /// GET /api/v1/aufgaben/ verlangt eine Inhaltsrolle wie die Webseite
+  /// `/aufgaben/`.
+  static bool canSeeTasks(String? role) => contentRoles.contains(role);
+
   /// POST /api/v1/assets/{id}/status/ verlangt `WRITE_ROLES`.
   static bool canChangeAssetStatus(String? role) => hasWriteRole(role);
 

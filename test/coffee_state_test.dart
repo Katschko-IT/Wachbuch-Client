@@ -38,6 +38,15 @@ void main() {
     state.dispose();
   });
 
+  test('reload() zeigt bei einer Ablehnung nur den Satz des Servers', () async {
+    final state = CoffeeState(
+      api: _FakeApi(ApiException(403, 'Rolle hat keinen Zugriff auf die Kaffeekasse.')),
+    );
+    await state.reload();
+    expect(state.error, 'Rolle hat keinen Zugriff auf die Kaffeekasse.');
+    state.dispose();
+  });
+
   test('reload() stores error message on API failure', () async {
     final api = _FakeApi(ApiException(503, 'Kaffeekasse nicht erreichbar.'));
     final state = CoffeeState(api: api);

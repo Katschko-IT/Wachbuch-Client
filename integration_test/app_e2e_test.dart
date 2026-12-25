@@ -373,6 +373,7 @@ Future<List<String>> _visibleModuleTiles(WidgetTester tester) async {
       'module-tile-defects',
       'module-tile-assets',
       'module-tile-reports',
+      'module-tile-chats',
       'module-tile-chat',
       'module-tile-private',
       'module-tile-groups',

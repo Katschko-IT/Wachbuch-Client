@@ -141,6 +141,60 @@ void main() {
     );
   });
 
+  test('Biometrie: Schlüssel an die Biometrie gebunden, nicht nur abgefragt', () async {
+    const channel = '"de.katschko.staffeta/biometrics"';
+    final kotlin = await File(
+      'android/app/src/main/kotlin/de/wachbuch/wachbuch_mobile/ChatBiometrics.kt',
+    ).readAsString();
+    for (final part in [
+      channel,
+      'setUserAuthenticationRequired(true)',
+      'setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)',
+      'setInvalidatedByBiometricEnrollment(true)',
+      'BiometricPrompt.CryptoObject(cipher)',
+    ]) {
+      expect(kotlin, contains(part));
+    }
+    final swift = await File('ios/Runner/ChatBiometrics.swift').readAsString();
+    for (final part in [
+      channel,
+      '.biometryCurrentSet',
+      'kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly',
+    ]) {
+      expect(swift, contains(part));
+    }
+    expect(
+      await File('ios/Runner.xcodeproj/project.pbxproj').readAsString(),
+      contains('ChatBiometrics.swift in Sources */,'),
+    );
+    expect(
+      await File('ios/Runner/Info.plist').readAsString(),
+      contains('NSFaceIDUsageDescription'),
+    );
+    expect(
+      await File('android/app/src/main/AndroidManifest.xml').readAsString(),
+      contains('android.permission.USE_BIOMETRIC'),
+    );
+  });
+
+  test('Android: Berechtigungen stehen in jeder Prüfliste', () async {
+    final manifest = await File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsString();
+    final permissions = RegExp(
+      r'<uses-permission android:name="([^"]+)"',
+    ).allMatches(manifest).map((match) => match.group(1)!).toList();
+    expect(permissions, contains('android.permission.INTERNET'));
+    for (final path in [
+      '.github/workflows/ci.yml',
+      '.github/workflows/android-release.yml',
+      'scripts/verify-direct-apk.sh',
+    ]) {
+      final lines = (await File(path).readAsLines()).map((line) => line.trim());
+      expect(lines, containsAll(permissions), reason: path);
+    }
+  });
+
   test('Push: iOS-Berechtigung in allen drei Konfigurationen', () async {
     final entitlements = await File(
       'ios/Runner/Runner.entitlements',
@@ -194,10 +248,10 @@ void main() {
     ).readAsString();
     final iosCi = await File('.github/workflows/ios.yml').readAsString();
 
-    expect(pubspec, contains('version: 1.3.0+15'));
+    expect(pubspec, contains('version: 1.4.0+16'));
     expect(pubspec, contains('sdk: ^3.12.0'));
-    expect(androidRelease, contains('default: 1.3.0'));
-    expect(androidRelease, contains('default: "15"'));
+    expect(androidRelease, contains('default: 1.4.0'));
+    expect(androidRelease, contains('default: "16"'));
     expect(androidRelease, contains('test -f docs/STORE-RELEASE-1.2.md'));
     expect(androidRelease, contains('target_sdk'));
     expect(androidRelease, contains('-ge 36'));
@@ -212,8 +266,8 @@ void main() {
     }
     expect(androidRelease, contains('git diff --exit-code -- pubspec.lock'));
 
-    expect(testflight, contains('default: 1.3.0'));
-    expect(testflight, contains('default: "15"'));
+    expect(testflight, contains('default: 1.4.0'));
+    expect(testflight, contains('default: "16"'));
     expect(testflight, contains('test -f docs/STORE-RELEASE-1.2.md'));
     expect(testflight, contains('Xcode 26 or later'));
     expect(testflight, contains('iOS 26 SDK or later'));

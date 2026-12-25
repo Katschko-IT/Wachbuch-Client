@@ -89,10 +89,11 @@ class _FakeApi extends WachbuchApi {
   Future<List<ChatMemberKey>> chatMemberKeys() async => _keys;
 
   @override
-  Future<List<ChatFeedItem>> stationChat() async => [...items];
+  Future<ChatPage> stationChat({int? before}) async =>
+      ChatPage(messages: [...items]);
 
   @override
-  Future<GroupThreadData> groupThread(int id) async => GroupThreadData(
+  Future<GroupThreadData> groupThread(int id, {int? before}) async => GroupThreadData(
         id: id,
         name: 'Gruppe',
         isManager: false,
@@ -108,7 +109,7 @@ class _FakeApi extends WachbuchApi {
       PrivateHome(conversations: const [], colleagues: _keys);
 
   @override
-  Future<PrivateThreadData> privateThread(int id) async => PrivateThreadData(
+  Future<PrivateThreadData> privateThread(int id, {int? before}) async => PrivateThreadData(
         otherId: 2,
         otherName: 'Alex',
         peerKeys: _keys,

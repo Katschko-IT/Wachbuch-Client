@@ -59,6 +59,7 @@ class ChatFeedItem {
     this.nonce,
     this.wrap,
     this.legacyBody,
+    this.replyTo,
   });
 
   factory ChatFeedItem.fromJson(Map<String, dynamic> json) {
@@ -74,6 +75,7 @@ class ChatFeedItem {
       nonce: json['nonce']?.toString(),
       wrap: wrap is Map ? Map<String, dynamic>.from(wrap) : null,
       legacyBody: json['legacy_body']?.toString(),
+      replyTo: json['reply_to'] is int ? json['reply_to'] as int : null,
     );
   }
 
@@ -88,6 +90,20 @@ class ChatFeedItem {
   final Map<String, dynamic>? wrap;
   final String? legacyBody;
 
+  /// Nachricht derselben Unterhaltung, auf die diese antwortet (Server ab 0.30).
+  final int? replyTo;
+
+  /// Dieselbe Form wie vom Server, für den gespeicherten Verlauf.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'author_id': authorId,
+        'author_name': authorName,
+        'is_own': isOwn,
+        'created_at': createdAt?.toUtc().toIso8601String(),
+        'reply_to': replyTo,
+        ...toEnvelope(),
+      };
+
   /// Envelope map consumed by `E2ee.decryptEnvelope`.
   Map<String, dynamic> toEnvelope() => {
         'is_encrypted': isEncrypted,
@@ -99,6 +115,52 @@ class ChatFeedItem {
 
   /// True when the viewer has a key wrap and can decrypt the message.
   bool get readable => !isEncrypted || wrap != null;
+}
+
+/// Ein Abschnitt des Verlaufs, älteste Nachricht zuerst.
+class ChatPage {
+  const ChatPage({required this.messages, this.hasMore = false});
+
+  final List<ChatFeedItem> messages;
+
+  /// Es gibt noch ältere Nachrichten. Server vor 0.30 nennen das nicht.
+  final bool hasMore;
+}
+
+/// Eintrag aus `GET /api/v1/chat/overview/` (Server ab 0.30).
+class ChatOverviewItem {
+  const ChatOverviewItem({
+    required this.scope,
+    required this.title,
+    required this.unread,
+    required this.blocked,
+    this.updatedAt,
+    this.lastMessage,
+  });
+
+  factory ChatOverviewItem.fromJson(Map<String, dynamic> json) {
+    final last = json['last_message'];
+    return ChatOverviewItem(
+      scope: (json['scope'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      unread: _readInt(json['unread']),
+      blocked: json['blocked'] == true,
+      updatedAt: _readDate(json['updated_at']),
+      lastMessage: last is Map
+          ? ChatFeedItem.fromJson(Map<String, dynamic>.from(last))
+          : null,
+    );
+  }
+
+  /// `station`, `private:<id>` oder `group:<id>`.
+  final String scope;
+  final String title;
+
+  /// Höchstens 99; eigene Nachrichten zählen nicht.
+  final int unread;
+  final bool blocked;
+  final DateTime? updatedAt;
+  final ChatFeedItem? lastMessage;
 }
 
 class ChatConversation {
@@ -134,11 +196,13 @@ class PrivateThreadData {
     required this.otherName,
     required this.peerKeys,
     required this.messages,
+    this.hasMore = false,
   });
   final int otherId;
   final String otherName;
   final List<ChatMemberKey> peerKeys;
   final List<ChatFeedItem> messages;
+  final bool hasMore;
 }
 
 class MailSummary {
@@ -225,6 +289,7 @@ class GroupThreadData {
     required this.isManager,
     required this.members,
     required this.messages,
+    this.hasMore = false,
   });
 
   final int id;
@@ -232,4 +297,5 @@ class GroupThreadData {
   final bool isManager;
   final List<ChatMemberKey> members;
   final List<ChatFeedItem> messages;
+  final bool hasMore;
 }

@@ -8,8 +8,8 @@ Open-Source-Begleit-App für das selbst gehostete **[Staffeta](https://github.co
 | **Server** | https://github.com/Katschko-IT/Rettungswache-Wachbuch |
 | **Lizenz** | AGPL-3.0-or-later |
 | **API** | `/api/v1/` · Token-Auth |
-| **App-Version** | `1.3.0+15` |
-| **Produktiv-Paarung** | Server `0.28.0` für alle Funktionen von 1.2 (Checklisten je Prüfpunkt, Lesepflicht, Hinweise, „bereits gemeldet“); mindestens `0.25.0`, dann wie 1.1 |
+| **App-Version** | `1.4.0+16` |
+| **Produktiv-Paarung** | Server `0.30.0` für Chat und Aufgaben von 1.4, `0.29.0` für Push, Bilder und Konto (1.3); `0.28.0` für alle Funktionen von 1.2 (Checklisten je Prüfpunkt, Lesepflicht, Hinweise, „bereits gemeldet“); mindestens `0.25.0`, dann wie 1.1 |
 | **E2E-Abnahme** | [docs/E2E-WACHALLTAG.md](docs/E2E-WACHALLTAG.md) |
 | **Store-Release** | [docs/STORE-RELEASE-1.2.md](docs/STORE-RELEASE-1.2.md) (1.1: [docs/STORE-RELEASE-1.1.md](docs/STORE-RELEASE-1.1.md), 1.0: [docs/STORE-RELEASE-1.0.md](docs/STORE-RELEASE-1.0.md)) |
 | **API-Vertrag** | [docs/API-VERTRAG-FIXTURES.md](docs/API-VERTRAG-FIXTURES.md) |
@@ -25,6 +25,11 @@ Dieses Repository ist die **kanonische Quelle** für den Flutter-/iOS-/Android-C
 - Vorname, Nachname, E-Mail, Profilbild und Passwort selbst ändern; der zweite Faktor wird angezeigt und im Browser verwaltet
 - braucht einen Server mit `/api/v1/me/profil/`; sonst verweist die App auf die Kontoseite im Browser. Vorher verbundene Apps einmal ab- und wieder anmelden
 - nichts davon im Offline-Cache; in der Demo gesperrt
+
+## Aufgaben in 1.4 (Server 0.30)
+
+- Tages-, Wochen- und Monatsaufgaben der Wache ansehen und abhaken, mit „Rückgängig“ und Nachtragen für den Vortag; nur online, nie im Offline-Cache
+- Eintrag nur, wenn der Server `task_board` meldet und die Rolle Inhalte sieht; vorhandene App-Zugänge brauchen eine neue Anmeldung (`read:tasks`, `write:tasks`)
 
 ## Was 1.2 neu kann (Server 0.28)
 
@@ -118,7 +123,7 @@ Ein Produktionsbuild benötigt einen eigenen Upload-Key und fällt niemals auf e
 
 ```bash
 cp android/key.properties.example android/key.properties
-BUILD_NAME=1.3.0 BUILD_NUMBER=15 bash scripts/build-aab.sh
+BUILD_NAME=1.4.0 BUILD_NUMBER=16 bash scripts/build-aab.sh
 ```
 
 Der Release-Workflow erzeugt zusätzlich Hashes, Zertifikatsberichte, Obfuskationssymbole und eine CycloneDX-SBOM. Store-Builds werden ausschließlich aus `main` erzeugt und müssen exakt zur Version in `pubspec.yaml` passen.

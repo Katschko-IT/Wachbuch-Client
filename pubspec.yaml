@@ -1,7 +1,7 @@
 name: wachbuch_mobile
 description: AGPL companion app for self-hosted Staffeta (iOS/Android).
 publish_to: "none"
-version: 1.3.0+15
+version: 1.4.0+16
 
 environment:
   sdk: ^3.12.0
@@ -47,6 +47,7 @@ flutter:
   generate: true
   assets:
     - assets/fonts/OFL-AtkinsonHyperlegibleNext.txt
+    - assets/chat/
   fonts:
     # Atkinson Hyperlegible Next, SIL Open Font License 1.1
     # Quelle: github.com/googlefonts/atkinson-hyperlegible-next (fonts/ttf)

@@ -11,6 +11,7 @@ import 'package:wachbuch_mobile/screens/groups_screen.dart';
 import 'package:wachbuch_mobile/screens/private_chats_screen.dart';
 import 'package:wachbuch_mobile/state/crypto_session.dart';
 import 'package:wachbuch_mobile/state/verified_keys_store.dart';
+import 'package:wachbuch_mobile/ui/chat_message_list.dart';
 
 import 'test_localization.dart';
 
@@ -100,8 +101,10 @@ class _FakeApi extends WachbuchApi {
     required String wrappedPrivateJwk,
     required String kdfSalt,
     required int kdfIterations,
+    required String kdf,
     bool replace = false,
     bool rewrap = false,
+    String? expectedSalt,
     String? currentPassword,
   }) async {
     registeredPublicJwk = publicJwk;
@@ -137,7 +140,7 @@ class _FakeApi extends WachbuchApi {
   }
 
   @override
-  Future<PrivateThreadData> privateThread(int id) async {
+  Future<PrivateThreadData> privateThread(int id, {int? before}) async {
     loads++;
     await hold?.future;
     if (loadError case final error?) throw error;
@@ -170,11 +173,11 @@ class _FakeApi extends WachbuchApi {
   Future<List<ChatMemberKey>> chatMemberKeys() async => peerKeys;
 
   @override
-  Future<List<ChatFeedItem>> stationChat() async =>
-      (await privateThread(0)).messages;
+  Future<ChatPage> stationChat({int? before}) async =>
+      ChatPage(messages: (await privateThread(0)).messages);
 
   @override
-  Future<GroupThreadData> groupThread(int id) async => GroupThreadData(
+  Future<GroupThreadData> groupThread(int id, {int? before}) async => GroupThreadData(
         id: id,
         name: 'Gruppe',
         isManager: false,
@@ -661,13 +664,14 @@ void main() {
       // Der Verlauf beginnt bei der neuesten Nachricht.
       expect(find.text('Nachricht 29').hitTestable(), findsOneWidget);
 
-      await tester.drag(find.byType(ListView), const Offset(0, 600));
+      await tester.drag(find.byType(ChatMessageList), const Offset(0, 600));
       await tester.pumpAndSettle();
       final before = tester.getTopLeft(find.text('Nachricht 15'));
       _alexWrites(api.server, 'Ganz neu');
       await tester.pump(const Duration(seconds: 15));
       await tester.pumpAndSettle();
-      expect(find.text('Ganz neu'), findsOneWidget);
+      // Geladen, aber unterhalb des sichtbaren Bereichs.
+      expect(find.text('Ganz neu', skipOffstage: false), findsOneWidget);
       expect(find.text('Ganz neu').hitTestable(), findsNothing);
       expect(tester.getTopLeft(find.text('Nachricht 15')), before);
 

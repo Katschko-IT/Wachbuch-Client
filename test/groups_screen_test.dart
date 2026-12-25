@@ -58,7 +58,7 @@ class _FakeGroupsApi extends WachbuchApi {
       ];
 
   @override
-  Future<GroupThreadData> groupThread(int id) async => GroupThreadData(
+  Future<GroupThreadData> groupThread(int id, {int? before}) async => GroupThreadData(
         id: id,
         name: 'Frühschicht',
         isManager: true,

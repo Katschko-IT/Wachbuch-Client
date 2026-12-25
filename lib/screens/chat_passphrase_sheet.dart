@@ -69,7 +69,9 @@ class _ChatPassphraseSheetState extends State<ChatPassphraseSheet> {
             wrappedPrivateJwk: wrapped.wrappedPrivateJwk,
             kdfSalt: wrapped.kdfSalt,
             kdfIterations: wrapped.kdfIterations,
+            kdf: wrapped.kdf,
             rewrap: true,
+            expectedSalt: bundle['kdf_salt'] as String,
             currentPassword: _login.text,
           );
           widget.session.weakPassphrase = false;
@@ -80,10 +82,13 @@ class _ChatPassphraseSheetState extends State<ChatPassphraseSheet> {
           return;
         }
       }
+    } on E2eeUnsupportedKdfException {
+      error = l.chatUpdateApp;
     } on E2eeException {
       error = l.chatWrongPassphrase;
     } on ApiException catch (failure) {
-      error = failure.message;
+      error =
+          failure.statusCode == 409 ? l.passphraseChangeConflict : failure.message;
     }
     if (!mounted) return;
     setState(() {

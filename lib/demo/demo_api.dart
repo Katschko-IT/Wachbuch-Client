@@ -8,6 +8,7 @@ import 'package:wachbuch_mobile/models/crew_notice.dart';
 import 'package:wachbuch_mobile/api/api_cache.dart';
 import 'package:wachbuch_mobile/api/client.dart';
 import 'package:wachbuch_mobile/demo/demo_profiles.dart';
+import 'package:wachbuch_mobile/demo/demo_tasks.dart';
 import 'package:wachbuch_mobile/models/checkliste.dart';
 import 'package:wachbuch_mobile/models/defect.dart';
 import 'package:wachbuch_mobile/models/defect_attachment.dart';
@@ -19,6 +20,7 @@ import 'package:wachbuch_mobile/models/pinboard_note.dart';
 import 'package:wachbuch_mobile/models/reading_obligation.dart';
 import 'package:wachbuch_mobile/models/report_stats.dart';
 import 'package:wachbuch_mobile/models/station_asset.dart';
+import 'package:wachbuch_mobile/models/station_task.dart';
 import 'package:wachbuch_mobile/api/server_trust.dart';
 
 const demoTokenPrefix = 'wb_demo_';
@@ -99,7 +101,10 @@ class DemoWachbuchApi extends WachbuchApi {
     Map<int, Uint8List>? attachmentBytes,
     Set<int>? completedChecklists,
     List<PinboardNote>? pinboard,
-  })  : _pinboard = List<PinboardNote>.from(pinboard ?? _demoPinboard()),
+    DemoStationTasks? tasks,
+  })  : _tasks = tasks ??
+            DemoStationTasks(tasks: profile.tasks, username: profile.username),
+        _pinboard = List<PinboardNote>.from(pinboard ?? _demoPinboard()),
         _defects = List<Defect>.from(defects ?? profile.defects),
         _assets = List<StationAsset>.from(assets ?? profile.assets),
         _inventory = List<InventoryItem>.from(inventory ?? profile.inventory),
@@ -123,6 +128,7 @@ class DemoWachbuchApi extends WachbuchApi {
         );
 
   final DemoProfile profile;
+  final DemoStationTasks _tasks;
   final Set<int> _completedChecklists;
   final List<PinboardNote> _pinboard;
   final List<Defect> _defects;
@@ -314,6 +320,23 @@ class DemoWachbuchApi extends WachbuchApi {
     _createdEvents.add(entry);
     return entry;
   }
+
+  @override
+  Future<StationTaskBoard> stationTasks({
+    StationTaskView view = StationTaskView.day,
+    DateTime? date,
+    String? language,
+  }) async =>
+      _tasks.board(view, date, language);
+
+  @override
+  Future<StationTaskEntry> setStationTaskDone(
+    int id,
+    DateTime date, {
+    required bool done,
+    String? language,
+  }) async =>
+      _tasks.setDone(id, date, done, language);
 
   /// Demo-Monatsbeitrag: 5 € seit zwei Monaten, 10 € schon bezahlt.
   static const _demoFee = 5.0;
@@ -743,6 +766,7 @@ class DemoWachbuchApi extends WachbuchApi {
       attachments: _attachments,
       attachmentBytes: _attachmentBytes,
       completedChecklists: _completedChecklists,
+      tasks: _tasks,
     );
   }
 

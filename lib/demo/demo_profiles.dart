@@ -2,6 +2,7 @@
 /// Offline-only sample data — never used against a real server.
 library;
 
+import 'package:wachbuch_mobile/demo/demo_tasks.dart';
 import 'package:wachbuch_mobile/models/defect.dart';
 import 'package:wachbuch_mobile/models/inventory_item.dart';
 import 'package:wachbuch_mobile/models/station_asset.dart';
@@ -42,6 +43,7 @@ class DemoProfile {
     required this.calendar,
     required this.coffee,
     required this.checklists,
+    required this.tasks,
     this.defects = const [],
     this.assets = const [],
     this.inventory = const [],
@@ -56,6 +58,7 @@ class DemoProfile {
   final List<Map<String, dynamic>> calendar;
   final Map<String, dynamic> coffee;
   final List<Map<String, dynamic>> checklists;
+  final List<DemoTask> tasks;
   final List<Defect> defects;
   final List<StationAsset> assets;
   final List<InventoryItem> inventory;
@@ -77,6 +80,8 @@ class DemoProfile {
               'defects': true,
               'assets': true,
               'inventory': true,
+              'tasks': true,
+              'task_board': true,
             },
           },
         },
@@ -102,6 +107,26 @@ final _rettungsdienst = DemoProfile(
   roleLabel: 'Schichtleitung',
   username: 'demo-schicht',
   tagline: 'Schichtübergabe, Material und Wachalltag für den Rettungsdienst.',
+  tasks: const [
+    DemoTask.daily('Fahrzeugcheck RTW 1'),
+    DemoTask.daily('Kühlschrank ablesen', notes: 'Temperatur in die Liste eintragen.'),
+    DemoTask.daily('Fahrzeugcheck RTW 2'),
+    DemoTask.daily('Fahrzeughalle fegen'),
+    DemoTask.daily('Küche und Aufenthaltsraum'),
+    DemoTask.daily('Wäsche und Müll'),
+    DemoTask.weekly('Sauger und Tücher waschen', 1),
+    DemoTask.weekly('Material bestellen', 2),
+    DemoTask.weekly('Kühlschrank reinigen', 3),
+    DemoTask.weekly('Technischer Fahrzeugcheck', 4),
+    DemoTask.weekly('Desinfektionsmittel auffüllen', 5),
+    DemoTask.weekly('Grundreinigung Wache', 6),
+    DemoTask.weekly('Lager durchsehen', 7),
+    DemoTask.monthly('Verfallsdaten im Lager prüfen', 5),
+    DemoTask.monthly('Feuerlöscher ansehen', 15),
+    DemoTask.monthly('Verbandkästen auffüllen', 25),
+    DemoTask.once('Neue Spinde beschriften', 0),
+    DemoTask.once('Sommerreifen abholen lassen', 3, notes: 'Werkstatt vorher anrufen.'),
+  ],
   handovers: [
     {
       'id': 1,
@@ -276,6 +301,26 @@ final _feuerwehr = DemoProfile(
   roleLabel: 'Wachabteilungsführer',
   username: 'demo-waf',
   tagline: 'Gerätehaus, Fahrzeuge und Dienstübergabe für die Feuerwehr.',
+  tasks: const [
+    DemoTask.daily('Fahrzeugcheck HLF 20'),
+    DemoTask.daily('Atemschutzgeräte prüfen', notes: 'Flaschendruck in die Liste eintragen.'),
+    DemoTask.daily('Fahrzeugcheck DLK'),
+    DemoTask.daily('Fahrzeughalle fegen'),
+    DemoTask.daily('Küche und Aufenthaltsraum'),
+    DemoTask.daily('Funkprobe'),
+    DemoTask.weekly('Schläuche trocknen und einlagern', 1),
+    DemoTask.weekly('Kettensägen prüfen', 2),
+    DemoTask.weekly('Notstromaggregat laufen lassen', 3),
+    DemoTask.weekly('Leitern prüfen', 4),
+    DemoTask.weekly('Einsatzkleidung zur Wäsche', 5),
+    DemoTask.weekly('Grundreinigung Wache', 6),
+    DemoTask.weekly('Lager durchsehen', 7),
+    DemoTask.monthly('Hydrantenplan abgleichen', 5),
+    DemoTask.monthly('Hebekissen prüfen', 15),
+    DemoTask.monthly('Verbandkästen auffüllen', 25),
+    DemoTask.once('Leuchte im Schlauchturm zeigen', 0, notes: 'Die Elektrofirma kommt am Vormittag.'),
+    DemoTask.once('Übungspuppen zurückbringen', 3),
+  ],
   handovers: [
     {
       'id': 11,
@@ -430,6 +475,24 @@ final _ffw = DemoProfile(
   roleLabel: 'Wehrführung',
   username: 'demo-wf',
   tagline: 'Gerätehaus-Alltag und asynchrone To-dos für die Freiwillige Feuerwehr.',
+  tasks: const [
+    DemoTask.daily('Gerätehaus aufschließen und durchsehen'),
+    DemoTask.daily('Ladegeräte prüfen', notes: 'Handlampen und Funkgeräte.'),
+    DemoTask.daily('Alarmdrucker prüfen'),
+    DemoTask.daily('Fahrzeughalle abschließen'),
+    DemoTask.weekly('Fahrzeugcheck LF-KatS', 1),
+    DemoTask.weekly('Motorsäge prüfen', 2),
+    DemoTask.weekly('Notstromaggregat laufen lassen', 3),
+    DemoTask.weekly('Atemschutzflaschen kontrollieren', 4),
+    DemoTask.weekly('Übungsabend vorbereiten', 5),
+    DemoTask.weekly('Gerätehaus reinigen', 6),
+    DemoTask.weekly('Getränke auffüllen', 7),
+    DemoTask.monthly('Hydranten im Ort ansehen', 5),
+    DemoTask.monthly('Verbandkästen auffüllen', 15),
+    DemoTask.monthly('Dienstplan aushängen', 25),
+    DemoTask.once('Zelt der Jugendfeuerwehr trocknen', 0),
+    DemoTask.once('Tische für das Dorffest zählen', 3),
+  ],
   handovers: [
     {
       'id': 31,
@@ -562,6 +625,25 @@ final _polizei = DemoProfile(
   roleLabel: 'Dienstgruppenleitung',
   username: 'demo-dgl',
   tagline: 'Dienstübergabe, Material und Organisation für die Polizei.',
+  tasks: const [
+    DemoTask.daily('Fahrzeugcheck FuStW 1'),
+    DemoTask.daily('Schlüsselkasten abgleichen', notes: 'Fehlende Schlüssel in der Übergabe nennen.'),
+    DemoTask.daily('Fahrzeugcheck FuStW 3'),
+    DemoTask.daily('Funkgeräte laden'),
+    DemoTask.daily('Wartebereich aufräumen'),
+    DemoTask.weekly('Büromaterial bestellen', 1),
+    DemoTask.weekly('Absperrmaterial zählen', 2),
+    DemoTask.weekly('Handlampen prüfen', 3),
+    DemoTask.weekly('Fahrzeuge waschen', 4),
+    DemoTask.weekly('Küche und Kühlschrank', 5),
+    DemoTask.weekly('Lager durchsehen', 6),
+    DemoTask.weekly('Aushänge aktualisieren', 7),
+    DemoTask.monthly('Verbandkästen auffüllen', 5),
+    DemoTask.monthly('Warnwesten zählen', 15),
+    DemoTask.monthly('Feuerlöscher ansehen', 25),
+    DemoTask.once('Beschilderung Eingang erneuern', 0),
+    DemoTask.once('Leihfahrrad zurückgeben', 3),
+  ],
   handovers: [
     {
       'id': 21,
