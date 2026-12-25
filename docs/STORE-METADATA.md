@@ -65,7 +65,7 @@ Bevorzugt eine eigene öffentliche Staffeta-Seite. Bis dahin kann das öffentlic
 
 ### Datenschutz-URL
 
-`https://github.com/Katschko-IT/Wachbuch-Client/blob/main/docs/PRIVACY-POLICY.md`
+`https://app.katschko.de/staffeta/datenschutz/`
 
 ## Apple App Store – English
 

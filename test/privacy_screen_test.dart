@@ -35,7 +35,7 @@ void main() {
       300,
     );
     expect(find.byKey(const Key('open-privacy-policy')), findsOneWidget);
-    expect(find.textContaining('PRIVACY-POLICY.md'), findsOneWidget);
+    expect(find.textContaining('app.katschko.de/staffeta/datenschutz'), findsOneWidget);
   });
 
   testWidgets('privacy policy renders English store copy and public link', (

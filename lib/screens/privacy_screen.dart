@@ -6,8 +6,7 @@ import 'package:wachbuch_mobile/theme/design_tokens.dart';
 import 'package:wachbuch_mobile/ui/offline_cache_card.dart';
 
 const _privacyPolicyUri =
-    'https://github.com/Katschko-IT/Wachbuch-Client/'
-    'blob/main/docs/PRIVACY-POLICY.md';
+    'https://app.katschko.de/staffeta/datenschutz/';
 const _supportUri =
     'https://github.com/Katschko-IT/Wachbuch-Client/'
     'blob/main/docs/SUPPORT.md';
