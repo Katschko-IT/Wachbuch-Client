@@ -177,6 +177,24 @@ void main() {
     );
   });
 
+  test('Android: Berechtigungen stehen in jeder Prüfliste', () async {
+    final manifest = await File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsString();
+    final permissions = RegExp(
+      r'<uses-permission android:name="([^"]+)"',
+    ).allMatches(manifest).map((match) => match.group(1)!).toList();
+    expect(permissions, contains('android.permission.INTERNET'));
+    for (final path in [
+      '.github/workflows/ci.yml',
+      '.github/workflows/android-release.yml',
+      'scripts/verify-direct-apk.sh',
+    ]) {
+      final lines = (await File(path).readAsLines()).map((line) => line.trim());
+      expect(lines, containsAll(permissions), reason: path);
+    }
+  });
+
   test('Push: iOS-Berechtigung in allen drei Konfigurationen', () async {
     final entitlements = await File(
       'ios/Runner/Runner.entitlements',

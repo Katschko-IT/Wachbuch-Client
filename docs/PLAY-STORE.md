@@ -120,6 +120,7 @@ Das erzeugte `.aab` zunächst **manuell in den internen Play-Test-Track** hochla
 | `ACCESS_COARSE_LOCATION` | lokale Sonnenaufgang-/Sonnenuntergangsberechnung | Systemtheme als Fallback |
 | `ACCESS_NETWORK_STATE` | Offline-/Online-Status | technische Netzwerkfunktion |
 | `POST_NOTIFICATIONS` | Neue Nachrichten und Hinweise sowie Erinnerung an die Besatzung, wenn ein Fahrzeug nach der Desinfektion freigegeben werden kann | ohne Erlaubnis: Hinweis nur in der App und im Web |
+| `USE_BIOMETRIC` | Chat auf Wunsch mit Fingerabdruck oder Gesicht entsperren | Chat mit Passphrase entsperren |
 | `VIBRATE` | Vibration bei Benachrichtigungen | stumme Anzeige |
 | `WAKE_LOCK` | Push-Meldung bei ausgeschaltetem Bildschirm verarbeiten (Firebase Cloud Messaging) | technische Funktion, keine Abfrage |
 | `com.google.android.c2dm.permission.RECEIVE` | Push-Meldungen von den Google-Diensten empfangen | technische Funktion, keine Abfrage |

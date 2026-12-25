@@ -35,6 +35,7 @@ android.permission.CAMERA
 android.permission.INTERNET
 android.permission.POST_NOTIFICATIONS
 android.permission.REQUEST_INSTALL_PACKAGES
+android.permission.USE_BIOMETRIC
 android.permission.VIBRATE
 android.permission.WAKE_LOCK
 com.google.android.c2dm.permission.RECEIVE
